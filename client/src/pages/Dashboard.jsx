@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Database, Globe } from "lucide-react";
 import ResumeUpload from "../components/ResumeUpload.jsx";
 import AtsScoreCard from "../components/AtsScoreCard.jsx";
 import JobFeed from "../components/JobFeed.jsx";
@@ -10,6 +11,7 @@ import {
   deleteApplication,
   fetchJobs,
   getApplyLogs,
+  getHealth,
   getProfile,
   updateApplicationStatus,
   uploadResume,
@@ -17,6 +19,7 @@ import {
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [health, setHealth] = useState(null);
   const [atsReport, setAtsReport] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [jobMessage, setJobMessage] = useState("");
@@ -56,7 +59,12 @@ export default function Dashboard() {
   useEffect(() => {
     const init = async () => {
       try {
-        const [{ user: loadedUser }] = await Promise.all([getProfile(), loadTracker()]);
+        const [healthData, { user: loadedUser }] = await Promise.all([
+          getHealth(),
+          getProfile(),
+          loadTracker(),
+        ]);
+        setHealth(healthData);
         setUser(loadedUser);
         setAtsReport(loadedUser?.latestAtsReport || null);
       } catch (err) {
@@ -138,7 +146,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6 pb-8">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
             Command Center
@@ -146,6 +154,23 @@ export default function Dashboard() {
           <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Live Career Workspace
           </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
+              health?.dbState === "connected"
+                ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                : "border-white/10 bg-white/[0.04] text-slate-400"
+            }`}
+          >
+            <Database className="h-3.5 w-3.5" />
+            MongoDB: {health?.dbState || "connecting..."}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-medium text-cyan-200">
+            <Globe className="h-3.5 w-3.5" />
+            4 Free Job Feeds Active
+          </span>
         </div>
       </div>
 

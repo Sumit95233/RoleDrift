@@ -1,16 +1,14 @@
+import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import applyRoutes from "./routes/applyRoutes.js";
-
-dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,9 +21,22 @@ if (!fs.existsSync(uploadsDir)) {
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
+const allowedOrigins = new Set(
+  [
+    process.env.CLIENT_URL,
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+  ].filter(Boolean)
+);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -36,6 +47,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
     dbState: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    freeJobSources: ["remotive", "arbeitnow", "jobicy", "himalayas"],
     timestamp: new Date().toISOString(),
   });
 });
