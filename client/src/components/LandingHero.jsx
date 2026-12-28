@@ -137,24 +137,24 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
   return (
     <div className="space-y-12 pb-10 sm:space-y-16">
       {/* FULL-VIEWPORT, WALL-TO-WALL, PACKED 3D HERO STAGE */}
-      <section ref={heroSectionRef} className="relative -mx-4 -mt-7 flex min-h-[calc(100vh-70px)] flex-col justify-between overflow-hidden border-b border-[#ff2a4a]/24 [contain:layout_paint] sm:-mx-7 lg:-mx-10 lg:-mt-8">
+      <section ref={heroSectionRef} className="relative -mx-3 -mt-5 flex min-h-[calc(100svh-104px)] flex-col justify-between overflow-hidden border-b border-[#ff2a4a]/24 [contain:layout_paint] sm:-mx-7 sm:-mt-7 md:min-h-[calc(100vh-70px)] lg:-mx-10 lg:-mt-8">
         {/* Live 3D WebGL Canyon & Helix spanning 100% width & height */}
         <ValkyrieStage3D className="absolute inset-0 z-0 h-full w-full" />
 
         {/* Readability vignette centered behind copy while flanks stay luminous */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_48%_44%_at_50%_49%,rgba(4,1,2,0.84)_0%,rgba(5,1,3,0.44)_48%,rgba(5,1,3,0.16)_72%,rgba(5,1,3,0.58)_100%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_80%_54%_at_50%_48%,rgba(4,1,2,0.88)_0%,rgba(5,1,3,0.52)_50%,rgba(5,1,3,0.22)_78%,rgba(5,1,3,0.68)_100%)] sm:bg-[radial-gradient(ellipse_48%_44%_at_50%_49%,rgba(4,1,2,0.84)_0%,rgba(5,1,3,0.44)_48%,rgba(5,1,3,0.16)_72%,rgba(5,1,3,0.58)_100%)]"
         />
 
         {/* Top hairline metadata bar */}
-        <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 pt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c4a2a8] sm:px-7 lg:px-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/25 bg-[#0d0306]/90 px-3 py-1">
+        <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 px-3 pt-4 font-mono text-[8.5px] font-semibold uppercase tracking-[0.12em] text-[#c4a2a8] sm:px-7 sm:pt-5 sm:text-[10px] sm:tracking-[0.22em] lg:px-10">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ff2a4a]/25 bg-[#0d0306]/90 px-2.5 py-1 sm:gap-2 sm:px-3">
             <span className="plasma-pulse-dot h-1.5 w-1.5 rounded-full bg-[#ff1738]" />
             {aiArmed ? "NEURAL REWRITE · ARMED" : "SMART AUDIT · READY"}
           </span>
 
-          <span className="rounded-full border border-[#10f5a0]/30 bg-[#07140f]/92 px-3 py-1 text-[#10f5a0]">7 / 7 FEEDS &middot; LIVE</span>
+          <span className="whitespace-nowrap rounded-full border border-[#10f5a0]/30 bg-[#07140f]/92 px-2.5 py-1 text-[#10f5a0] sm:px-3">7 / 7 FEEDS &middot; LIVE</span>
         </div>
 
         {/* 3-COLUMN FULL-WIDTH HERO FILL (Left Glass Deck + Center Poster + Right Live Deck) */}
@@ -220,21 +220,21 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto flex w-full max-w-4xl flex-col items-center text-center xl:col-span-6"
+            className="mx-auto flex w-full min-w-0 max-w-4xl flex-col items-center text-center xl:col-span-6"
           >
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/92 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82]">
+            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/92 px-3 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-[#ff9b82] sm:mb-4 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.22em]">
               <Flame className="h-3 w-3 text-[#ff1738]" />
               RoleDrift &middot; Career Signal Engine
             </span>
 
-            <h1 className="font-hero text-[clamp(1.5rem,2.7vw,2.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)]">
+            <h1 className="font-hero text-[clamp(1.22rem,2.7vw,2.65rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)]">
               Stop sending dead PDFs.
-              <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.75rem,5.3vw,4.9rem)] leading-[0.96] tracking-[-0.01em]">
+              <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.3rem,5.3vw,4.9rem)] leading-[0.98] tracking-[-0.01em]">
                 Outrank every queue.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#e8ced3] sm:text-base">
+            <p className="mt-4 max-w-2xl text-[13px] leading-relaxed text-[#e8ced3] sm:mt-5 sm:text-base">
               Most resumes die in automated parsers before a human glances at line two. RoleDrift
               rewrites yours against live descriptions, renders a razor-clean A4 sheet, and tracks{" "}
               <span className="font-semibold text-white">550+ real roles</span> across seven direct
@@ -242,8 +242,8 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             </p>
 
             {/* Interactive Role Command Bar */}
-            <div className="plasma-panel plasma-border-anim mt-7 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 rounded-2xl p-2 sm:flex-nowrap">
-              <div className="flex flex-1 flex-wrap items-center gap-1 px-1">
+            <div className="plasma-panel plasma-border-anim mt-6 flex w-full max-w-2xl flex-col items-stretch gap-2 rounded-2xl p-2 sm:mt-7 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between">
+              <div className="grid flex-1 grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-center sm:px-1">
                 {QUICK_ROLES.map((role) => (
                   <button
                     key={role}
@@ -340,7 +340,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
         {/* Bottom docked full-width 3-zone strip */}
         <div className="relative z-10 border-t border-[#ff2a4a]/22 bg-[#080205]/94">
-          <div className="grid grid-cols-1 divide-y divide-[#ff2a4a]/16 px-4 font-mono text-[11px] sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-7 lg:px-10">
+          <div className="grid grid-cols-1 divide-y divide-[#ff2a4a]/16 px-4 font-mono text-[10px] sm:grid-cols-3 sm:text-[11px] sm:divide-x sm:divide-y-0 sm:px-7 lg:px-10">
             <div className="flex items-center justify-between py-3 sm:justify-center sm:gap-3">
               <span className="font-bold text-[#ff622e]">01</span>
               <span className="uppercase tracking-wider text-[#e6cbd0]">Parse PDF / DOCX / TXT</span>
@@ -358,16 +358,16 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
       </section>
 
       {/* FULL-BLEED INFINITE MARQUEE */}
-      <div className="-mx-4 sm:-mx-7 lg:-mx-10">
+      <div className="-mx-3 sm:-mx-7 lg:-mx-10">
         <PlasmaTicker />
       </div>
 
       {/* ASYMMETRIC BENTO — 0-100% DRAGGABLE SCRUBBER (7) + LIVE SIGNAL INTERCEPT (5) */}
       <section className="grid items-stretch gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <ResumeDiffScrubber className="h-full" customDiff={realDiff} />
         </div>
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <LivePulsePreview onOpenWorkspace={(role) => onLaunchWorkspace(role)} />
         </div>
       </section>
@@ -447,7 +447,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
       </section>
 
       {/* CLOSING BANNER */}
-      <section className="plasma-panel plasma-border-anim flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-2xl p-8 sm:p-10">
+      <section className="plasma-panel plasma-border-anim flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-2xl p-5 sm:gap-6 sm:p-10">
         <div className="max-w-xl space-y-2">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff8a75]">
             Ready when you are
@@ -467,7 +467,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         <button
           type="button"
           onClick={() => onLaunchWorkspace("")}
-          className="plasma-btn-primary redline-clip inline-flex items-center gap-2 px-7 py-4 text-xs font-bold uppercase tracking-wider"
+          className="plasma-btn-primary redline-clip inline-flex w-full items-center justify-center gap-2 px-7 py-3.5 text-xs font-bold uppercase tracking-wider sm:w-auto sm:py-4"
         >
           Launch Studio
           <ArrowRight className="h-4 w-4" />

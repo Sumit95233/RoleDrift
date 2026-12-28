@@ -37,7 +37,7 @@ export default function QuickJdChecker({ onOpenStudio }) {
   };
 
   return (
-    <TiltCard animatedBorder corners maxTilt={1.2} className="p-6 sm:p-8">
+    <TiltCard animatedBorder corners maxTilt={1.2} className="p-4 sm:p-8">
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-4">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff622e]">
@@ -153,7 +153,7 @@ export default function QuickJdChecker({ onOpenStudio }) {
                   <button
                     type="button"
                     onClick={() => onOpenStudio(title)}
-                    className="plasma-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-[10px] font-bold uppercase"
+                    className="plasma-btn-secondary inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-[10px] font-bold uppercase sm:w-auto"
                   >
                     Tailor
                     <ArrowRight className="h-3 w-3" />

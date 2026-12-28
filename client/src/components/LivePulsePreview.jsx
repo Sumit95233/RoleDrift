@@ -27,7 +27,7 @@ export default function LivePulsePreview({ onOpenWorkspace }) {
   }, []);
 
   return (
-    <div className="plasma-panel plasma-corners flex flex-col justify-between rounded-2xl p-5 sm:p-6">
+    <div className="plasma-panel plasma-corners flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#10f5a0]">
@@ -49,7 +49,7 @@ export default function LivePulsePreview({ onOpenWorkspace }) {
             key={job.externalJobId}
             type="button"
             onClick={() => onOpenWorkspace(job.title)}
-            className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-[#ff1738]/[0.07]"
+            className="group flex w-full min-w-0 items-center justify-between gap-2.5 px-3 py-3 text-left transition hover:bg-[#ff1738]/[0.07] sm:gap-3 sm:px-4 sm:py-3.5"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">

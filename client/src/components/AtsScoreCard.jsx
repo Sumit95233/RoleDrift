@@ -33,8 +33,8 @@ function PlasmaGauge({ label, score = 0, tone = "original" }) {
   const textClass = isBoosted ? "text-[#ff6a55]" : "text-[#ff9d2e]";
 
   return (
-    <div className="flex flex-1 flex-col items-center rounded-xl border border-[#ff2a4a]/22 bg-[#090305]/85 px-3 py-3.5">
-      <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
+    <div className="flex min-w-0 flex-1 flex-col items-center rounded-xl border border-[#ff2a4a]/22 bg-[#090305]/85 px-2 py-3 sm:px-3 sm:py-3.5">
+      <div className="relative flex h-[86px] w-[86px] items-center justify-center sm:h-28 sm:w-28">
         <svg className="spin-slow absolute inset-0 h-full w-full" viewBox="0 0 112 112">
           <circle
             cx="56"
@@ -181,7 +181,7 @@ export default function AtsScoreCard({ report, onPreview }) {
 
       {breakdown.length > 0 && (
         <div className="mt-4 flex flex-1 flex-col justify-center space-y-2.5 rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#9a7c82]">
               Score components ({hasBoostBreakdown && viewAfter ? "after boost" : "original resume"})
             </p>
@@ -258,7 +258,7 @@ export function AtsDetailsBento({ report }) {
     <div className="space-y-6">
       <div className="grid items-stretch gap-6 lg:grid-cols-12">
         {/* LEFT HALF: Matched Skills & Missing Gaps */}
-        <TiltCard maxTilt={2} className="flex h-full flex-col p-5 sm:p-6 lg:col-span-6">
+        <TiltCard maxTilt={2} className="flex h-full min-w-0 flex-col p-4 sm:p-6 lg:col-span-6">
           <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
             Keyword Intelligence
           </p>
@@ -314,7 +314,7 @@ export function AtsDetailsBento({ report }) {
         </TiltCard>
 
         {/* RIGHT HALF: Actionable Recommendations */}
-        <TiltCard maxTilt={2} className="flex h-full flex-col justify-between p-5 sm:p-6 lg:col-span-6">
+        <TiltCard maxTilt={2} className="flex h-full min-w-0 flex-col justify-between p-4 sm:p-6 lg:col-span-6">
           <div>
             <p className="mb-3 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff8570]">
               <Lightbulb className="h-3.5 w-3.5 text-[#ff9d2e]" />

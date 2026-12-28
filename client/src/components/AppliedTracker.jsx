@@ -239,7 +239,7 @@ export default function AppliedTracker({
 
   return (
     <section className="space-y-5">
-      <div className="plasma-panel plasma-corners rounded-2xl p-5 sm:p-6">
+      <div className="plasma-panel plasma-corners min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
@@ -342,18 +342,18 @@ export default function AppliedTracker({
 
         {applications.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[220px] flex-1">
+            <div className="relative w-full min-w-0 sm:min-w-[220px] sm:flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9a7c82]" />
               <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company, role, recruiter, or notes…" aria-label="Search applications" className="paper-input pl-8 text-xs" />
             </div>
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter applications by status" className="paper-input w-auto text-xs">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter applications by status" className="paper-input w-full text-xs sm:w-auto">
               <option value="all">All stages ({applications.length})</option>
               {STATUS_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>{opt.replaceAll("_", " ")} ({stats?.[opt] || 0})</option>
               ))}
             </select>
             {sources.length > 1 && (
-              <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} aria-label="Filter applications by source" className="paper-input w-auto text-xs">
+              <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} aria-label="Filter applications by source" className="paper-input w-full text-xs sm:w-auto">
                 <option value="all">All sources</option>
                 {sources.map((src) => (<option key={src} value={src}>{src}</option>))}
               </select>
@@ -389,7 +389,7 @@ export default function AppliedTracker({
           No applications match your current search or filter.
         </div>
       ) : viewMode === "board" ? (
-        <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
           {BOARD_COLUMNS.map((col) => {
             const colApps = filtered.filter((a) => col.match.includes(a.status));
             return (

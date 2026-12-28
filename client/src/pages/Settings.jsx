@@ -178,7 +178,7 @@ export default function Settings({ health, onRefreshHealth }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-10">
+    <form onSubmit={handleSubmit} className="space-y-6 pb-20 sm:pb-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff5e3a]">
@@ -307,8 +307,8 @@ export default function Settings({ health, onRefreshHealth }) {
         </div>
       </TiltCard>
 
-      <div className="sticky bottom-4 z-20 flex justify-end">
-        <button type="submit" disabled={saving} className="plasma-btn-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider disabled:opacity-50">
+      <div className="sticky bottom-3 z-20 flex justify-end sm:bottom-4">
+        <button type="submit" disabled={saving} className="plasma-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider shadow-[0_12px_32px_rgba(0,0,0,0.85)] disabled:opacity-50 sm:w-auto">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {saving ? "SAVING…" : "SAVE CONFIG"}
         </button>

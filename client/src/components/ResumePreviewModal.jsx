@@ -36,7 +36,7 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           data-lenis-prevent
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-2 backdrop-blur-sm sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -49,7 +49,7 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="plasma-panel plasma-corners flex h-[min(90vh,920px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
+            className="plasma-panel plasma-corners flex h-[min(92dvh,920px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
           >
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#ff2a4a]/25 bg-[#0c0306] px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2.5">

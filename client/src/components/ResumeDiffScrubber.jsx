@@ -282,7 +282,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
   };
 
   return (
-    <div className={`plasma-panel plasma-corners flex flex-col rounded-2xl px-7 py-5 sm:px-8 sm:py-6 ${className}`}>
+    <div className={`plasma-panel plasma-corners flex flex-col min-w-0 overflow-hidden rounded-2xl px-3.5 py-4 sm:px-8 sm:py-6 ${className}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff622e]">
@@ -401,24 +401,24 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={48}
-        className="relative min-h-[268px] flex-1 cursor-ew-resize touch-none select-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff2a4a]/55"
+        className="relative min-h-[348px] flex-1 cursor-ew-resize sm:min-h-[268px] touch-none select-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff2a4a]/55"
       >
-        <div className="relative h-full min-h-[268px] overflow-hidden rounded-xl border border-[#ff2a4a]/28 bg-[#07110d]">
+        <div className="relative h-full min-h-[348px] overflow-hidden rounded-xl sm:min-h-[268px] border border-[#ff2a4a]/28 bg-[#07110d]">
         {/* RIGHT/BASE LAYER — AI REWRITE */}
-        <div className="absolute inset-0 flex flex-col justify-between bg-[#07110d] bg-[linear-gradient(135deg,rgba(16,245,160,0.12)_0%,rgba(7,17,13,0)_62%)] px-7 py-5 sm:px-8 sm:py-6">
+        <div className="absolute inset-0 flex flex-col justify-between gap-2 bg-[#07110d] bg-[linear-gradient(135deg,rgba(16,245,160,0.12)_0%,rgba(7,17,13,0)_62%)] px-3.5 py-3.5 sm:px-8 sm:py-6">
           <div className="flex items-center justify-end">
-            <span className="inline-flex items-center gap-1.5 rounded border border-[#10f5a0]/45 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#10f5a0]">
+            <span className="inline-flex items-center gap-1.5 rounded border border-[#10f5a0]/45 bg-[#10f5a0]/12 px-1.5 py-0.5 font-mono text-[8.5px] font-bold uppercase text-[#10f5a0] sm:px-2 sm:text-[10px]">
               <Sparkles className="h-3 w-3" />
               {useReal ? "Your Boosted Summary" : `AI Rewrite · ${current.newScore}`}
             </span>
           </div>
 
           {useReal ? (
-            <div className="space-y-3 text-xs leading-relaxed text-[#e8fff6] sm:text-[13px]">
+            <div className="space-y-3 text-[11px] leading-[1.45] text-[#e8fff6] sm:text-[13px] sm:leading-relaxed">
               <p className="border-l-2 border-[#10f5a0] pl-3">{customDiff.after}</p>
             </div>
           ) : (
-            <div className="space-y-3 text-xs leading-relaxed text-[#e8fff6] sm:text-[13px]">
+            <div className="space-y-3 text-[11px] leading-[1.45] text-[#e8fff6] sm:text-[13px] sm:leading-relaxed">
               <p className="border-l-2 border-[#10f5a0] pl-3">
                 <strong className="text-white">{current.newLeadTitle}</strong> specializing in{" "}
                 <span className="text-[#10f5a0]">{current.newLeadHighlight}</span>{" "}
@@ -430,7 +430,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
                 {current.newBodyMid}{" "}
                 <strong className="text-[#10f5a0]">{current.newBodyMetricB}</strong>.
               </p>
-              <div className="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+              <div className="flex flex-wrap gap-1 pt-0.5 font-mono text-[9px] sm:gap-1.5 sm:pt-1 sm:text-[10px]">
                 {current.newTags.map((k) => (
                   <span key={k} className="rounded border border-[#10f5a0]/35 bg-[#10f5a0]/10 px-2 py-0.5 text-[#aaffde]">
                     {k}
@@ -440,7 +440,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
             </div>
           )}
 
-          <p className="text-right font-mono text-[10px] uppercase tracking-wider text-[#10f5a0]/85">
+          <p className="text-right font-mono text-[8.5px] uppercase leading-tight tracking-wider text-[#10f5a0]/85 sm:text-[10px]">
             Zero fabricated roles &middot; Single-column A4 ready
           </p>
         </div>
@@ -449,25 +449,25 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
         <div
           ref={leftLayerRef}
           style={{ clipPath: "inset(0 52% 0 0)" }}
-          className="absolute inset-0 z-10 flex flex-col justify-between bg-[#140508] bg-[linear-gradient(135deg,rgba(255,23,56,0.18)_0%,rgba(20,5,8,0)_62%)] px-7 py-5 will-change-[clip-path] sm:px-8 sm:py-6"
+          className="absolute inset-0 z-10 flex flex-col justify-between gap-2 bg-[#140508] bg-[linear-gradient(135deg,rgba(255,23,56,0.18)_0%,rgba(20,5,8,0)_62%)] px-3.5 py-3.5 will-change-[clip-path] sm:px-8 sm:py-6"
         >
           <div className="flex items-center justify-start">
-            <span className="rounded border border-[#ff2a4a]/45 bg-[#ff1738]/16 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#ff8598]">
+            <span className="rounded border border-[#ff2a4a]/45 bg-[#ff1738]/16 px-1.5 py-0.5 font-mono text-[8.5px] font-bold uppercase text-[#ff8598] sm:px-2 sm:text-[10px]">
               {useReal ? "Your Original Summary" : `Raw Draft · ${current.rawScore}`}
             </span>
           </div>
 
           {useReal ? (
-            <div className="space-y-3 text-xs leading-relaxed text-[#e6c2c8] sm:text-[13px]">
+            <div className="space-y-3 text-[11px] leading-[1.45] text-[#e6c2c8] sm:text-[13px] sm:leading-relaxed">
               <p className="border-l-2 border-[#ff2a4a]/70 pl-3">{customDiff.before}</p>
             </div>
           ) : (
-            <div className="space-y-3 text-xs leading-relaxed text-[#e6c2c8] sm:text-[13px]">
+            <div className="space-y-3 text-[11px] leading-[1.45] text-[#e6c2c8] sm:text-[13px] sm:leading-relaxed">
               <p className="border-l-2 border-[#ff2a4a]/70 pl-3 line-through decoration-[#ff2a4a]/45">
                 {current.rawLead}
               </p>
               <p className="border-l-2 border-[#ff2a4a]/70 pl-3">{current.rawBody}</p>
-              <div className="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+              <div className="flex flex-wrap gap-1 pt-0.5 font-mono text-[9px] sm:gap-1.5 sm:pt-1 sm:text-[10px]">
                 {current.rawTags.map((k) => (
                   <span key={k} className="rounded border border-[#ff2a4a]/35 bg-[#ff1738]/12 px-2 py-0.5 text-[#ff9aa8]">
                     {k}
@@ -477,7 +477,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
             </div>
           )}
 
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#ff7086]/85">
+          <p className="font-mono text-[8.5px] uppercase leading-tight tracking-wider text-[#ff7086]/85 sm:text-[10px]">
             Filtered out by parser before human review
           </p>
         </div>
@@ -518,8 +518,8 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
       </div>
 
       {/* Native accessible full-width range bar synced directly via ref */}
-      <div className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase text-[#9a7c82]">
-        <span className="text-[#10f5a0]">&larr; AI Rewrite</span>
+      <div className="mt-3 flex items-center gap-2 font-mono text-[9px] uppercase text-[#9a7c82] sm:gap-3 sm:text-[10px]">
+        <span className="shrink-0 whitespace-nowrap text-[#10f5a0]">&larr; AI</span>
         <input
           ref={rangeRef}
           type="range"
@@ -535,9 +535,9 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
             if (containerRef.current) containerRef.current.setAttribute("aria-valuenow", String(val));
           }}
           aria-label="Scrubber position percentage"
-          className="h-1.5 flex-1 cursor-pointer accent-[#ff1738]"
+          className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[#ff1738]"
         />
-        <span className="text-[#ff8598]">Raw &rarr;</span>
+        <span className="shrink-0 whitespace-nowrap text-[#ff8598]">Raw &rarr;</span>
       </div>
     </div>
   );

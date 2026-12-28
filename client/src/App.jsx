@@ -124,92 +124,61 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col bg-[#060204] text-[#fff5f5]">
+      <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#060204] text-[#fff5f5]">
         <PlasmaAmbientCanvas />
 
         <header
           style={{ transform: "translateZ(0)" }}
           className="sticky top-0 z-40 border-b border-[#ff2a4a]/26 bg-[#070204] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.95)] will-change-transform"
         >
-          <div className="mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10">
-            <button
-              type="button"
-              onClick={() => goTo("home")}
-              className="group flex shrink-0 items-center gap-2.5 text-left"
-            >
-              <span className="plasma-pulse-dot flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff1e3c] via-[#d90429] to-[#ff6a2a] text-white transition-transform duration-200 group-hover:scale-105">
-                <Flame className="h-4 w-4" />
-              </span>
-              <span className="font-display text-[17px] font-bold tracking-tight text-white">
-                RoleDrift
-              </span>
-              <span className="hidden rounded-md border border-[#ff2a4a]/35 bg-[#ff1e3c]/14 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8a75] sm:inline-block">
-                AI
-              </span>
-            </button>
-
-            <nav
-              aria-label="Primary navigation"
-              className="flex items-center gap-1 rounded-full border border-[#ff2a4a]/22 bg-[#110408]/95 p-1"
-            >
-              {NAV_ITEMS.map((item) => {
-                const active = activePage === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => goTo(item.id)}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors sm:px-5 sm:text-[13px] ${
-                      active ? "text-white" : "text-[#c4a2a8] hover:text-white"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="primary-nav-pill"
-                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_20px_rgba(255,30,60,0.58)]"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
-                      {item.label}
-                      {item.id === "tracker" && trackerCount > 0 && (
-                        <span className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none ${active ? "bg-white/25 text-white" : "bg-[#ff1738]/24 text-[#ff9b82]"}`}>
-                          {trackerCount}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="hidden items-center gap-3 md:flex">
-              <button
-                type="button"
-                onClick={checkHealth}
-                title={apiOnline ? "Backend healthy — click to refresh" : "Backend offline — click to retry"}
-                className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/22 bg-[#120408]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/55 hover:text-white"
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    apiOnline
-                      ? "bg-[#10f5a0] shadow-[0_0_10px_#10f5a0]"
-                      : healthError
-                        ? "bg-[#ff9d2e] shadow-[0_0_10px_#ff9d2e]"
-                        : "bg-[#9a7c82]"
-                  }`}
-                />
-                {apiOnline
-                  ? health?.aiMode === "gemini"
-                    ? "ENGINE · LIVE"
-                    : "API · 7 FEEDS"
-                  : healthError
-                    ? "API OFFLINE"
-                    : "SYNCING…"}
+          <div className="mx-auto max-w-[1800px] px-3 sm:px-7 lg:px-10">
+            <div className="flex h-[54px] items-center justify-between gap-2 md:h-[68px] md:gap-4">
+              <button type="button" onClick={() => goTo("home")} className="group flex shrink-0 items-center gap-2 text-left md:gap-2.5">
+                <span className="plasma-pulse-dot flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff1e3c] via-[#d90429] to-[#ff6a2a] text-white transition-transform duration-200 group-hover:scale-105 md:h-9 md:w-9">
+                  <Flame className="h-4 w-4" />
+                </span>
+                <span className="font-display text-[15px] font-bold tracking-tight text-white md:text-[17px]">RoleDrift</span>
+                <span className="hidden rounded-md border border-[#ff2a4a]/35 bg-[#ff1e3c]/14 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8a75] sm:inline-block">AI</span>
               </button>
 
+              <nav aria-label="Primary navigation" className="hidden items-center gap-1 rounded-full border border-[#ff2a4a]/22 bg-[#110408]/95 p-1 md:flex">
+                {NAV_ITEMS.map((item) => {
+                  const active = activePage === item.id;
+                  return (
+                    <button key={item.id} type="button" onClick={() => goTo(item.id)} aria-current={active ? "page" : undefined} className={`relative rounded-full px-5 py-1.5 text-[13px] font-semibold transition-colors ${active ? "text-white" : "text-[#c4a2a8] hover:text-white"}`}>
+                      {active && <motion.span layoutId="primary-nav-pill" transition={{ type: "spring", stiffness: 460, damping: 34 }} className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_20px_rgba(255,30,60,0.58)]" />}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        {item.label}
+                        {item.id === "tracker" && trackerCount > 0 && <span className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none ${active ? "bg-white/25 text-white" : "bg-[#ff1738]/24 text-[#ff9b82]"}`}>{trackerCount}</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <button type="button" onClick={checkHealth} title={apiOnline ? "Backend healthy — click to refresh" : "Backend offline — click to retry"} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#ff2a4a]/22 bg-[#120408]/95 px-2.5 py-1 font-mono text-[9.5px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/55 hover:text-white md:gap-2 md:px-3.5 md:py-1.5 md:text-[11px]">
+                <span className={`h-2 w-2 rounded-full ${apiOnline ? "bg-[#10f5a0] shadow-[0_0_10px_#10f5a0]" : healthError ? "bg-[#ff9d2e] shadow-[0_0_10px_#ff9d2e]" : "bg-[#9a7c82]"}`} />
+                <span className="hidden sm:inline">{apiOnline ? (health?.aiMode === "gemini" ? "ENGINE · LIVE" : "API · 7 FEEDS") : healthError ? "API OFFLINE" : "SYNCING…"}</span>
+                <span className="sm:hidden">{apiOnline ? "LIVE" : healthError ? "OFFLINE" : "SYNC"}</span>
+              </button>
             </div>
+
+            <nav aria-label="Mobile navigation" className="pb-2.5 md:hidden">
+              <div className="grid grid-cols-4 gap-0.5 rounded-full border border-[#ff2a4a]/22 bg-[#110408]/95 p-1">
+                {NAV_ITEMS.map((item) => {
+                  const active = activePage === item.id;
+                  return (
+                    <button key={item.id} type="button" onClick={() => goTo(item.id)} aria-current={active ? "page" : undefined} className={`relative min-w-0 rounded-full px-1 py-1.5 text-center text-[11px] font-semibold transition-colors ${active ? "text-white" : "text-[#c4a2a8] hover:text-white"}`}>
+                      {active && <motion.span layoutId="primary-nav-pill-mobile" transition={{ type: "spring", stiffness: 460, damping: 34 }} className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_16px_rgba(255,30,60,0.52)]" />}
+                      <span className="relative z-10 inline-flex items-center justify-center gap-1 truncate">
+                        {item.label}
+                        {item.id === "tracker" && trackerCount > 0 && <span className={`rounded-full px-1 py-0.5 font-mono text-[8px] font-bold leading-none ${active ? "bg-white/25 text-white" : "bg-[#ff1738]/24 text-[#ff9b82]"}`}>{trackerCount}</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
           </div>
 
           {/* Pure GPU scaleX plasma scroll progress beam (zero React re-renders, zero reflow) */}
@@ -222,7 +191,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="relative z-10 mx-auto w-full max-w-[1800px] flex-1 px-4 py-7 sm:px-7 lg:px-10 lg:py-8">
+        <main className="relative z-10 mx-auto w-full min-w-0 max-w-[1800px] flex-1 px-3 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}

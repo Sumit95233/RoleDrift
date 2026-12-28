@@ -175,7 +175,7 @@ export default function JobFeed({
     : "";
 
   return (
-    <section className="plasma-panel plasma-corners rounded-2xl p-5 sm:p-6">
+    <section className="plasma-panel plasma-corners min-w-0 overflow-hidden rounded-2xl p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
@@ -228,7 +228,7 @@ export default function JobFeed({
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="no-scrollbar mb-3 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {ROLE_PRESETS.map((preset) => {
           const active = query.toLowerCase() === preset.value.toLowerCase();
           return (
@@ -239,7 +239,7 @@ export default function JobFeed({
                 setQuery(preset.value);
                 runSearch({ query: preset.value });
               }}
-              className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider transition ${
+              className={`shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider transition ${
                 active
                   ? "border-[#ff5e3a] bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] text-white shadow-[0_0_16px_-4px_rgba(255,30,60,0.75)]"
                   : "border-[#ff2a4a]/20 bg-[#0b0306]/70 text-[#c4a2a8] hover:border-[#ff5e3a]/55 hover:text-white"
@@ -478,7 +478,7 @@ export default function JobFeed({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22, delay: Math.min(idx * 0.015, 0.16) }}
                 >
-                  <TiltCard maxTilt={2.6} className="h-full p-4">
+                  <TiltCard maxTilt={2.6} className="h-full p-3.5 sm:p-4">
                     <div className="flex h-full flex-col justify-between gap-3">
                       <div>
                         <div className="flex items-start justify-between gap-2.5">

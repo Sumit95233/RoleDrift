@@ -91,7 +91,7 @@ export default function AddApplicationModal({ open, onClose, onCreate }) {
           role="dialog"
           aria-modal="true"
           aria-label="Add job application"
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-2 backdrop-blur-sm sm:p-6"
         >
           <motion.form
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
@@ -101,7 +101,7 @@ export default function AddApplicationModal({ open, onClose, onCreate }) {
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
             data-lenis-prevent
-            className="plasma-panel plasma-corners flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
+            className="plasma-panel plasma-corners flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
           >
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#ff2a4a]/25 bg-[#0c0306] px-5 py-4">
               <div className="flex items-center gap-2.5">

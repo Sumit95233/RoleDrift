@@ -117,11 +117,11 @@ export default function CareerCopilot({ hasResume, defaultRole = "", prefill }) 
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-[#ff2a4a]/25 bg-[#0a0305] p-1 font-mono text-[11px]">
+        <div className="flex w-full items-center gap-1 rounded-xl border border-[#ff2a4a]/25 bg-[#0a0305] p-1 font-mono text-[11px] sm:w-auto">
           <button
             type="button"
             onClick={() => setTab("cover")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-semibold transition ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition sm:flex-none sm:px-3.5 ${
               tab === "cover"
                 ? "bg-gradient-to-r from-[#ff1738] to-[#ff5e2e] text-white shadow-[0_0_16px_rgba(255,23,56,0.5)]"
                 : "text-[#c4a2a8] hover:text-white"
@@ -133,7 +133,7 @@ export default function CareerCopilot({ hasResume, defaultRole = "", prefill }) 
           <button
             type="button"
             onClick={() => setTab("interview")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 font-semibold transition ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition sm:flex-none sm:px-3.5 ${
               tab === "interview"
                 ? "bg-gradient-to-r from-[#ff1738] to-[#ff5e2e] text-white shadow-[0_0_16px_rgba(255,23,56,0.5)]"
                 : "text-[#c4a2a8] hover:text-white"

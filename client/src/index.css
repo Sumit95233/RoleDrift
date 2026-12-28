@@ -20,15 +20,24 @@
   }
 
   html {
-    scroll-padding-top: 90px;
+    scroll-padding-top: 118px;
+    overflow-x: clip;
+    max-width: 100%;
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-body);
     color-scheme: dark;
   }
 
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 90px;
+    }
+  }
+
   body {
     overflow-x: clip;
+    max-width: 100%;
     background-color: var(--bg);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -290,6 +299,15 @@
 
   .plasma-marquee-track:hover {
     animation-play-state: paused;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

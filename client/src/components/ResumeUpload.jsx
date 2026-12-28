@@ -254,11 +254,11 @@ export default function ResumeUpload({
           />
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1">
+        <div className="mt-auto flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
           <button
             type="submit"
             disabled={!selectedFile || uploading}
-            className="plasma-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40"
+            className="plasma-btn-secondary inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
             {uploading ? "Scanning…" : "Upload & Scan"}
@@ -268,7 +268,7 @@ export default function ResumeUpload({
             type="button"
             onClick={() => onBoost({ targetRole, jobDescription })}
             disabled={!currentResume?.hasResume || boosting}
-            className="plasma-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40"
+            className="plasma-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
             {boosting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {boosting ? "Forging PDF…" : "Boost & Export PDF"}
@@ -278,7 +278,7 @@ export default function ResumeUpload({
             <button
               type="button"
               onClick={onPreview}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#10f5a0]/40 bg-[#10f5a0]/10 px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#10f5a0] transition hover:bg-[#10f5a0]/20"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#10f5a0]/40 bg-[#10f5a0]/10 px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#10f5a0] transition hover:bg-[#10f5a0]/20 sm:w-auto"
             >
               <Eye className="h-3.5 w-3.5" />
               Preview

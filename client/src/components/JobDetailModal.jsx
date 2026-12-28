@@ -39,7 +39,7 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           data-lenis-prevent
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-2 backdrop-blur-sm sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -52,7 +52,7 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="plasma-panel plasma-corners flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
+            className="plasma-panel plasma-corners flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
           >
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#ff2a4a]/25 bg-[#0c0306] p-5">
               <div>

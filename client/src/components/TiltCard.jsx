@@ -23,7 +23,7 @@ export default function TiltCard({
 
   const handleMove = (e) => {
     const el = ref.current;
-    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || window.matchMedia?.("(hover: none)").matches) return;
     if (!rectRef.current) rectRef.current = el.getBoundingClientRect();
     const rect = rectRef.current;
     if (!rect.width || !rect.height) return;
@@ -66,14 +66,14 @@ export default function TiltCard({
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       style={{ transform: "perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0)" }}
-      className={`plasma-panel ${hover ? "plasma-panel-hover" : ""} ${corners ? "plasma-corners" : ""} ${animatedBorder ? "plasma-border-anim" : ""} overflow-hidden rounded-2xl ${className}`}
+      className={`plasma-panel ${hover ? "plasma-panel-hover" : ""} ${corners ? "plasma-corners" : ""} ${animatedBorder ? "plasma-border-anim" : ""} min-w-0 overflow-hidden rounded-2xl ${className}`}
     >
       <div
         ref={spotRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full min-w-0">{children}</div>
     </div>
   );
 }

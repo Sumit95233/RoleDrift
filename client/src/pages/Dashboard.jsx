@@ -370,8 +370,8 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         )}
       </AnimatePresence>
 
-      <div className="grid items-stretch gap-6 lg:grid-cols-12">
-        <div className="scroll-mt-24 lg:col-span-5">
+      <div className="grid items-stretch gap-5 sm:gap-6 lg:grid-cols-12">
+        <div className="min-w-0 scroll-mt-28 lg:col-span-5">
           <ResumeUpload
             currentResume={user?.originalResume}
             defaultTargetRole={user?.targetRole || ""}
@@ -384,7 +384,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
             boosting={boosting}
           />
         </div>
-        <div className="lg:col-span-7"><AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} /></div>
+        <div className="min-w-0 lg:col-span-7"><AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} /></div>
       </div>
 
       <PathToNinety report={atsReport} user={user} boosting={boosting} onApplyUpgrades={handleApplyUpgrades} />
@@ -428,7 +428,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         <button
           type="button"
           onClick={() => onOpenTracker?.()}
-          className="plasma-btn-primary redline-clip inline-flex items-center gap-2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-wider"
+          className="plasma-btn-primary redline-clip inline-flex w-full items-center justify-center gap-2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-wider sm:w-auto"
         >
           Open Full Tracker
           <ArrowRight className="h-4 w-4" />
