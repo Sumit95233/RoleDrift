@@ -5,6 +5,7 @@ import User from "../models/User.js";
 import { extractTextFromFile } from "../services/pdfParser.js";
 import { analyzeAndBoostResume } from "../services/atsEngine.js";
 import { buildResumeHtml, generateBoostedPdf } from "../services/pdfGenerator.js";
+import { generateCoverLetter, generateInterviewPrep } from "../services/careerCopilot.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -296,4 +297,43 @@ export const downloadBoostedResume = (req, res) => {
   }
 
   return res.download(resolved, safeName);
+};
+
+export const createCoverLetter = async (req, res, next) => {
+  try {
+    const user = await getOrCreateDefaultUser();
+    const rawText = user.originalResume?.rawText || "";
+    if (!rawText) {
+      return res.status(400).json({ error: "Upload a resume before generating a cover letter." });
+    }
+    const result = await generateCoverLetter({
+      resumeText: rawText,
+      targetRole: (req.body?.targetRole || user.targetRole || "").trim(),
+      company: (req.body?.company || "").trim(),
+      jobDescription: (req.body?.jobDescription || "").trim(),
+      tone: ["sharp", "warm", "executive"].includes(req.body?.tone) ? req.body.tone : "sharp",
+      userProfile: user,
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const createInterviewPrep = async (req, res, next) => {
+  try {
+    const user = await getOrCreateDefaultUser();
+    const rawText = user.originalResume?.rawText || "";
+    if (!rawText) {
+      return res.status(400).json({ error: "Upload a resume before generating interview questions." });
+    }
+    const result = await generateInterviewPrep({
+      resumeText: rawText,
+      targetRole: (req.body?.targetRole || user.targetRole || "").trim(),
+      jobDescription: (req.body?.jobDescription || "").trim(),
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
 };

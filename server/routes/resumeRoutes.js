@@ -4,6 +4,8 @@ import { Router } from "express";
 import multer from "multer";
 import {
   boostResume,
+  createCoverLetter,
+  createInterviewPrep,
   downloadBoostedResume,
   getProfile,
   previewBoostedResume,
@@ -50,6 +52,8 @@ router.get("/profile", getProfile);
 router.put("/settings", updateSettings);
 router.post("/upload", upload.single("resume"), uploadResume);
 router.post("/boost", boostResume);
+router.post("/cover-letter", createCoverLetter);
+router.post("/interview-prep", createInterviewPrep);
 router.get("/preview", previewBoostedResume);
 router.get("/download/:filename", downloadBoostedResume);
 
