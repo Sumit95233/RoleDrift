@@ -5,6 +5,7 @@ import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
 import PlasmaAmbientCanvas from "./components/PlasmaAmbientCanvas.jsx";
+import PlasmaSideRails from "./components/PlasmaSideRails.jsx";
 import { getHealth } from "./services/api.js";
 
 const NAV_ITEMS = [
@@ -58,9 +59,10 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="relative flex min-h-screen flex-col bg-[#050203] text-[#fff5f5]">
         <PlasmaAmbientCanvas />
+        <PlasmaSideRails health={health} activePage={activePage} />
 
         <header className="sticky top-0 z-40 border-b border-[#ff2a4a]/20 bg-[#080204]/78 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:px-14">
             <button
               type="button"
               onClick={() => goTo("home")}
@@ -142,7 +144,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <main className="relative z-10 mx-auto w-full max-w-[1520px] flex-1 px-4 py-7 sm:px-6 lg:px-8 xl:px-14">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
@@ -167,7 +169,7 @@ export default function App() {
         </main>
 
         <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#080204]/75 py-7 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-6">
+          <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-6 lg:px-8 xl:px-14">
             <span className="font-semibold text-[#d4b8bc]">
               JOBPILOT AI // CRIMSON PLASMA ENGINE
             </span>

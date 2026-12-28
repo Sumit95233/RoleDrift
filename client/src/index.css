@@ -292,3 +292,52 @@
     animation: none !important;
   }
 }
+
+@keyframes plasma-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.plasma-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: plasma-marquee 30s linear infinite;
+}
+
+.plasma-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes plasma-eq {
+  0%, 100% { transform: scaleY(0.22); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.plasma-eq-bar {
+  transform-origin: bottom;
+  animation: plasma-eq 1.4s ease-in-out infinite;
+}
+
+@keyframes plasma-scanline {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 120px; }
+}
+
+.plasma-subtle-scan {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 42, 74, 0.025) 0px,
+    rgba(255, 42, 74, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  animation: plasma-scanline 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plasma-marquee-track,
+  .plasma-eq-bar,
+  .plasma-subtle-scan {
+    animation: none !important;
+  }
+}
