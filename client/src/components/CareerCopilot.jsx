@@ -96,7 +96,7 @@ export default function CareerCopilot({ hasResume, defaultRole = "", prefill }) 
     const a = document.createElement("a");
     a.href = url;
     const slug = (company || targetRole || "cover-letter").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    a.download = `jobpilot-${slug}-cover-letter.txt`;
+    a.download = `roledrift-${slug}-cover-letter.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };

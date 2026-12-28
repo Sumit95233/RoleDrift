@@ -19,11 +19,11 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    window.__jobpilotLenis?.stop?.();
+    window.__roledriftLenis?.stop?.();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
-      window.__jobpilotLenis?.start?.();
+      window.__roledriftLenis?.start?.();
     };
   }, [job, onClose]);
 

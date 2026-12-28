@@ -83,7 +83,7 @@ const startServer = async () => {
     await connectDB();
     const server = app.listen(PORT, () => {
       const browser = detectBrowser();
-      console.log(`JobPilot AI server running on http://localhost:${PORT} (PDF browser: ${browser.label})`);
+      console.log(`RoleDrift server running on http://localhost:${PORT} (PDF browser: ${browser.label})`);
     });
 
     const shutdown = async (signal) => {

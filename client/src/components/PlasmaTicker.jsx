@@ -20,7 +20,7 @@ export default function PlasmaTicker() {
   return (
     <div
       className="relative overflow-hidden border-y border-[#ff2a4a]/25 bg-gradient-to-r from-[#120408] via-[#1c060b] to-[#120408] py-3 [contain:layout_paint_style] shadow-[0_0_28px_-18px_rgba(255,30,60,0.55)]"
-      aria-label="Live JobPilot feed sources ticker"
+      aria-label="Live RoleDrift feed sources ticker"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#0a0204] to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-[#0a0204] to-transparent" />

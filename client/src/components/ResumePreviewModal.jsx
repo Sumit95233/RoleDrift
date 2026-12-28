@@ -13,11 +13,11 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    window.__jobpilotLenis?.stop?.();
+    window.__roledriftLenis?.stop?.();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
-      window.__jobpilotLenis?.start?.();
+      window.__roledriftLenis?.start?.();
     };
   }, [open, onClose]);
 

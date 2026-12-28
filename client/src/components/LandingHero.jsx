@@ -224,7 +224,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
           >
             <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/92 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82]">
               <Flame className="h-3 w-3 text-[#ff1738]" />
-              JobPilot &middot; Career Signal Engine
+              RoleDrift &middot; Career Signal Engine
             </span>
 
             <h1 className="font-hero text-[clamp(1.5rem,2.7vw,2.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)]">
@@ -235,7 +235,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             </h1>
 
             <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#e8ced3] sm:text-base">
-              Most resumes die in automated parsers before a human glances at line two. JobPilot
+              Most resumes die in automated parsers before a human glances at line two. RoleDrift
               rewrites yours against live descriptions, renders a razor-clean A4 sheet, and tracks{" "}
               <span className="font-semibold text-white">550+ real roles</span> across seven direct
               feeds.
@@ -380,7 +380,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#ff2a4a]/18 pb-4">
           <div>
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff622e]">
-              Why JobPilot Works
+              Why RoleDrift Works
             </p>
             <h2 className="mt-1 font-hero text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Zero fluff. <span className="font-serif-blade text-plasma-gradient text-3xl sm:text-4xl">Pure signal.</span>

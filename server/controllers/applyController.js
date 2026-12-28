@@ -92,7 +92,7 @@ const upsertApplicationRecord = async ({ userId, externalJobId, fields }) => {
         stageHistory: [
           ...(existing.stageHistory || []),
           ...(fields.status && fields.status !== existing.status
-            ? [{ status: fields.status, note: "Status updated via JobPilot", at: new Date() }]
+            ? [{ status: fields.status, note: "Status updated via RoleDrift", at: new Date() }]
             : []),
         ].slice(-25),
       });

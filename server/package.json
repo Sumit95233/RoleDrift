@@ -1,5 +1,5 @@
 {
-  "name": "jobpilot-ai-server",
+  "name": "roledrift-server",
   "version": "1.0.0",
   "private": true,
   "type": "module",

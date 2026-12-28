@@ -5,7 +5,7 @@ const DEFAULT_CACHE_TTL_MS = Number(process.env.FREE_JOBS_CACHE_TTL_MS) || 60 * 
 const ATS_CACHE_TTL_MS = 3 * 60 * 1000;
 const HTTP_TIMEOUT_MS = 12000;
 const HEADERS = {
-  "User-Agent": "JobPilotAI/1.0 (real-time personal job finder)",
+  "User-Agent": "RoleDrift/1.0 (real-time personal job finder)",
   Accept: "application/json, application/xml, text/xml;q=0.9, */*;q=0.8",
 };
 

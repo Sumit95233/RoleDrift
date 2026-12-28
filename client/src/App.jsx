@@ -64,7 +64,7 @@ export default function App() {
       wheelMultiplier: 1.0,
     });
     lenisRef.current = lenis;
-    window.__jobpilotLenis = lenis;
+    window.__roledriftLenis = lenis;
 
     let rafId = 0;
     const raf = (time) => {
@@ -77,7 +77,7 @@ export default function App() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
-      if (window.__jobpilotLenis === lenis) delete window.__jobpilotLenis;
+      if (window.__roledriftLenis === lenis) delete window.__roledriftLenis;
     };
   }, []);
 
@@ -141,7 +141,7 @@ export default function App() {
                 <Flame className="h-4 w-4" />
               </span>
               <span className="font-display text-[17px] font-bold tracking-tight text-white">
-                JobPilot
+                RoleDrift
               </span>
               <span className="hidden rounded-md border border-[#ff2a4a]/35 bg-[#ff1e3c]/14 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8a75] sm:inline-block">
                 AI
@@ -268,7 +268,7 @@ export default function App() {
         <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#070204]/95 py-7">
           <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-7 lg:px-10">
             <span className="font-semibold text-[#e6cbd0]">
-              JobPilot &mdash; AI Career &amp; Live Job Engine
+              RoleDrift &mdash; AI Career &amp; Live Job Engine
             </span>
             <span>
               Greenhouse/Lever ATS &middot; RemoteOK &middot; WWR &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow

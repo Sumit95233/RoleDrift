@@ -191,7 +191,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
     });
     const el = document.getElementById("resume-upload-panel");
     if (el) {
-      if (window.__jobpilotLenis) window.__jobpilotLenis.scrollTo(el, { offset: -110, duration: 0.7 });
+      if (window.__roledriftLenis) window.__roledriftLenis.scrollTo(el, { offset: -110, duration: 0.7 });
       else el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
