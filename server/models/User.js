@@ -1,13 +1,26 @@
 import mongoose from "mongoose";
 
+const scoreBreakdownItemSchema = new mongoose.Schema(
+  {
+    key: { type: String, default: "" },
+    label: { type: String, default: "" },
+    score: { type: Number, default: 0 },
+    max: { type: Number, default: 0 },
+    detail: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
 const atsReportSchema = new mongoose.Schema(
   {
     targetRole: { type: String, default: "" },
     originalScore: { type: Number, default: 0, min: 0, max: 100 },
     boostedScore: { type: Number, default: 0, min: 0, max: 100 },
+    scoreBreakdown: { type: [scoreBreakdownItemSchema], default: [] },
     matchedKeywords: { type: [String], default: [] },
     missingKeywords: { type: [String], default: [] },
     addedKeywords: { type: [String], default: [] },
+    recommendedKeywords: { type: [String], default: [] },
     suggestions: { type: [String], default: [] },
     summaryChanges: { type: String, default: "" },
     diffs: {

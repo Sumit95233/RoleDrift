@@ -1,5 +1,5 @@
 import { getOrCreateDefaultUser } from "./resumeController.js";
-import { REGION_CONFIG, computeJobMatchScore, fetchMatchedJobs } from "../services/jobFetcher.js";
+import { REGION_CONFIG, computeJobMatchDetails, fetchMatchedJobs } from "../services/jobFetcher.js";
 
 export const getMatchedJobs = async (req, res, next) => {
   try {
@@ -14,6 +14,7 @@ export const getMatchedJobs = async (req, res, next) => {
     const postedWithin = String(req.query.postedWithin || "any").toLowerCase();
     const sort = String(req.query.sort || "newest").toLowerCase();
     const source = String(req.query.source || "free").toLowerCase();
+    const minMatch = Math.max(0, Math.min(100, Number(req.query.minMatch) || 0));
     const refresh = req.query.refresh === "true";
 
     const result = await fetchMatchedJobs({
@@ -24,9 +25,11 @@ export const getMatchedJobs = async (req, res, next) => {
       postedWithin,
       sort,
       source,
+      minMatch,
       refresh,
       resumeText: user.originalResume?.rawText || "",
       userSkills: user.skills || [],
+      excludedCompanies: user.preferences?.excludedCompanies || [],
     });
 
     res.json({
@@ -50,14 +53,14 @@ export const matchSingleJob = async (req, res, next) => {
       return res.status(400).json({ error: "Provide a job title or description to score." });
     }
 
-    const matchScore = computeJobMatchScore(
+    const details = computeJobMatchDetails(
       { title, description, tags },
       user.originalResume?.rawText || "",
       user.skills || [],
       query
     );
 
-    res.json({ matchScore });
+    res.json(details);
   } catch (err) {
     next(err);
   }

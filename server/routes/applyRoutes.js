@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   deleteApplication,
   getApplicationLogs,
+  saveTrackedJob,
   triggerAutoApply,
   triggerBatchApply,
   updateApplication,
@@ -10,6 +11,7 @@ import {
 const router = Router();
 
 router.get("/logs", getApplicationLogs);
+router.post("/save", saveTrackedJob);
 router.post("/", triggerAutoApply);
 router.post("/batch", triggerBatchApply);
 router.patch("/:id", updateApplication);

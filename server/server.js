@@ -6,6 +6,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
+import { detectBrowser } from "./services/pdfGenerator.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import applyRoutes from "./routes/applyRoutes.js";
@@ -44,10 +45,19 @@ app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (_req, res) => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const geminiReady = Boolean(apiKey && apiKey !== "your_gemini_api_key_here");
+  const browser = detectBrowser();
+
   res.json({
     status: "ok",
     dbState: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    aiMode: geminiReady ? "gemini" : "heuristic",
+    geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    pdfReady: browser.available,
+    browserLabel: browser.label,
     freeJobSources: ["ats", "remoteok", "wwr", "remotive", "jobicy", "himalayas", "arbeitnow"],
+    uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
 });
@@ -56,9 +66,13 @@ app.use("/api/resume", resumeRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/apply", applyRoutes);
 
+app.use("/api/*", (_req, res) => {
+  res.status(404).json({ error: "API route not found." });
+});
+
 app.use((err, _req, res, _next) => {
-  console.error("Server error:", err);
-  const status = err.status || (err.code === "LIMIT_FILE_SIZE" ? 413 : 500);
+  console.error("Server error:", err.message || err);
+  const status = err.status || (err.code === "LIMIT_FILE_SIZE" ? 413 : err.name === "ValidationError" ? 400 : 500);
   res.status(status).json({
     error: err.message || "Internal server error",
   });
@@ -67,9 +81,21 @@ app.use((err, _req, res, _next) => {
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(PORT, () => {
-      console.log(`JobPilot AI server running on http://localhost:${PORT}`);
+    const server = app.listen(PORT, () => {
+      const browser = detectBrowser();
+      console.log(`JobPilot AI server running on http://localhost:${PORT} (PDF browser: ${browser.label})`);
     });
+
+    const shutdown = async (signal) => {
+      console.log(`\nReceived ${signal}, shutting down cleanly...`);
+      server.close(async () => {
+        await mongoose.connection.close().catch(() => {});
+        process.exit(0);
+      });
+    };
+
+    process.on("SIGINT", () => shutdown("SIGINT"));
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
   } catch (err) {
     console.error("Failed to start server:", err.message);
     process.exit(1);

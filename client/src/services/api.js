@@ -1,9 +1,20 @@
 import axios from "axios";
 
+const API_BASE = import.meta.env.VITE_API_URL || "/api";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL: API_BASE,
   timeout: 60000,
 });
+
+export const safeExternalUrl = (url = "") => {
+  try {
+    const parsed = new URL(String(url));
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : "";
+  } catch {
+    return "";
+  }
+};
 
 export const getHealth = async () => {
   const { data } = await api.get("/health");
@@ -37,10 +48,13 @@ export const boostResume = async (payload = {}) => {
   return data;
 };
 
-export const getBoostedDownloadUrl = (filename) => {
+export const getResumePreviewUrl = (cacheBust = Date.now()) =>
+  `${API_BASE}/resume/preview?v=${encodeURIComponent(String(cacheBust))}`;
+
+export const getBoostedDownloadUrl = (filename, { inline = false } = {}) => {
   if (!filename) return "";
-  const base = import.meta.env.VITE_API_URL || "/api";
-  return `${base}/resume/download/${encodeURIComponent(filename)}`;
+  const query = inline ? "?inline=true" : "";
+  return `${API_BASE}/resume/download/${encodeURIComponent(filename)}${query}`;
 };
 
 export const fetchJobs = async (params = {}) => {
@@ -48,8 +62,18 @@ export const fetchJobs = async (params = {}) => {
   return data;
 };
 
+export const scoreJobDescription = async (payload) => {
+  const { data } = await api.post("/jobs/match", payload);
+  return data;
+};
+
 export const getApplyLogs = async () => {
   const { data } = await api.get("/apply/logs");
+  return data;
+};
+
+export const saveJobToTracker = async (job) => {
+  const { data } = await api.post("/apply/save", { job });
   return data;
 };
 

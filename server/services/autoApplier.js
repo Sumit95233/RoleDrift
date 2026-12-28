@@ -4,6 +4,15 @@ import { launchBrowser } from "./pdfGenerator.js";
 const MANUAL_GATE_PATTERN =
   /(captcha|verify you are human|are you a robot|two-factor|one-time password|sign in to continue|log in to apply)/i;
 
+const isSafeHttpUrl = (url = "") => {
+  try {
+    const parsed = new URL(String(url));
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
+
 const tryFill = async (page, selectors, value) => {
   if (!value) return false;
   for (const selector of selectors) {
@@ -11,7 +20,7 @@ const tryFill = async (page, selectors, value) => {
     if (await field.count()) {
       const visible = await field.isVisible().catch(() => false);
       if (visible) {
-        await field.fill(value);
+        await field.fill(String(value));
         return true;
       }
     }
@@ -21,22 +30,19 @@ const tryFill = async (page, selectors, value) => {
 
 /**
  * Assisted Playwright auto-apply helper.
- * Automatically picks installed Chrome/Edge or Playwright Chromium.
- * Stops and returns status "requires_manual_action" whenever a login wall,
- * MFA prompt, or CAPTCHA / anti-bot check is encountered.
+ * Automatically picks Playwright Chromium, Google Chrome, or Microsoft Edge.
+ * Stops cleanly and returns "requires_manual_action" on any login wall, MFA, or CAPTCHA.
  */
 export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = false }) => {
   const logs = [];
-  const addLog = (msg) => {
-    logs.push(`[${new Date().toISOString()}] ${msg}`);
-  };
+  const addLog = (msg) => logs.push(`[${new Date().toISOString()}] ${msg}`);
 
-  if (!job?.applyUrl) {
-    addLog("No apply URL provided for this job.");
+  if (!job?.applyUrl || !isSafeHttpUrl(job.applyUrl)) {
+    addLog("No valid HTTP/HTTPS apply URL provided for this job.");
     return { status: "skipped", logs };
   }
 
-  if (/^https:\/\/example\.com/i.test(job.applyUrl)) {
+  if (/^https?:\/\/example\.com/i.test(job.applyUrl)) {
     addLog("Sample job URL detected — queued in tracker without launching browser.");
     return { status: "queued", logs };
   }
@@ -54,7 +60,7 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
 
     const bodyText = await page.locator("body").innerText().catch(() => "");
     if (MANUAL_GATE_PATTERN.test(bodyText)) {
-      addLog("Login gate, MFA, or CAPTCHA detected. Stopping for manual user completion.");
+      addLog(`Login gate, MFA, or CAPTCHA detected. Open directly to finish manually: ${job.applyUrl}`);
       return { status: "requires_manual_action", logs };
     }
 
@@ -79,6 +85,13 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
     );
     if (filledPhone) addLog("Filled phone field.");
 
+    const filledLocation = await tryFill(
+      page,
+      ['input[name*="location" i]', 'input[placeholder*="city" i]'],
+      user?.location
+    );
+    if (filledLocation) addLog("Filled location field.");
+
     const filledLinkedin = await tryFill(
       page,
       ['input[name*="linkedin" i]', 'input[placeholder*="linkedin" i]'],
@@ -86,18 +99,25 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
     );
     if (filledLinkedin) addLog("Filled LinkedIn profile field.");
 
+    const filledPortfolio = await tryFill(
+      page,
+      ['input[name*="portfolio" i]', 'input[name*="github" i]', 'input[name*="website" i]'],
+      user?.portfolioUrl
+    );
+    if (filledPortfolio) addLog("Filled portfolio/GitHub field.");
+
     if (boostedPdfPath && fs.existsSync(boostedPdfPath)) {
       const fileInput = page.locator('input[type="file"]').first();
       if (await fileInput.count()) {
         await fileInput.setInputFiles(boostedPdfPath);
         addLog("Attached boosted resume PDF.");
       } else {
-        addLog("No file upload input found on the initial application page.");
+        addLog("No file upload input detected on the initial landing page.");
       }
     }
 
     if (!autoSubmit) {
-      addLog("Auto-submit is disabled in Settings. Marked for manual review & submit.");
+      addLog(`Auto-submit is disabled in Settings. Marked for manual review & submit: ${job.applyUrl}`);
       return { status: "requires_manual_action", logs };
     }
 
@@ -111,7 +131,7 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
       return { status: "applied", logs };
     }
 
-    addLog("Could not find a standard submit button. Marked for manual action.");
+    addLog(`No standard submit button found. Marked for manual action: ${job.applyUrl}`);
     return { status: "requires_manual_action", logs };
   } catch (err) {
     addLog(`Browser run error: ${err.message}`);

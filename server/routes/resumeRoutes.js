@@ -6,6 +6,7 @@ import {
   boostResume,
   downloadBoostedResume,
   getProfile,
+  previewBoostedResume,
   updateSettings,
   uploadResume,
 } from "../controllers/resumeController.js";
@@ -35,7 +36,9 @@ const upload = multer({
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (!ALLOWED_EXTENSIONS.has(ext)) {
-      return cb(new Error("Only PDF, DOCX, and TXT resumes are supported."));
+      const err = new Error("Only PDF, DOCX, and TXT resumes are supported.");
+      err.status = 400;
+      return cb(err);
     }
     return cb(null, true);
   },
@@ -47,6 +50,7 @@ router.get("/profile", getProfile);
 router.put("/settings", updateSettings);
 router.post("/upload", upload.single("resume"), uploadResume);
 router.post("/boost", boostResume);
+router.get("/preview", previewBoostedResume);
 router.get("/download/:filename", downloadBoostedResume);
 
 export default router;

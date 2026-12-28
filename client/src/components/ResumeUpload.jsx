@@ -1,30 +1,80 @@
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { FileText, Loader2, ScanLine, Sparkles, UploadCloud } from "lucide-react";
-import TiltCard from "./TiltCard.jsx";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  FileText,
+  Loader2,
+  Sparkles,
+  UploadCloud,
+  X,
+} from "lucide-react";
+
+const ALLOWED_EXTS = [".pdf", ".docx", ".txt"];
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 export default function ResumeUpload({
   currentResume,
+  defaultTargetRole = "",
+  prefill,
   onUpload,
   onBoost,
+  onPreview,
+  hasPreview = false,
   uploading,
   boosting,
 }) {
   const fileInputRef = useRef(null);
+  const roleInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
-  const [targetRole, setTargetRole] = useState("");
+  const [targetRole, setTargetRole] = useState(defaultTargetRole || "");
   const [jobDescription, setJobDescription] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [fileError, setFileError] = useState("");
+  const [showParsedText, setShowParsedText] = useState(false);
 
-  const handleFile = (file) => {
+  useEffect(() => {
+    if (defaultTargetRole && !targetRole) {
+      setTargetRole(defaultTargetRole);
+    }
+  }, [defaultTargetRole]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!prefill?.stamp) return;
+    if (prefill.targetRole) setTargetRole(prefill.targetRole);
+    if (prefill.jobDescription) setJobDescription(prefill.jobDescription);
+    roleInputRef.current?.focus({ preventScroll: true });
+  }, [prefill]);
+
+  const validateAndSelect = (file) => {
+    setFileError("");
     if (!file) return;
+    const lower = file.name.toLowerCase();
+    const validExt = ALLOWED_EXTS.some((ext) => lower.endsWith(ext));
+    if (!validExt) {
+      setFileError("Unsupported file type. Upload a PDF, DOCX, or TXT resume.");
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setFileError("File exceeds the 5 MB limit. Compress your PDF or upload DOCX.");
+      return;
+    }
     setSelectedFile(file);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     setDragging(false);
-    handleFile(e.dataTransfer.files?.[0]);
+    validateAndSelect(e.dataTransfer.files?.[0]);
+  };
+
+  const clearSelectedFile = (e) => {
+    e.stopPropagation();
+    setSelectedFile(null);
+    setFileError("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleSubmit = async (e) => {
@@ -35,30 +85,43 @@ export default function ResumeUpload({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const inputClass =
-    "w-full rounded-xl border border-[#f4f4ee]/10 bg-[#070806]/80 px-3.5 py-2.5 text-sm text-[#f4f4ee] placeholder:text-[#6f776a] transition focus:border-[#c8ff3d] focus:bg-[#070806] focus:outline-none focus:ring-2 focus:ring-[#c8ff3d]/15";
+  const jdWordCount = jobDescription.trim() ? jobDescription.trim().split(/\s+/).length : 0;
+  const busy = uploading || boosting;
+  const uploadedLabel = currentResume?.uploadedAt
+    ? new Date(currentResume.uploadedAt).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+      })
+    : "";
 
   return (
-    <TiltCard corners maxTilt={2.5} glowColor="rgba(200, 255, 61, 0.14)" className="p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <section id="resume-upload-panel" className="paper-card flex flex-col rounded-2xl p-5 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff9f1c]">
-            MOD_01 // CARGO SCAN
-          </span>
-          <h2 className="font-display text-lg font-bold text-[#f4f4ee]">Resume Upload</h2>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#166534]">
+            Step 01 &middot; Resume Input
+          </p>
+          <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight text-[#141413]">
+            Upload &amp; Tailor Resume
+          </h2>
         </div>
+
         {currentResume?.hasResume && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c8ff3d]/35 bg-[#c8ff3d]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#c8ff3d]">
-            <FileText className="h-3.5 w-3.5" />
-            {currentResume.originalName || "LOADED"}
+          <span
+            title={currentResume.originalName}
+            className="inline-flex max-w-[230px] items-center gap-1.5 rounded-full bg-[#eef7f1] px-2.5 py-1 text-[11px] font-medium text-[#166534] ring-1 ring-[#cce4d4]"
+          >
+            <FileText className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{currentResume.originalName || "Resume loaded"}</span>
           </span>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="flex flex-1 flex-col space-y-4">
+        {/* Dropzone */}
         <motion.div
-          animate={{ scale: dragging ? 1.015 : 1 }}
-          transition={{ type: "spring", stiffness: 360, damping: 24 }}
+          animate={{ scale: dragging ? 1.01 : 1 }}
+          transition={{ type: "spring", stiffness: 380, damping: 28 }}
           onDragOver={(e) => {
             e.preventDefault();
             setDragging(true);
@@ -66,79 +129,199 @@ export default function ResumeUpload({
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed px-4 py-9 text-center transition ${
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          aria-label="Upload resume file"
+          className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-4 py-7 text-center transition ${
             dragging
-              ? "border-[#c8ff3d] bg-[#c8ff3d]/10 shadow-[0_0_32px_rgba(200,255,61,0.18)]"
-              : "border-[#f4f4ee]/15 bg-[#070806]/65 hover:border-[#c8ff3d]/60 hover:bg-[#c8ff3d]/[0.04]"
+              ? "border-[#166534] bg-[#eef7f1]"
+              : selectedFile
+                ? "border-[#166534]/50 bg-[#f7faf8]"
+                : "border-[#d4d1c9] bg-[#fafaf8] hover:border-[#141413]/40 hover:bg-[#f3f2ee]/60"
           }`}
         >
-          {(dragging || uploading || boosting) && (
-            <div
-              aria-hidden="true"
-              className="laser-scan-bar pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#c8ff3d] to-transparent shadow-[0_0_20px_#c8ff3d]"
-            />
-          )}
+          {busy && <div className="shimmer-bar absolute inset-x-0 top-0 h-1" aria-hidden="true" />}
 
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#c8ff3d]/35 bg-[#c8ff3d]/10 text-[#c8ff3d] transition group-hover:scale-110">
-            {uploading || boosting ? (
-              <ScanLine className="h-6 w-6 animate-pulse" />
+          <div
+            className={`mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl transition ${
+              selectedFile || dragging
+                ? "bg-[#eef7f1] text-[#166534]"
+                : "bg-white text-[#141413] ring-1 ring-[#e6e4de] group-hover:ring-[#cfccc3]"
+            }`}
+          >
+            {busy ? (
+              <Loader2 className="h-5 w-5 animate-spin text-[#166534]" />
             ) : (
-              <UploadCloud className="h-6 w-6" />
+              <UploadCloud className="h-5 w-5" />
             )}
           </div>
-          <p className="text-sm font-medium text-[#f4f4ee]">
-            {selectedFile ? selectedFile.name : "Drop PDF, DOCX, or TXT resume — or click to browse"}
+
+          {selectedFile ? (
+            <div className="flex items-center gap-2">
+              <span className="max-w-[260px] truncate text-sm font-medium text-[#141413]">
+                {selectedFile.name}
+              </span>
+              <span className="font-mono text-[11px] text-[#5c5b56]">
+                ({Math.max(1, Math.round(selectedFile.size / 1024))} KB)
+              </span>
+              <button
+                type="button"
+                onClick={clearSelectedFile}
+                aria-label="Clear selected file"
+                className="rounded-full p-0.5 text-[#84827c] transition hover:bg-[#e6e4de] hover:text-[#141413]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <p className="text-sm font-medium text-[#141413]">
+              Drop PDF, DOCX, or TXT resume &mdash; or{" "}
+              <span className="text-[#166534] underline decoration-[#166534]/40 underline-offset-2">
+                browse files
+              </span>
+            </p>
+          )}
+          <p className="mt-1 text-xs text-[#84827c]">
+            Parsed cleanly via pdfjs-dist / mammoth &middot; Max 5 MB
+            {uploadedLabel && currentResume?.hasResume ? ` · Last upload ${uploadedLabel}` : ""}
           </p>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#8a9285]">
-            pdfjs-dist parser • Max 5 MB
-          </p>
+
           <input
             ref={fileInputRef}
             type="file"
             accept=".pdf,.docx,.txt"
-            onChange={(e) => handleFile(e.target.files?.[0])}
+            onChange={(e) => validateAndSelect(e.target.files?.[0])}
             className="hidden"
           />
         </motion.div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        {fileError && (
+          <p className="flex items-center gap-1.5 rounded-lg bg-[#fef2f2] px-3 py-2 text-xs text-[#b91c1c] ring-1 ring-[#fecaca]">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            {fileError}
+          </p>
+        )}
+
+        {/* Target role */}
+        <div className="space-y-1.5">
+          <label htmlFor="target-role-input" className="block text-xs font-medium text-[#5c5b56]">
+            Target role
+          </label>
           <input
+            ref={roleInputRef}
+            id="target-role-input"
             type="text"
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            placeholder="Target Role (e.g. Data Analyst)"
-            className={inputClass}
-          />
-          <input
-            type="text"
-            value={jobDescription}
-            onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste job description (optional)"
-            className={inputClass}
+            placeholder="e.g. Data Analyst, Full Stack Engineer, Applied AI Engineer"
+            className="paper-input"
           />
         </div>
 
-        <div className="flex flex-wrap gap-2.5 pt-1">
+        {/* Job description textarea */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="jd-textarea" className="text-xs font-medium text-[#5c5b56]">
+              Job description <span className="font-normal text-[#84827c]">(optional, improves keyword match)</span>
+            </label>
+            <div className="flex items-center gap-2">
+              {jdWordCount > 0 && (
+                <span className="font-mono text-[10px] text-[#84827c]">{jdWordCount} words</span>
+              )}
+              {jobDescription && (
+                <button
+                  type="button"
+                  onClick={() => setJobDescription("")}
+                  className="text-[11px] font-medium text-[#84827c] transition hover:text-[#141413]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+          <textarea
+            id="jd-textarea"
+            rows={4}
+            value={jobDescription}
+            onChange={(e) => setJobDescription(e.target.value)}
+            placeholder="Paste a real job description here, or click 'Tailor' on any role in Job Radar below…"
+            className="paper-input resize-y text-[13px]"
+          />
+        </div>
+
+        {/* Actions */}
+        <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1">
           <button
             type="submit"
             disabled={!selectedFile || uploading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#f4f4ee] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] transition hover:scale-[1.02] hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#d4d1c9] bg-white px-4 py-2.5 text-xs font-semibold text-[#141413] transition hover:bg-[#f3f2ee] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
-            {uploading ? "Scanning..." : "Upload & Scan"}
+            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
+            {uploading ? "Analyzing…" : "Upload & Analyze"}
           </button>
 
           <button
             type="button"
             onClick={() => onBoost({ targetRole, jobDescription })}
             disabled={!currentResume?.hasResume || boosting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#c8ff3d] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] shadow-[0_8px_28px_-8px_rgba(200,255,61,0.5)] transition hover:scale-[1.02] hover:bg-[#d8ff70] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2a2a28] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {boosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {boosting ? "Boosting..." : "Boost & Export PDF"}
+            {boosting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {boosting ? "Tailoring PDF…" : "Boost & Export PDF"}
           </button>
+
+          {hasPreview && (
+            <button
+              type="button"
+              onClick={onPreview}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#eef7f1] px-3.5 py-2.5 text-xs font-semibold text-[#166534] ring-1 ring-[#cce4d4] transition hover:bg-[#dff0e5]"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Preview
+            </button>
+          )}
         </div>
+
+        {/* Collapsible parsed text inspector */}
+        {currentResume?.hasResume && currentResume?.textPreview && (
+          <div className="border-t border-[#e6e4de] pt-3">
+            <button
+              type="button"
+              onClick={() => setShowParsedText((v) => !v)}
+              className="flex w-full items-center justify-between text-xs font-medium text-[#5c5b56] transition hover:text-[#141413]"
+            >
+              <span>
+                Verify extracted text
+                {currentResume.charCount ? (
+                  <span className="ml-1.5 font-mono text-[10px] text-[#84827c]">
+                    ({currentResume.charCount.toLocaleString()} chars)
+                  </span>
+                ) : null}
+              </span>
+              {showParsedText ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
+            <AnimatePresence initial={false}>
+              {showParsedText && (
+                <motion.pre
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-3 font-mono text-[11px] leading-relaxed text-[#5c5b56]"
+                >
+                  {currentResume.textPreview}
+                  {currentResume.charCount > currentResume.textPreview.length ? "\n…(truncated preview)" : ""}
+                </motion.pre>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </form>
-    </TiltCard>
+    </section>
   );
 }

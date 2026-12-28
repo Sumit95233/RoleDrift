@@ -2,181 +2,119 @@
 
 @layer base {
   :root {
-    --bg-carbon: #070806;
-    --bg-panel: #0e110c;
-    --lime: #c8ff3d;
-    --amber: #ff9f1c;
-    --emerald: #22e58b;
-    --coral: #ff4d4d;
-    --bone: #f4f4ee;
-    --muted: #8a9285;
-    --font-display: "Syne", Inter, system-ui, sans-serif;
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --surface-muted: #f3f2ee;
+    --border: #e6e4de;
+    --border-strong: #d4d1c9;
+    --ink: #141413;
+    --ink-secondary: #5c5b56;
+    --ink-muted: #84827c;
+    --accent: #166534;
+    --accent-soft: #eef7f1;
+    --amber: #b45309;
+    --amber-soft: #fef6ec;
+    --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, serif;
     --font-body: "Inter", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
   }
 
   html {
-    background-color: var(--bg-carbon);
-    color: var(--bone);
+    background-color: var(--bg);
+    color: var(--ink);
     font-family: var(--font-body);
   }
 
   body {
     overflow-x: hidden;
-    background:
-      radial-gradient(ellipse 70% 45% at 72% 18%, rgba(200, 255, 61, 0.085), transparent 58%),
-      radial-gradient(ellipse 55% 40% at 15% 78%, rgba(255, 159, 28, 0.065), transparent 55%),
-      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(200, 255, 61, 0.05), transparent 60%),
-      #070806;
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
 
+  .font-serif-accent {
+    font-family: var(--font-serif);
+  }
+
   .font-mono {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Precision avionics blueprint grid */
-.radar-grid {
-  background-image:
-    linear-gradient(to right, rgba(200, 255, 61, 0.038) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(200, 255, 61, 0.038) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 100%);
-}
-
-/* Subtle CRT / HUD scanline texture */
-.scanline-overlay {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent,
-    transparent 3px,
-    rgba(255, 255, 255, 0.012) 3px,
-    rgba(255, 255, 255, 0.012) 4px
-  );
-}
-
-/* Machined carbon-glass cockpit panel */
-.cockpit-panel {
-  background: linear-gradient(155deg, rgba(18, 21, 15, 0.84), rgba(9, 11, 8, 0.92));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(244, 244, 238, 0.085);
+/* Warm-paper editorial surface */
+.paper-card {
+  background-color: #ffffff;
+  border: 1px solid #e6e4de;
   box-shadow:
-    0 24px 60px -28px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 0 rgba(200, 255, 61, 0.08);
+    0 1px 2px rgba(20, 20, 19, 0.03),
+    0 8px 24px -18px rgba(20, 20, 19, 0.12);
 }
 
-/* Corner reticle brackets for HUD signature */
-.hud-corners {
-  position: relative;
-}
-.hud-corners::before,
-.hud-corners::after {
-  content: "";
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  border-color: rgba(200, 255, 61, 0.55);
-  transition: width 260ms ease, height 260ms ease, border-color 260ms ease;
-}
-.hud-corners::before {
-  top: -1px;
-  left: -1px;
-  border-top: 2px solid;
-  border-left: 2px solid;
-  border-top-left-radius: 14px;
-}
-.hud-corners::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2px solid;
-  border-right: 2px solid;
-  border-bottom-right-radius: 14px;
-}
-.hud-corners:hover::before,
-.hud-corners:hover::after {
-  width: 22px;
-  height: 22px;
-  border-color: #c8ff3d;
+.paper-card-hover {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
-/* Acid-lime & amber metallic kinetic headline gradient */
-.text-acid {
-  background: linear-gradient(108deg, #c8ff3d 0%, #e7ff96 36%, #ff9f1c 74%, #c8ff3d 100%);
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: lime-flow 7s linear infinite;
+.paper-card-hover:hover {
+  border-color: #cfccc3;
+  box-shadow:
+    0 2px 6px rgba(20, 20, 19, 0.045),
+    0 14px 32px -20px rgba(20, 20, 19, 0.16);
 }
 
-@keyframes lime-flow {
-  0% { background-position: 0% center; }
-  100% { background-position: 220% center; }
+.paper-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #dcd9d0;
+  background-color: #fafaf8;
+  padding: 0.58rem 0.8rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #141413;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-/* Vertical laser scan inside Resume Dropzone */
-@keyframes laser-scan {
-  0% { transform: translateY(-100%); opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translateY(340%); opacity: 0; }
-}
-.laser-scan-bar {
-  animation: laser-scan 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+.paper-input::placeholder {
+  color: #8f8d86;
 }
 
-/* Airport departure board ticker */
-@keyframes ticker-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: ticker-scroll 34s linear infinite;
-}
-.ticker-track:hover {
-  animation-play-state: paused;
+.paper-input:focus {
+  outline: none;
+  border-color: #166534;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.1);
 }
 
-/* Subtle phosphor glow drift */
-@keyframes beacon-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-24px, 18px, 0) scale(1.06); }
-}
-.beacon-blob {
-  animation: beacon-drift 15s ease-in-out infinite;
-  will-change: transform;
+/* Subtle scanning shimmer for active resume processing */
+@keyframes soft-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
-/* Custom thin carbon scrollbar */
+.shimmer-bar {
+  background: linear-gradient(90deg, #eef7f1 0%, #cce4d4 45%, #eef7f1 100%);
+  background-size: 200% 100%;
+  animation: soft-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Minimal scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #070806;
+  background: #fafaf8;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(200, 255, 61, 0.28);
+  background: #d8d5cd;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(200, 255, 61, 0.55);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .text-acid,
-  .laser-scan-bar,
-  .ticker-track,
-  .beacon-blob {
-    animation: none !important;
-  }
+  background: #b9b5ab;
 }

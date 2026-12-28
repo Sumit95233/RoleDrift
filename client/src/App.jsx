@@ -1,136 +1,150 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "framer-motion";
-import { Crosshair, Radar, SlidersHorizontal, Terminal } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
+import { getHealth } from "./services/api.js";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Flight Deck", icon: Radar },
-  { id: "dashboard", label: "Workspace", icon: Terminal },
-  { id: "settings", label: "Config", icon: SlidersHorizontal },
+  { id: "home", label: "Overview", hash: "#overview" },
+  { id: "dashboard", label: "Workspace", hash: "#workspace" },
+  { id: "settings", label: "Settings", hash: "#settings" },
 ];
 
-function LiveClock() {
-  const [timeStr, setTimeStr] = useState("");
-  useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTimeStr(
-        now.toLocaleTimeString("en-IN", {
-          hour12: false,
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
-      );
-    };
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <div className="hidden items-center gap-2 rounded-full border border-[#f4f4ee]/10 bg-[#0e110c]/90 px-3 py-1 font-mono text-[11px] text-[#8a9285] lg:flex">
-      <span className="relative flex h-1.5 w-1.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c8ff3d] opacity-75" />
-        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#c8ff3d]" />
-      </span>
-      <span className="text-[#f4f4ee]">{timeStr}</span>
-      <span>IST</span>
-    </div>
-  );
-}
+const pageFromHash = () => {
+  const hash = (window.location.hash || "").toLowerCase();
+  if (hash === "#workspace" || hash === "#dashboard") return "dashboard";
+  if (hash === "#settings") return "settings";
+  return "home";
+};
 
 export default function App() {
-  const [activePage, setActivePage] = useState("home");
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const [activePage, setActivePage] = useState(pageFromHash);
+  const [health, setHealth] = useState(null);
+  const [healthError, setHealthError] = useState(false);
+
+  const checkHealth = useCallback(async () => {
+    try {
+      const data = await getHealth();
+      setHealth(data);
+      setHealthError(false);
+    } catch {
+      setHealth(null);
+      setHealthError(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkHealth();
+    const onHashChange = () => setActivePage(pageFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [checkHealth]);
 
   const goTo = (page) => {
     setActivePage(page);
+    const target = NAV_ITEMS.find((n) => n.id === page)?.hash || "#overview";
+    if (window.location.hash !== target) {
+      window.history.pushState(null, "", target);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const apiOnline = Boolean(health?.status === "ok");
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-clip bg-[#070806] text-[#f4f4ee]">
-        {/* Global Tactical Backdrop */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div className="radar-grid absolute inset-0" />
-          <div className="scanline-overlay absolute inset-0" />
-          <div className="beacon-blob absolute -right-40 top-10 h-[28rem] w-[28rem] rounded-full bg-[#c8ff3d]/[0.07] blur-[140px]" />
-          <div className="beacon-blob absolute -left-32 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#ff9f1c]/[0.06] blur-[140px]" />
-        </div>
-
-        {/* Sticky Cockpit Header */}
-        <header className="sticky top-0 z-40 border-b border-[#f4f4ee]/[0.07] bg-[#070806]/82 backdrop-blur-xl">
-          {/* Scroll-linked Acid-Lime Progress Beam */}
-          <motion.div
-            style={{ scaleX }}
-            className="h-[2px] w-full origin-left bg-gradient-to-r from-[#c8ff3d] via-[#ff9f1c] to-[#c8ff3d]"
-          />
-
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="flex min-h-screen flex-col bg-[#fafaf8] text-[#141413]">
+        <header className="sticky top-0 z-40 border-b border-[#e6e4de] bg-[#fafaf8]/90 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
             <button
               type="button"
               onClick={() => goTo("home")}
-              className="group flex items-center gap-3 text-left"
+              className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#c8ff3d]/50 bg-[#c8ff3d]/10 text-[#c8ff3d] shadow-[0_0_24px_rgba(200,255,61,0.2)] transition group-hover:bg-[#c8ff3d] group-hover:text-[#070806]">
-                <Crosshair className="h-5 w-5 transition-transform duration-500 group-hover:rotate-90" />
-              </div>
-              <div>
-                <h1 className="font-display text-base font-extrabold leading-none tracking-tight text-[#f4f4ee]">
-                  JOBPILOT<span className="text-[#c8ff3d]">.AI</span>
-                </h1>
-                <p className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.2em] text-[#8a9285] sm:block">
-                  ATS TELEMETRY • LIVE RADAR
-                </p>
-              </div>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#141413] font-display text-xs font-bold tracking-tight text-white">
+                JP
+              </span>
+              <span className="font-display text-[15px] font-bold tracking-tight text-[#141413]">
+                JobPilot
+              </span>
+              <span className="hidden rounded-full border border-[#e6e4de] bg-white px-2 py-0.5 text-[10px] font-medium text-[#5c5b56] sm:inline-block">
+                AI
+              </span>
             </button>
 
-            <div className="flex items-center gap-3">
-              <LiveClock />
-              <nav className="relative flex items-center gap-1 rounded-xl border border-[#f4f4ee]/[0.09] bg-[#0e110c]/90 p-1">
-                {NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = activePage === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => goTo(item.id)}
-                      className={`relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition sm:px-3.5 ${
-                        active ? "text-[#070806]" : "text-[#8a9285] hover:text-[#f4f4ee]"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="cockpit-nav-pill"
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-[#c8ff3d] shadow-[0_0_24px_rgba(200,255,61,0.4)]"
-                        />
-                      )}
-                      <Icon className="relative z-10 h-3.5 w-3.5" />
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center gap-0.5 rounded-full border border-[#e6e4de] bg-[#f3f2ee] p-1"
+            >
+              {NAV_ITEMS.map((item) => {
+                const active = activePage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => goTo(item.id)}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-[13px] ${
+                      active ? "text-[#141413]" : "text-[#5c5b56] hover:text-[#141413]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="primary-nav-pill"
+                        transition={{ type: "spring", stiffness: 450, damping: 36 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(20,20,19,0.1)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="hidden items-center gap-3 md:flex">
+              <button
+                type="button"
+                onClick={checkHealth}
+                title={apiOnline ? "Backend healthy — click to refresh" : "Backend offline — click to retry"}
+                className="inline-flex items-center gap-1.5 rounded-full border border-transparent px-2 py-1 text-xs font-medium text-[#5c5b56] transition hover:border-[#e6e4de] hover:bg-white"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    apiOnline
+                      ? "bg-[#166534]"
+                      : healthError
+                        ? "bg-[#b45309]"
+                        : "bg-[#84827c]"
+                  }`}
+                />
+                {apiOnline
+                  ? `API live · ${health.freeJobSources?.length || 7} feeds`
+                  : healthError
+                    ? "API offline"
+                    : "Checking API…"}
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo("dashboard")}
+                className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#2a2a28]"
+              >
+                Open App
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </header>
 
-        {/* Animated Page Container */}
-        <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
             >
               {activePage === "home" ? (
                 <LandingHero
@@ -138,22 +152,21 @@ export default function App() {
                   onOpenSettings={() => goTo("settings")}
                 />
               ) : activePage === "dashboard" ? (
-                <Dashboard />
+                <Dashboard health={health} onRefreshHealth={checkHealth} />
               ) : (
-                <Settings />
+                <Settings health={health} onRefreshHealth={checkHealth} />
               )}
             </motion.div>
           </AnimatePresence>
         </main>
 
-        {/* Tactical Footer */}
-        <footer className="relative z-10 border-t border-[#f4f4ee]/[0.07] bg-[#070806]/75 py-6 text-xs text-[#8a9285]">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-            <span className="font-mono uppercase tracking-wider">
-              JOBPILOT.AI // SYS.READY
+        <footer className="mt-14 border-t border-[#e6e4de] bg-white/70 py-7">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-[#84827c] sm:px-6">
+            <span className="font-medium text-[#5c5b56]">
+              JobPilot AI &mdash; Resume ATS Booster &amp; Live Job Finder
             </span>
-            <span className="font-mono text-[11px]">
-              FEEDS: <span className="text-[#c8ff3d]">ATS</span> · REMOTEOK · WWR · REMOTIVE · JOBICY · HIMALAYAS · ARBEITNOW
+            <span>
+              Sources: Greenhouse/Lever ATS &middot; RemoteOK &middot; WeWorkRemotely &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow
             </span>
           </div>
         </footer>

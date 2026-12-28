@@ -1,18 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export default function AnimatedCounter({ value = 0, duration = 900, suffix = "" }) {
-  const [display, setDisplay] = useState(0);
+export default function AnimatedCounter({ value = 0, duration = 650, suffix = "" }) {
+  const [display, setDisplay] = useState(Number(value) || 0);
+  const prevRef = useRef(0);
 
   useEffect(() => {
     const target = Number(value) || 0;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    const initial = prevRef.current;
+    prevRef.current = target;
+
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || initial === target) {
       setDisplay(target);
-      return;
+      return undefined;
     }
 
     let rafId = 0;
     const start = performance.now();
-    const initial = 0;
 
     const tick = (now) => {
       const progress = Math.min(1, (now - start) / duration);

@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Loader2, Save, ShieldCheck, SlidersHorizontal, UserCheck } from "lucide-react";
+import {
+  Cpu,
+  Database,
+  FileCheck2,
+  Loader2,
+  Save,
+  ShieldCheck,
+  SlidersHorizontal,
+  UserCheck,
+} from "lucide-react";
 import { getProfile, saveSettings } from "../services/api.js";
 
 const toCommaString = (arr) => (Array.isArray(arr) ? arr.join(", ") : "");
@@ -14,25 +23,25 @@ function Toggle({ checked, onChange, label, hint }) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#f4f4ee]/[0.08] bg-[#070806]/75 px-4 py-3 text-left transition hover:border-[#c8ff3d]/35"
+      className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#e6e4de] bg-[#fafaf8] px-4 py-3 text-left transition hover:border-[#cfccc3]"
     >
       <div>
-        <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#f4f4ee]">
-          {label}
-        </div>
-        {hint && <div className="mt-0.5 text-[11px] text-[#8a9285]">{hint}</div>}
+        <div className="text-xs font-semibold text-[#141413]">{label}</div>
+        {hint && <div className="mt-0.5 text-[11px] text-[#84827c]">{hint}</div>}
       </div>
       <span
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-          checked ? "bg-[#c8ff3d]" : "bg-[#1e221b]"
+          checked ? "bg-[#166534]" : "bg-[#d4d1c9]"
         }`}
       >
         <motion.span
           layout
           transition={{ type: "spring", stiffness: 520, damping: 32 }}
-          className={`inline-block h-4 w-4 rounded-full shadow ${
-            checked ? "translate-x-6 bg-[#070806]" : "translate-x-1 bg-[#8a9285]"
+          className={`inline-block h-4 w-4 rounded-full bg-white shadow ${
+            checked ? "translate-x-6" : "translate-x-1"
           }`}
         />
       </span>
@@ -40,9 +49,22 @@ function Toggle({ checked, onChange, label, hint }) {
   );
 }
 
-export default function Settings() {
+function Field({ id, label, hint, className = "", children }) {
+  return (
+    <div className={`space-y-1.5 ${className}`}>
+      <label htmlFor={id} className="block text-xs font-medium text-[#5c5b56]">
+        {label}
+        {hint && <span className="ml-1 font-normal text-[#84827c]">{hint}</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+export default function Settings({ health, onRefreshHealth }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   const [form, setForm] = useState({
@@ -62,6 +84,7 @@ export default function Settings() {
     remoteOnly: false,
     preferredLocationsText: "Remote",
     jobKeywordsText: "",
+    excludedCompaniesText: "",
     linkedinEmail: "",
     indeedEmail: "",
     naukriEmail: "",
@@ -88,23 +111,28 @@ export default function Settings() {
           remoteOnly: Boolean(user.preferences?.remoteOnly),
           preferredLocationsText: toCommaString(user.preferences?.preferredLocations),
           jobKeywordsText: toCommaString(user.preferences?.jobKeywords),
+          excludedCompaniesText: toCommaString(user.preferences?.excludedCompanies),
           linkedinEmail: user.credentials?.linkedinEmail || "",
           indeedEmail: user.credentials?.indeedEmail || "",
           naukriEmail: user.credentials?.naukriEmail || "",
         });
+        if (onRefreshHealth) onRefreshHealth();
       } catch (err) {
         setFeedback({
           type: "warning",
-          text: err.response?.data?.error || "Backend offline — start server/ to persist settings.",
+          text: err.response?.data?.error || "Backend offline — start server/ to save settings.",
         });
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, []);
+  }, [onRefreshHealth]);
 
-  const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const update = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setDirty(true);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -129,6 +157,7 @@ export default function Settings() {
           remoteOnly: form.remoteOnly,
           preferredLocations: fromCommaString(form.preferredLocationsText),
           jobKeywords: fromCommaString(form.jobKeywordsText),
+          excludedCompanies: fromCommaString(form.excludedCompaniesText),
         },
         credentials: {
           linkedinEmail: form.linkedinEmail,
@@ -136,7 +165,8 @@ export default function Settings() {
           naukriEmail: form.naukriEmail,
         },
       });
-      setFeedback({ type: "success", text: "Flight rules saved successfully." });
+      setDirty(false);
+      setFeedback({ type: "success", text: "Profile and preferences saved to MongoDB." });
     } catch (err) {
       setFeedback({ type: "error", text: err.response?.data?.error || err.message });
     } finally {
@@ -146,69 +176,131 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 font-mono text-xs uppercase tracking-widest text-[#8a9285]">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#c8ff3d]" />
-        LOADING CONFIG...
+      <div className="flex items-center justify-center py-24 text-xs font-medium text-[#5c5b56]">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#166534]" />
+        Loading profile settings…
       </div>
     );
   }
 
-  const inputClass =
-    "rounded-xl border border-[#f4f4ee]/10 bg-[#070806]/80 px-3.5 py-2.5 text-sm text-[#f4f4ee] placeholder:text-[#6f776a] transition focus:border-[#c8ff3d] focus:bg-[#070806] focus:outline-none focus:ring-2 focus:ring-[#c8ff3d]/15";
-
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6 pb-8">
-      <div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#ff9f1c]">
-          SYSTEM CONFIG
-        </span>
-        <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#f4f4ee] sm:text-3xl">
-          Pilot Profile &amp; Flight Rules
-        </h2>
+    <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6 pb-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#166534]">
+            Configuration
+          </p>
+          <h1 className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
+            Profile &amp; Application Rules
+          </h1>
+        </div>
+        {dirty && (
+          <span className="rounded-full bg-[#fef6ec] px-3 py-1 text-[11px] font-semibold text-[#b45309] ring-1 ring-[#f2dfc6]">
+            Unsaved changes
+          </span>
+        )}
       </div>
 
       {feedback && (
         <div
-          className={`rounded-xl border px-4 py-2.5 text-sm ${
+          className={`rounded-xl border px-4 py-2.5 text-xs sm:text-sm ${
             feedback.type === "error"
-              ? "border-[#ff4d4d]/40 bg-[#ff4d4d]/10 text-[#ff9d9d]"
+              ? "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
               : feedback.type === "warning"
-                ? "border-[#ff9f1c]/40 bg-[#ff9f1c]/10 text-[#ffcb7d]"
-                : "border-[#c8ff3d]/40 bg-[#c8ff3d]/10 text-[#dcfca1]"
+                ? "border-[#f2dfc6] bg-[#fdf8f2] text-[#92400e]"
+                : "border-[#cce4d4] bg-[#eef7f1] text-[#14532d]"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <section className="cockpit-panel hud-corners rounded-2xl p-5 sm:p-6">
-        <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-[#f4f4ee]">
-          <UserCheck className="h-5 w-5 text-[#c8ff3d]" />
-          Candidate Profile
-        </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <input value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Full Name" className={inputClass} />
-          <input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="Email Address" className={inputClass} />
-          <input value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="Phone Number" className={inputClass} />
-          <input value={form.location} onChange={(e) => update("location", e.target.value)} placeholder="Current Location" className={inputClass} />
-          <input value={form.linkedinUrl} onChange={(e) => update("linkedinUrl", e.target.value)} placeholder="LinkedIn URL" className={inputClass} />
-          <input value={form.portfolioUrl} onChange={(e) => update("portfolioUrl", e.target.value)} placeholder="Portfolio / GitHub URL" className={inputClass} />
-          <input value={form.targetRole} onChange={(e) => update("targetRole", e.target.value)} placeholder="Default Target Role" className={inputClass} />
-          <input type="number" min="0" value={form.yearsOfExperience} onChange={(e) => update("yearsOfExperience", e.target.value)} placeholder="Years of Experience" className={inputClass} />
-          <input value={form.skillsText} onChange={(e) => update("skillsText", e.target.value)} placeholder="Core skills (comma-separated, e.g. SQL, Python, Power BI)" className={`${inputClass} sm:col-span-2`} />
+      {/* System Diagnostics */}
+      <section className="paper-card rounded-2xl p-5 sm:p-6">
+        <h2 className="mb-3 font-display text-sm font-bold text-[#141413]">System Diagnostics</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-3.5 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-[#141413]">
+              <Database className="h-3.5 w-3.5 text-[#166534]" />
+              MongoDB
+            </div>
+            <p className="mt-1 text-[#5c5b56]">
+              {health?.dbState === "connected" ? "Connected and persisting data." : "Not connected — start MongoDB."}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-3.5 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-[#141413]">
+              <Cpu className="h-3.5 w-3.5 text-[#166534]" />
+              ATS Engine
+            </div>
+            <p className="mt-1 text-[#5c5b56]">
+              {health?.aiMode === "gemini"
+                ? `Gemini AI active (${health.geminiModel}).`
+                : "Heuristic mode. Add free GEMINI_API_KEY in server/.env for LLM rewrites."}
+            </p>
+          </div>
+          <div className="rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-3.5 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-[#141413]">
+              <FileCheck2 className="h-3.5 w-3.5 text-[#166534]" />
+              PDF Export
+            </div>
+            <p className="mt-1 text-[#5c5b56]">
+              {health?.pdfReady
+                ? `Ready via ${health.browserLabel}.`
+                : "Install Chrome/Edge or run npx playwright install chromium."}
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="cockpit-panel hud-corners rounded-2xl p-5 sm:p-6">
-        <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-[#f4f4ee]">
-          <SlidersHorizontal className="h-5 w-5 text-[#ff9f1c]" />
-          Auto-Apply Rules
-        </h3>
+      {/* Candidate Profile */}
+      <section className="paper-card rounded-2xl p-5 sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-[#141413]">
+          <UserCheck className="h-4 w-4 text-[#166534]" />
+          Candidate Profile
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-2 rounded-xl border border-[#f4f4ee]/[0.08] bg-[#070806]/75 p-3.5 text-xs text-[#a8b0a2]">
-            <div className="flex items-center justify-between font-mono uppercase">
-              <span>Min ATS Score</span>
-              <span className="text-sm font-bold text-[#c8ff3d]">{form.minAtsScore}%</span>
+          <Field id="full-name" label="Full name">
+            <input id="full-name" value={form.name} onChange={(e) => update("name", e.target.value)} placeholder="Your full name" className="paper-input" />
+          </Field>
+          <Field id="email" label="Email address">
+            <input id="email" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" className="paper-input" />
+          </Field>
+          <Field id="phone" label="Phone number">
+            <input id="phone" value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+91 98765 43210" className="paper-input" />
+          </Field>
+          <Field id="location" label="Current location">
+            <input id="location" value={form.location} onChange={(e) => update("location", e.target.value)} placeholder="Bengaluru, India" className="paper-input" />
+          </Field>
+          <Field id="linkedin" label="LinkedIn URL">
+            <input id="linkedin" value={form.linkedinUrl} onChange={(e) => update("linkedinUrl", e.target.value)} placeholder="https://linkedin.com/in/..." className="paper-input" />
+          </Field>
+          <Field id="portfolio" label="Portfolio / GitHub URL">
+            <input id="portfolio" value={form.portfolioUrl} onChange={(e) => update("portfolioUrl", e.target.value)} placeholder="https://github.com/..." className="paper-input" />
+          </Field>
+          <Field id="target-role" label="Default target role">
+            <input id="target-role" value={form.targetRole} onChange={(e) => update("targetRole", e.target.value)} placeholder="Data Analyst" className="paper-input" />
+          </Field>
+          <Field id="yoe" label="Years of experience">
+            <input id="yoe" type="number" min="0" value={form.yearsOfExperience} onChange={(e) => update("yearsOfExperience", e.target.value)} className="paper-input" />
+          </Field>
+          <Field id="skills" label="Core skills" hint="(comma-separated)" className="sm:col-span-2">
+            <input id="skills" value={form.skillsText} onChange={(e) => update("skillsText", e.target.value)} placeholder="SQL, Python, Power BI, React, Node.js" className="paper-input" />
+          </Field>
+        </div>
+      </section>
+
+      {/* Auto-Apply Rules */}
+      <section className="paper-card rounded-2xl p-5 sm:p-6">
+        <h2 className="mb-4 flex items-center gap-2 font-display text-base font-bold text-[#141413]">
+          <SlidersHorizontal className="h-4 w-4 text-[#b45309]" />
+          Job Radar &amp; Apply Rules
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2 rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-3.5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#5c5b56]">
+              <span>Minimum ATS score to proceed</span>
+              <span className="font-mono text-sm font-bold text-[#166534]">{form.minAtsScore}%</span>
             </div>
             <input
               type="range"
@@ -216,50 +308,68 @@ export default function Settings() {
               max="100"
               value={form.minAtsScore}
               onChange={(e) => update("minAtsScore", Number(e.target.value))}
-              className="w-full accent-[#c8ff3d]"
+              aria-label="Minimum ATS score threshold"
+              className="w-full accent-[#166534]"
             />
-          </label>
-          <label className="space-y-1.5 font-mono text-[11px] uppercase text-[#8a9285]">
-            <span>Max Applications / Day</span>
-            <input type="number" min="1" max="100" value={form.maxApplicationsPerDay} onChange={(e) => update("maxApplicationsPerDay", Number(e.target.value))} className={`w-full font-sans ${inputClass}`} />
-          </label>
-          <input value={form.preferredLocationsText} onChange={(e) => update("preferredLocationsText", e.target.value)} placeholder="Preferred locations (comma-separated)" className={inputClass} />
-          <input value={form.jobKeywordsText} onChange={(e) => update("jobKeywordsText", e.target.value)} placeholder="Default job keywords (comma-separated)" className={inputClass} />
+          </div>
+
+          <Field id="max-apps" label="Max applications per day">
+            <input id="max-apps" type="number" min="1" max="100" value={form.maxApplicationsPerDay} onChange={(e) => update("maxApplicationsPerDay", Number(e.target.value))} className="paper-input" />
+          </Field>
+
+          <Field id="pref-loc" label="Preferred locations" hint="(comma-separated)">
+            <input id="pref-loc" value={form.preferredLocationsText} onChange={(e) => update("preferredLocationsText", e.target.value)} placeholder="Remote, Bengaluru" className="paper-input" />
+          </Field>
+
+          <Field id="keywords" label="Default job keywords" hint="(comma-separated)">
+            <input id="keywords" value={form.jobKeywordsText} onChange={(e) => update("jobKeywordsText", e.target.value)} placeholder="Data Analyst, BI, SQL" className="paper-input" />
+          </Field>
+
+          <Field id="excluded" label="Excluded companies" hint="(hidden from Job Radar)" className="sm:col-span-2">
+            <input id="excluded" value={form.excludedCompaniesText} onChange={(e) => update("excludedCompaniesText", e.target.value)} placeholder="e.g. Acme Staffing, SpamCorp" className="paper-input" />
+          </Field>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <Toggle checked={form.autoApplyEnabled} onChange={(v) => update("autoApplyEnabled", v)} label="Auto-Apply" hint="Enable workflow" />
-          <Toggle checked={form.autoSubmit} onChange={(v) => update("autoSubmit", v)} label="Auto-Submit" hint="Only if no gate" />
-          <Toggle checked={form.remoteOnly} onChange={(v) => update("remoteOnly", v)} label="Remote Only" hint="Filter feed" />
+          <Toggle checked={form.autoApplyEnabled} onChange={(v) => update("autoApplyEnabled", v)} label="Auto-Apply" hint="Enable assisted workflow" />
+          <Toggle checked={form.autoSubmit} onChange={(v) => update("autoSubmit", v)} label="Auto-Submit" hint="Only if no login/CAPTCHA" />
+          <Toggle checked={form.remoteOnly} onChange={(v) => update("remoteOnly", v)} label="Remote Only" hint="Default feed filter" />
         </div>
       </section>
 
-      <section className="cockpit-panel hud-corners rounded-2xl p-5 sm:p-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-lg font-bold text-[#f4f4ee]">Platform Accounts</h3>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#c8ff3d]/35 bg-[#c8ff3d]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#c8ff3d]">
+      {/* Platform Accounts */}
+      <section className="paper-card rounded-2xl p-5 sm:p-6">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-bold text-[#141413]">Platform Account Identifiers</h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#eef7f1] px-2.5 py-0.5 text-[11px] font-semibold text-[#166534] ring-1 ring-[#cce4d4]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Zero plaintext passwords
           </span>
         </div>
-        <p className="mb-4 text-xs text-[#8a9285]">
-          Store account email identifiers only. Sign in directly inside the Playwright window when prompted.
+        <p className="mb-4 text-xs text-[#5c5b56]">
+          Stores email identifiers only. Sign in directly in the browser when a site requires login or MFA.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <input value={form.linkedinEmail} onChange={(e) => update("linkedinEmail", e.target.value)} placeholder="LinkedIn email" className={inputClass} />
-          <input value={form.indeedEmail} onChange={(e) => update("indeedEmail", e.target.value)} placeholder="Indeed email" className={inputClass} />
-          <input value={form.naukriEmail} onChange={(e) => update("naukriEmail", e.target.value)} placeholder="Naukri email" className={inputClass} />
+          <Field id="li-email" label="LinkedIn email">
+            <input id="li-email" value={form.linkedinEmail} onChange={(e) => update("linkedinEmail", e.target.value)} placeholder="you@email.com" className="paper-input" />
+          </Field>
+          <Field id="indeed-email" label="Indeed email">
+            <input id="indeed-email" value={form.indeedEmail} onChange={(e) => update("indeedEmail", e.target.value)} placeholder="you@email.com" className="paper-input" />
+          </Field>
+          <Field id="naukri-email" label="Naukri email">
+            <input id="naukri-email" value={form.naukriEmail} onChange={(e) => update("naukriEmail", e.target.value)} placeholder="you@email.com" className="paper-input" />
+          </Field>
         </div>
       </section>
 
-      <div className="flex justify-end">
+      <div className="sticky bottom-4 flex items-center justify-end gap-3">
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#c8ff3d] px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] shadow-[0_12px_32px_-8px_rgba(200,255,61,0.5)] transition hover:scale-[1.02] hover:bg-[#d8ff70] active:scale-[0.98] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#141413] px-6 py-3 text-xs font-semibold text-white shadow-lg transition hover:bg-[#2a2a28] disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {saving ? "SAVING..." : "SAVE CONFIG"}
+          {saving ? "Saving…" : "Save settings"}
         </button>
       </div>
     </form>

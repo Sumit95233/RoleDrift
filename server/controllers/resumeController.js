@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 import User from "../models/User.js";
 import { extractTextFromFile } from "../services/pdfParser.js";
 import { analyzeAndBoostResume } from "../services/atsEngine.js";
-import { generateBoostedPdf } from "../services/pdfGenerator.js";
+import { buildResumeHtml, generateBoostedPdf } from "../services/pdfGenerator.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,7 +34,8 @@ const toPublicUser = (user) => ({
     originalName: user.originalResume?.originalName || "",
     mimeType: user.originalResume?.mimeType || "",
     uploadedAt: user.originalResume?.uploadedAt || null,
-    textPreview: (user.originalResume?.rawText || "").slice(0, 600),
+    textPreview: (user.originalResume?.rawText || "").slice(0, 2500),
+    charCount: (user.originalResume?.rawText || "").length,
     hasResume: Boolean(user.originalResume?.rawText),
   },
   latestAtsReport: user.latestAtsReport || null,
@@ -47,6 +48,15 @@ const toPublicUser = (user) => ({
     hasIndeedSecret: Boolean(user.credentials?.hasIndeedSecret),
   },
 });
+
+const safeUnlink = (filePath) => {
+  if (!filePath) return;
+  try {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch {
+    // Ignore cleanup errors.
+  }
+};
 
 export const getProfile = async (_req, res, next) => {
   try {
@@ -122,21 +132,11 @@ export const updateSettings = async (req, res, next) => {
     }
 
     if (credentials && typeof credentials === "object") {
-      if (typeof credentials.linkedinEmail === "string") {
-        user.credentials.linkedinEmail = credentials.linkedinEmail.trim();
-      }
-      if (typeof credentials.indeedEmail === "string") {
-        user.credentials.indeedEmail = credentials.indeedEmail.trim();
-      }
-      if (typeof credentials.naukriEmail === "string") {
-        user.credentials.naukriEmail = credentials.naukriEmail.trim();
-      }
-      if (typeof credentials.hasLinkedInSecret === "boolean") {
-        user.credentials.hasLinkedInSecret = credentials.hasLinkedInSecret;
-      }
-      if (typeof credentials.hasIndeedSecret === "boolean") {
-        user.credentials.hasIndeedSecret = credentials.hasIndeedSecret;
-      }
+      if (typeof credentials.linkedinEmail === "string") user.credentials.linkedinEmail = credentials.linkedinEmail.trim();
+      if (typeof credentials.indeedEmail === "string") user.credentials.indeedEmail = credentials.indeedEmail.trim();
+      if (typeof credentials.naukriEmail === "string") user.credentials.naukriEmail = credentials.naukriEmail.trim();
+      if (typeof credentials.hasLinkedInSecret === "boolean") user.credentials.hasLinkedInSecret = credentials.hasLinkedInSecret;
+      if (typeof credentials.hasIndeedSecret === "boolean") user.credentials.hasIndeedSecret = credentials.hasIndeedSecret;
     }
 
     await user.save();
@@ -149,14 +149,21 @@ export const updateSettings = async (req, res, next) => {
 export const uploadResume = async (req, res, next) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: "Please attach a PDF or DOCX resume file." });
+      return res.status(400).json({ error: "Please attach a PDF, DOCX, or TXT resume file." });
+    }
+
+    let rawText = "";
+    try {
+      rawText = await extractTextFromFile(req.file.path, req.file.originalname);
+    } catch (parseErr) {
+      safeUnlink(req.file.path);
+      parseErr.status = 400;
+      throw parseErr;
     }
 
     const user = await getOrCreateDefaultUser();
     const targetRole = (req.body?.targetRole || user.targetRole || "").trim();
     const jobDescription = (req.body?.jobDescription || "").trim();
-
-    const rawText = await extractTextFromFile(req.file.path, req.file.originalname);
 
     user.originalResume = {
       filename: req.file.filename,
@@ -186,7 +193,7 @@ export const uploadResume = async (req, res, next) => {
     res.json({
       user: toPublicUser(user),
       atsReport: user.latestAtsReport,
-      parsedTextPreview: rawText.slice(0, 600),
+      parsedTextPreview: rawText.slice(0, 2500),
       message: "Resume uploaded and analyzed.",
     });
   } catch (err) {
@@ -208,6 +215,10 @@ export const boostResume = async (req, res, next) => {
     const label = req.body?.company
       ? `resume-${req.body.company}-${targetRole || "role"}`
       : `resume-${targetRole || "boosted"}`;
+
+    if (targetRole && req.body?.targetRole) {
+      user.targetRole = targetRole;
+    }
 
     const atsReport = await analyzeAndBoostResume({
       resumeText: rawText,
@@ -239,13 +250,29 @@ export const boostResume = async (req, res, next) => {
     await user.save();
 
     res.json({
+      user: toPublicUser(user),
       atsReport: user.latestAtsReport,
       boostedPdfUrl: boostedPdfFilename ? `/api/resume/download/${boostedPdfFilename}` : "",
       pdfWarning,
       message: pdfWarning
-        ? "Resume boosted, but PDF export needs Playwright Chromium."
-        : "Resume boosted and PDF generated.",
+        ? "Resume tailored, but PDF export needs Chrome/Edge or Playwright Chromium."
+        : "Resume tailored and ATS-safe PDF exported.",
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const previewBoostedResume = async (_req, res, next) => {
+  try {
+    const user = await getOrCreateDefaultUser();
+    const rewritten = user.latestAtsReport?.rewrittenResume;
+    if (!rewritten) {
+      return res.status(404).send("<html><body style='font-family:sans-serif;padding:32px;color:#5c5b56'>No tailored resume generated yet. Upload a resume and click Boost &amp; Export PDF.</body></html>");
+    }
+    const html = buildResumeHtml(rewritten, { preview: true });
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
   } catch (err) {
     next(err);
   }
@@ -260,6 +287,12 @@ export const downloadBoostedResume = (req, res) => {
   const resolved = path.resolve(uploadsDir, safeName);
   if (!resolved.startsWith(uploadsDir + path.sep) || !fs.existsSync(resolved)) {
     return res.status(404).json({ error: "Requested PDF not found." });
+  }
+
+  if (req.query.inline === "true") {
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
+    return res.sendFile(resolved);
   }
 
   return res.download(resolved, safeName);
