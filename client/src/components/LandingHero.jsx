@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -14,6 +14,8 @@ import ValkyrieStage3D from "./ValkyrieStage3D.jsx";
 import PlasmaTicker from "./PlasmaTicker.jsx";
 import ResumeDiffScrubber from "./ResumeDiffScrubber.jsx";
 import LivePulsePreview from "./LivePulsePreview.jsx";
+import QuickJdChecker from "./QuickJdChecker.jsx";
+import { getProfile } from "../services/api.js";
 import TiltCard from "./TiltCard.jsx";
 
 const QUICK_ROLES = ["Data Analyst", "Full Stack", "AI Engineer", "DevOps"];
@@ -58,6 +60,16 @@ const SOURCE_MATRIX = [
 
 export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings }) {
   const [pickedRole, setPickedRole] = useState("Data Analyst");
+  const [realDiff, setRealDiff] = useState(null);
+
+  useEffect(() => {
+    let ok = true;
+    getProfile().then(({ user }) => {
+      const d = user?.latestAtsReport?.diffs?.[0];
+      if (ok && d?.before && d?.after) setRealDiff(d);
+    }).catch(() => {});
+    return () => { ok = false; };
+  }, []);
   const geminiLive = health?.aiMode === "gemini";
 
   return (
@@ -166,12 +178,14 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
       {/* ASYMMETRIC BENTO — DRAGGABLE SCRUBBER (7) + LIVE REAL /API/JOBS INTERCEPT (5) */}
       <section className="grid items-stretch gap-5 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <ResumeDiffScrubber className="h-full" />
+          <ResumeDiffScrubber className="h-full" customDiff={realDiff} />
         </div>
         <div className="lg:col-span-5">
           <LivePulsePreview onOpenWorkspace={(role) => onLaunchWorkspace(role)} />
         </div>
       </section>
+
+      <QuickJdChecker onOpenStudio={(role) => onLaunchWorkspace(role)} />
 
       {/* 4-COLUMN ARCHITECTURAL CAPABILITIES */}
       <section className="space-y-6">
