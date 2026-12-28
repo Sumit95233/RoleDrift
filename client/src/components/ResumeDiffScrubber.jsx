@@ -59,7 +59,7 @@ export default function ResumeDiffScrubber({ className = "" }) {
         className="relative min-h-[250px] flex-1 cursor-ew-resize select-none overflow-hidden rounded-xl border border-[#ff2a4a]/25 bg-[#080204] focus:outline-none focus:ring-2 focus:ring-[#ff2a4a]/50"
       >
         {/* RIGHT/BASE LAYER — GEMINI 2.5 REWRITE */}
-        <div className="absolute inset-0 flex flex-col justify-between bg-[linear-gradient(135deg,rgba(16,245,160,0.06)_0%,rgba(8,2,4,0.96)_60%)] p-5 sm:p-6">
+        <div className="absolute inset-0 flex flex-col justify-between bg-[#07110d] bg-[linear-gradient(135deg,rgba(16,245,160,0.12)_0%,rgba(7,17,13,0)_60%)] p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded border border-[#10f5a0]/45 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#10f5a0]">
               <Sparkles className="h-3 w-3" />
@@ -92,7 +92,7 @@ export default function ResumeDiffScrubber({ className = "" }) {
         {/* LEFT/CLIPPED LAYER — RAW REJECTED DRAFT */}
         <div
           style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
-          className="absolute inset-0 flex flex-col justify-between bg-[linear-gradient(135deg,rgba(255,23,56,0.14)_0%,rgba(14,4,7,0.98)_65%)] p-5 sm:p-6"
+          className="absolute inset-0 z-10 flex flex-col justify-between bg-[#140508] bg-[linear-gradient(135deg,rgba(255,23,56,0.18)_0%,rgba(20,5,8,0)_62%)] p-5 sm:p-6"
         >
           <div className="flex items-center justify-between">
             <span className="rounded border border-[#ff2a4a]/45 bg-[#ff1738]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#ff8598]">
