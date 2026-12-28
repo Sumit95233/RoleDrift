@@ -500,15 +500,14 @@ const safeParseJson = (rawText = "") => {
   }
 };
 
+const METRIC_PATTERN = /\b(?:\d+(?:\.\d+)?%|\$\d[\d,.]*|₹\d[\d,.]*|\d+x|(?!20[1-3]\d\b|19\d{2}\b)\d[\d,.]*\+?\s*(?:[a-z&-]+\s+){0,3}(?:users|rows|records|orders|titles|datasets|problems|queries|clients|hours|days|months|years|projects|models|reports|requests|customers|teams|tickets|dashboards|apis|endpoints|features|metrics|sales|kpis?|k|m))\b/gi;
+
 const computeBreakdown = ({ resumeText, keywords, matchedKeywords }) => {
   const keywordScore = Math.round(
     keywords.length > 0 ? (matchedKeywords.length / keywords.length) * 45 : 22
   );
 
-  const metricsMatches =
-    resumeText.match(
-      /\b\d+(?:\.\d+)?%|\$\d[\d,.]*|₹\d[\d,.]*|\b\d+x\b|\b(?!20[1-3]\d\b|19\d{2}\b)\d[\d,.]*\+?\s*(?:[a-z&-]+\s+){0,3}(?:users|rows|records|orders|titles|datasets|problems|queries|clients|hours|days|months|years|projects|models|reports|requests|customers|teams|tickets|dashboards|apis|endpoints|features|metrics|sales|kpis?|k|m)\b/gi
-    ) || [];
+  const metricsMatches = resumeText.match(METRIC_PATTERN) || [];
   const metricsCount = metricsMatches.length;
   const metricScore = Math.min(20, Math.round(metricsCount * 3.5));
 
@@ -520,7 +519,7 @@ const computeBreakdown = ({ resumeText, keywords, matchedKeywords }) => {
     { ok: /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3,4}\)[\s.-]?|\d{3,5}[\s.-])\d{3,5}[\s.-]?\d{3,4}|\+?\d{10,13}/.test(resumeText), label: "phone" },
     { ok: /linkedin/i.test(resumeText), label: "LinkedIn" },
     { ok: /skill/i.test(resumeText), label: "Skills section" },
-    { ok: /experience|internship|employment/i.test(resumeText), label: "Experience section" },
+    { ok: /experience|internship|employment|projects?/i.test(resumeText), label: "Experience / Projects section" },
     { ok: /project/i.test(resumeText), label: "Projects section" },
     { ok: /education|b\.?tech|b\.?sc|bachelor|master|university|college/i.test(resumeText), label: "Education section" },
     { ok: resumeText.length >= 650 && resumeText.length <= 9500, label: "Optimal length" },
@@ -942,11 +941,25 @@ Return ONLY valid JSON with this exact shape:
     const enrichedRewritten = parsed.rewrittenResume ? enrichContact(parsed.rewrittenResume, userProfile) : null;
     const polishedRewritten = enrichedRewritten ? polishBulletVerbs(enrichedRewritten) : null;
     // Never allow AI rewriting to accidentally DROP a real keyword the candidate already had!
-    if (polishedRewritten && localMatched.length) {
-      const rwPreviewText = flattenRewrittenText(polishedRewritten);
-      const dropped = localMatched.filter((kw) => !matchesKeyword(rwPreviewText, kw));
-      if (dropped.length) {
-        polishedRewritten.skills = Array.from(new Set([...(polishedRewritten.skills || []), ...dropped]));
+    if (polishedRewritten) {
+      let rwPreviewText = flattenRewrittenText(polishedRewritten);
+      // 1) Restore any accidentally dropped real matched keywords
+      if (localMatched.length) {
+        const dropped = localMatched.filter((kw) => !matchesKeyword(rwPreviewText, kw));
+        if (dropped.length) {
+          polishedRewritten.skills = Array.from(new Set([...(polishedRewritten.skills || []), ...dropped]));
+        }
+      }
+      // 2) Preserve any real quantified achievement dropped by the LLM while tightening prose
+      const origStats = Array.from(new Set((resumeText.match(METRIC_PATTERN) || []).map((x) => x.trim())));
+      const rwStatsCount = (rwPreviewText.match(METRIC_PATTERN) || []).length;
+      if (origStats.length > rwStatsCount) {
+        const rwLower = rwPreviewText.toLowerCase();
+        const missingStats = origStats.filter((st) => !rwLower.includes(st.toLowerCase().slice(0, 8)));
+        if (missingStats.length > 0 && missingStats.some((st) => /\d/.test(st))) {
+          const statNote = `Key verified scale & volume: ${missingStats.slice(0, 4).join(", ")}.`;
+          polishedRewritten.summary = [polishedRewritten.summary, statNote].filter(Boolean).join(" ").trim();
+        }
       }
     }
     if (polishedRewritten && cleanVerifiedSkills.length) {
