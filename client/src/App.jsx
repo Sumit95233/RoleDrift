@@ -5,18 +5,21 @@ import Lenis from "lenis";
 import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
+import TrackerPage from "./pages/TrackerPage.jsx";
 import PlasmaAmbientCanvas from "./components/PlasmaAmbientCanvas.jsx";
-import { getHealth } from "./services/api.js";
+import { getApplyLogs, getHealth } from "./services/api.js";
 
 const NAV_ITEMS = [
   { id: "home", label: "Manifesto", hash: "#overview" },
   { id: "dashboard", label: "Studio", hash: "#workspace" },
+  { id: "tracker", label: "Tracker", hash: "#tracker" },
   { id: "settings", label: "Controls", hash: "#settings" },
 ];
 
 const pageFromHash = () => {
   const hash = (window.location.hash || "").toLowerCase();
   if (hash === "#workspace" || hash === "#dashboard") return "dashboard";
+  if (hash === "#tracker" || hash === "#applications") return "tracker";
   if (hash === "#settings") return "settings";
   return "home";
 };
@@ -26,6 +29,7 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(false);
   const [launchRole, setLaunchRole] = useState("");
+  const [trackerCount, setTrackerCount] = useState(0);
   const progressRef = useRef(null);
   const lenisRef = useRef(null);
 
@@ -42,6 +46,7 @@ export default function App() {
 
   useEffect(() => {
     checkHealth();
+    getApplyLogs().then((d) => setTrackerCount((d.applications || []).length)).catch(() => {});
     const onHashChange = () => setActivePage(pageFromHash());
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
@@ -166,7 +171,14 @@ export default function App() {
                         className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_20px_rgba(255,30,60,0.58)]"
                       />
                     )}
-                    <span className="relative z-10">{item.label}</span>
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      {item.label}
+                      {item.id === "tracker" && trackerCount > 0 && (
+                        <span className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none ${active ? "bg-white/25 text-white" : "bg-[#ff1738]/24 text-[#ff9b82]"}`}>
+                          {trackerCount}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
@@ -233,7 +245,19 @@ export default function App() {
                   onOpenSettings={() => goTo("settings")}
                 />
               ) : activePage === "dashboard" ? (
-                <Dashboard health={health} onRefreshHealth={checkHealth} initialRoleQuery={launchRole} onConsumeRoleQuery={() => setLaunchRole("")} />
+                <Dashboard
+                  health={health}
+                  onRefreshHealth={checkHealth}
+                  initialRoleQuery={launchRole}
+                  onConsumeRoleQuery={() => setLaunchRole("")}
+                  onOpenTracker={() => goTo("tracker")}
+                  onTrackerCountChange={setTrackerCount}
+                />
+              ) : activePage === "tracker" ? (
+                <TrackerPage
+                  onOpenStudio={() => goTo("dashboard")}
+                  onCountChange={setTrackerCount}
+                />
               ) : (
                 <Settings health={health} onRefreshHealth={checkHealth} />
               )}

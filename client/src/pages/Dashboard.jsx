@@ -13,7 +13,6 @@ import ResumeUpload from "../components/ResumeUpload.jsx";
 import AtsScoreCard, { AtsDetailsBento } from "../components/AtsScoreCard.jsx";
 import ResumePreviewModal from "../components/ResumePreviewModal.jsx";
 import JobFeed from "../components/JobFeed.jsx";
-import AppliedTracker from "../components/AppliedTracker.jsx";
 import CareerCopilot from "../components/CareerCopilot.jsx";
 import {
   applyToJob,
@@ -28,7 +27,7 @@ import {
   uploadResume,
 } from "../services/api.js";
 
-export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = "", onConsumeRoleQuery }) {
+export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = "", onConsumeRoleQuery, onOpenTracker, onTrackerCountChange }) {
   const [user, setUser] = useState(null);
   const [atsReport, setAtsReport] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -382,13 +381,28 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         onTailor={handleTailorFromJob}
       />
 
-      <AppliedTracker
-        applications={applications}
-        stats={stats}
-        onUpdateStatus={handleUpdateStatus}
-        onSaveNotes={handleSaveNotes}
-        onDelete={handleDelete}
-      />
+      <section className="plasma-panel plasma-corners flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:p-6">
+        <div className="space-y-1">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
+            MOD_04 // LIVE APPLICATION TRACKER
+          </p>
+          <h3 className="flex items-center gap-2 font-display text-lg font-bold text-white">
+            <ClipboardList className="h-5 w-5 text-[#ff2a4a]" />
+            {stats?.total || applications.length} Tracked &middot; {stats?.applied || 0} Applied &middot; {stats?.screening || 0} Screening &middot; {stats?.interview || 0} Interviews &middot; {stats?.offer || 0} Offers
+          </h3>
+          <p className="text-xs text-[#c4a2a8]">
+            Open the dedicated Tracker Board to advance stages in 1 click, log external LinkedIn/Naukri jobs, and track follow-ups.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenTracker?.()}
+          className="plasma-btn-primary redline-clip inline-flex items-center gap-2 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-wider"
+        >
+          Open Full Tracker
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </section>
 
       <ResumePreviewModal
         open={previewOpen}
