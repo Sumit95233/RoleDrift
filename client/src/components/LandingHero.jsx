@@ -198,9 +198,9 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
               JobPilot &middot; Career Signal Engine
             </span>
 
-            <h1 className="font-hero text-[clamp(1.75rem,3.6vw,3.35rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)]">
+            <h1 className="font-hero text-[clamp(1.5rem,2.7vw,2.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)]">
               Stop sending dead PDFs.
-              <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.85rem,6.4vw,5.4rem)] leading-[0.96] tracking-[-0.01em]">
+              <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.75rem,5.3vw,4.9rem)] leading-[0.96] tracking-[-0.01em]">
                 Outrank every queue.
               </span>
             </h1>
