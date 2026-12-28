@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -76,6 +76,8 @@ const SOURCE_MATRIX = [
 
 export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings }) {
   const [pickedRole, setPickedRole] = useState("Data Analyst");
+  const heroSectionRef = useRef(null);
+  const heroDeckRef = useRef(null);
   const [realDiff, setRealDiff] = useState(null);
   const [topLiveJob, setTopLiveJob] = useState({
     title: "Senior Data Analyst",
@@ -104,10 +106,38 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
     return () => { ok = false; };
   }, []);
 
+  // Zero-rerender GPU parallax glide as user scrolls out of the 3D hero
+  useEffect(() => {
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const deck = heroDeckRef.current;
+      const sec = heroSectionRef.current;
+      if (!deck || !sec) return;
+      const y = window.scrollY || 0;
+      const h = sec.offsetHeight || 820;
+      if (y > h + 40) return;
+      const ratio = Math.min(1, Math.max(0, y / h));
+      deck.style.transform = `translate3d(0, ${(y * 0.16).toFixed(1)}px, 0)`;
+      deck.style.opacity = String(Math.max(0.25, 1 - ratio * 0.85).toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   return (
     <div className="space-y-12 pb-10 sm:space-y-16">
       {/* FULL-VIEWPORT, WALL-TO-WALL, PACKED 3D HERO STAGE */}
-      <section className="relative -mx-4 -mt-7 flex min-h-[calc(100vh-70px)] flex-col justify-between overflow-hidden border-b border-[#ff2a4a]/24 sm:-mx-7 lg:-mx-10 lg:-mt-8">
+      <section ref={heroSectionRef} className="relative -mx-4 -mt-7 flex min-h-[calc(100vh-70px)] flex-col justify-between overflow-hidden border-b border-[#ff2a4a]/24 [contain:layout_paint] sm:-mx-7 lg:-mx-10 lg:-mt-8">
         {/* Live 3D WebGL Canyon & Helix spanning 100% width & height */}
         <ValkyrieStage3D className="absolute inset-0 z-0 h-full w-full" />
 
@@ -119,16 +149,16 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
         {/* Top hairline metadata bar */}
         <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 pt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c4a2a8] sm:px-7 lg:px-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/25 bg-[#0e0306]/70 px-3 py-1 backdrop-blur-md">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/25 bg-[#0d0306]/90 px-3 py-1">
             <span className="plasma-pulse-dot h-1.5 w-1.5 rounded-full bg-[#ff1738]" />
             {aiArmed ? "NEURAL REWRITE · ARMED" : "SMART AUDIT · READY"}
           </span>
 
-          <span className="rounded-full border border-[#10f5a0]/30 bg-[#07140f]/75 px-3 py-1 text-[#10f5a0] backdrop-blur-md">7 / 7 FEEDS &middot; LIVE</span>
+          <span className="rounded-full border border-[#10f5a0]/30 bg-[#07140f]/92 px-3 py-1 text-[#10f5a0]">7 / 7 FEEDS &middot; LIVE</span>
         </div>
 
         {/* 3-COLUMN FULL-WIDTH HERO FILL (Left Glass Deck + Center Poster + Right Live Deck) */}
-        <div className="relative z-10 my-auto grid w-full items-center gap-6 px-4 py-8 sm:px-7 lg:px-10 xl:grid-cols-12 xl:gap-7">
+        <div ref={heroDeckRef} className="relative z-10 my-auto grid w-full items-center gap-6 px-4 py-8 will-change-transform sm:px-7 lg:px-10 xl:grid-cols-12 xl:gap-7">
           {/* LEFT FLANK — ATS Lift + Feed Pulse */}
           <motion.div
             initial={{ opacity: 0, x: -22 }}
@@ -192,7 +222,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto flex w-full max-w-4xl flex-col items-center text-center xl:col-span-6"
           >
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/80 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82] backdrop-blur-md">
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/92 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82]">
               <Flame className="h-3 w-3 text-[#ff1738]" />
               JobPilot &middot; Career Signal Engine
             </span>
@@ -309,7 +339,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         </div>
 
         {/* Bottom docked full-width 3-zone strip */}
-        <div className="relative z-10 border-t border-[#ff2a4a]/22 bg-[#070204]/78 backdrop-blur-md">
+        <div className="relative z-10 border-t border-[#ff2a4a]/22 bg-[#080205]/94">
           <div className="grid grid-cols-1 divide-y divide-[#ff2a4a]/16 px-4 font-mono text-[11px] sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-7 lg:px-10">
             <div className="flex items-center justify-between py-3 sm:justify-center sm:gap-3">
               <span className="font-bold text-[#ff622e]">01</span>

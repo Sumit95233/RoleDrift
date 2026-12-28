@@ -312,7 +312,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs backdrop-blur-md sm:text-sm ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs sm:text-sm ${
               banner.type === "error"
                 ? "border-[#ff2a4a]/55 bg-[#ff1e3c]/18 text-[#ffb5c0]"
                 : banner.type === "warning"

@@ -1,6 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
+const SPORE_VERTEX = /* glsl */ `
+  uniform float uTime;
+  attribute float aSpeed;
+  attribute vec3 aColor;
+  varying vec3 vColor;
+  void main() {
+    vColor = aColor;
+    vec3 p = position;
+    p.y = mod(position.y + uTime * aSpeed + 4.5, 15.0) - 4.5;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = clamp(24.0 / -mv.z, 2.0, 9.5);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const SPORE_FRAGMENT = /* glsl */ `
+  varying vec3 vColor;
+  void main() {
+    vec2 d = gl_PointCoord - 0.5;
+    float r = length(d) * 2.0;
+    if (r > 1.0 || r < 0.24) discard;
+    float glow = pow(1.0 - r, 2.2);
+    gl_FragColor = vec4(vColor, glow * 0.85);
+  }
+`;
+
 const TERRAIN_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform vec2 uRippleCenter;
@@ -103,24 +129,6 @@ const PORTAL_FRAGMENT = /* glsl */ `
   }
 `;
 
-const createGlowSprite = () => {
-  const s = 64;
-  const c = document.createElement("canvas");
-  c.width = s;
-  c.height = s;
-  const ctx = c.getContext("2d");
-  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.26, "rgba(255,172,135,0.92)");
-  g.addColorStop(0.58, "rgba(255,24,56,0.44)");
-  g.addColorStop(1, "rgba(255,10,30,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, s, s);
-  const tex = new THREE.CanvasTexture(c);
-  tex.needsUpdate = true;
-  return tex;
-};
-
 /**
  * Maximum-Overdrive Full-Bleed 3D Plasma World:
  * - Volumetric GLSL crimson eclipse/portal corona framing the centerpiece
@@ -144,7 +152,7 @@ export default function ValkyrieStage3D({ className = "" }) {
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: false,
         alpha: true,
         powerPreference: "high-performance",
       });
@@ -153,10 +161,12 @@ export default function ValkyrieStage3D({ className = "" }) {
       return undefined;
     }
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || 760;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    const width = Math.max(320, Math.round((container.clientWidth || window.innerWidth) * 0.92));
+    const height = Math.max(240, Math.round((container.clientHeight || 760) * 0.92));
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.22;
@@ -175,7 +185,7 @@ export default function ValkyrieStage3D({ className = "" }) {
       uRippleCenter: { value: new THREE.Vector2(0, -1.5) },
       uRippleTime: { value: 0.4 },
     };
-    const terrainGeo = new THREE.PlaneGeometry(58, 46, 98, 76);
+    const terrainGeo = new THREE.PlaneGeometry(58, 46, 48, 36);
     terrainGeo.rotateX(-Math.PI / 2);
     const terrain = new THREE.Mesh(
       terrainGeo,
@@ -193,7 +203,7 @@ export default function ValkyrieStage3D({ className = "" }) {
     // 2. Towering GLSL Plasma Eclipse Portal Halo behind the Helix
     const portalUniforms = { uTime: { value: 0 } };
     const portalMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(14.5, 14.5, 1, 1),
+      new THREE.PlaneGeometry(13.4, 13.4, 1, 1),
       new THREE.ShaderMaterial({
         uniforms: portalUniforms,
         vertexShader: PORTAL_VERTEX,
@@ -209,14 +219,14 @@ export default function ValkyrieStage3D({ className = "" }) {
 
     // Crisp outer segmented mechanical orbital ring framing the portal
     const haloRingA = new THREE.Mesh(
-      new THREE.TorusGeometry(4.95, 0.025, 8, 96),
+      new THREE.TorusGeometry(4.95, 0.025, 6, 64),
       new THREE.MeshBasicMaterial({ color: 0xff2a4a, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending })
     );
     haloRingA.position.set(0, 0.55, -7.8);
     scene.add(haloRingA);
 
     const haloRingB = new THREE.Mesh(
-      new THREE.TorusGeometry(5.6, 0.014, 8, 96),
+      new THREE.TorusGeometry(5.6, 0.014, 6, 64),
       new THREE.MeshBasicMaterial({ color: 0xff7a3d, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending })
     );
     haloRingB.position.set(0, 0.55, -7.6);
@@ -262,13 +272,13 @@ export default function ValkyrieStage3D({ className = "" }) {
     const curveB = new THREE.CatmullRomCurve3(strandBPts);
     helixGroup.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(curveA, 130, 0.04, 8, false),
+        new THREE.TubeGeometry(curveA, 84, 0.042, 6, false),
         new THREE.MeshBasicMaterial({ color: 0xff1e3c, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
       )
     );
     helixGroup.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(curveB, 130, 0.04, 8, false),
+        new THREE.TubeGeometry(curveB, 84, 0.042, 6, false),
         new THREE.MeshBasicMaterial({ color: 0xff7038, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
       )
     );
@@ -343,7 +353,7 @@ export default function ValkyrieStage3D({ className = "" }) {
     }
 
     // 6. 3D Warp-Speed Depth Streaks racing subtly toward the camera
-    const streakCount = 46;
+    const streakCount = 32;
     const streaks = [];
     const streakMat = new THREE.LineBasicMaterial({ color: 0xff5430, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending });
     for (let i = 0; i < streakCount; i += 1) {
@@ -358,11 +368,12 @@ export default function ValkyrieStage3D({ className = "" }) {
       streaks.push({ line, speed: 4.5 + Math.random() * 6.5 });
     }
 
-    // 7. 1,200 Soft Glowing Ember Spores
-    const glowTex = createGlowSprite();
-    const sporeCount = 1200;
+    // 7. 520 Pure-GPU Rising Ember Spores (zero CPU loop, zero buffer re-upload per frame)
+    const sporeUniforms = { uTime: { value: 0 } };
+    const sporeCount = 520;
     const spPos = new Float32Array(sporeCount * 3);
     const spCol = new Float32Array(sporeCount * 3);
+    const spSpeed = new Float32Array(sporeCount);
     const pal = [new THREE.Color(0xff1738), new THREE.Color(0xff622e), new THREE.Color(0xffb268), new THREE.Color(0xfff2eb)];
     for (let i = 0; i < sporeCount; i += 1) {
       spPos[i * 3] = (Math.random() - 0.5) * 34;
@@ -372,36 +383,45 @@ export default function ValkyrieStage3D({ className = "" }) {
       spCol[i * 3] = c.r;
       spCol[i * 3 + 1] = c.g;
       spCol[i * 3 + 2] = c.b;
+      spSpeed[i] = 0.55 + (i % 7) * 0.16;
     }
     const spGeo = new THREE.BufferGeometry();
     spGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
-    spGeo.setAttribute("color", new THREE.BufferAttribute(spCol, 3));
+    spGeo.setAttribute("aColor", new THREE.BufferAttribute(spCol, 3));
+    spGeo.setAttribute("aSpeed", new THREE.BufferAttribute(spSpeed, 1));
     scene.add(
       new THREE.Points(
         spGeo,
-        new THREE.PointsMaterial({ size: 0.19, map: glowTex, vertexColors: true, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.ShaderMaterial({
+          uniforms: sporeUniforms,
+          vertexShader: SPORE_VERTEX,
+          fragmentShader: SPORE_FRAGMENT,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
       )
     );
 
+    let isVisible = true;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onMove = (e) => {
-      const rect = container.getBoundingClientRect();
-      pointer.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      pointer.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!isVisible) return;
+      pointer.tx = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
+      pointer.ty = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
     };
-    container.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     const ro = new ResizeObserver(() => {
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 760;
+      const w = Math.max(320, Math.round((container.clientWidth || window.innerWidth) * 0.92));
+      const h = Math.max(240, Math.round((container.clientHeight || 760) * 0.92));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     });
     ro.observe(container);
 
-    let isVisible = true;
-    const io = new IntersectionObserver((entries) => { isVisible = entries[0]?.isIntersecting ?? true; }, { threshold: 0.02 });
+    const io = new IntersectionObserver((entries) => { isVisible = entries[0]?.isIntersecting ?? true; }, { rootMargin: "-68px 0px 0px 0px", threshold: 0.05 });
     io.observe(container);
     const onVis = () => { isVisible = !document.hidden; };
     document.addEventListener("visibilitychange", onVis);
@@ -414,6 +434,7 @@ export default function ValkyrieStage3D({ className = "" }) {
       const t = clock.elapsedTime;
       terrainUniforms.uTime.value = prefersReduced ? 0.5 : t;
       portalUniforms.uTime.value = prefersReduced ? 0.5 : t;
+      sporeUniforms.uTime.value = prefersReduced ? 0.5 : t;
 
       if (!prefersReduced) {
         // Autonomous continuous breathing shockwave across the canyon floor every 4.2s
@@ -461,12 +482,7 @@ export default function ValkyrieStage3D({ className = "" }) {
           if (s.line.position.z > 13) s.line.position.z = -24;
         });
 
-        const pos = spGeo.attributes.position.array;
-        for (let i = 0; i < sporeCount; i += 1) {
-          pos[i * 3 + 1] += 0.015 + (i % 5) * 0.0025;
-          if (pos[i * 3 + 1] > 10.5) pos[i * 3 + 1] = -4.5;
-        }
-        spGeo.attributes.position.needsUpdate = true;
+
       }
 
       renderer.render(scene, camera);
@@ -485,8 +501,8 @@ export default function ValkyrieStage3D({ className = "" }) {
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      container.removeEventListener("pointermove", onMove);
-      glowTex.dispose();
+      window.removeEventListener("pointermove", onMove);
+      
       scene.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
@@ -508,7 +524,7 @@ export default function ValkyrieStage3D({ className = "" }) {
   return (
     <div
       ref={containerRef}
-      className={`pointer-events-none select-none ${className}`}
+      className={`pointer-events-none select-none will-change-transform ${className}`}
       aria-hidden="true"
     />
   );
