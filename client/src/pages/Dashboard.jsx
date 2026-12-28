@@ -336,8 +336,8 @@ export default function Dashboard({ health, onRefreshHealth }) {
         )}
       </AnimatePresence>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="lg:sticky lg:top-24">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="lg:sticky lg:top-24 lg:col-span-5">
           <ResumeUpload
             currentResume={user?.originalResume}
             defaultTargetRole={user?.targetRole || ""}
@@ -350,7 +350,7 @@ export default function Dashboard({ health, onRefreshHealth }) {
             boosting={boosting}
           />
         </div>
-        <AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} />
+        <div className="lg:col-span-7"><AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} /></div>
       </div>
 
       <JobFeed

@@ -178,7 +178,7 @@ export default function Settings({ health, onRefreshHealth }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-6 pb-10">
+    <form onSubmit={handleSubmit} className="mx-auto max-w-[1320px] space-y-6 pb-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff5e3a]">

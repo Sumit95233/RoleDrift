@@ -123,13 +123,13 @@ export default function JobFeed({
   const [remoteOnly, setRemoteOnly] = useState(Boolean(defaultRemoteOnly));
   const [minMatch, setMinMatch] = useState(0);
   const [localFilter, setLocalFilter] = useState("");
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(15);
   const [livePoll, setLivePoll] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const [activeJob, setActiveJob] = useState(null);
 
   const runSearch = (overrides = {}, forceRefresh = false) => {
-    setVisibleCount(12);
+    setVisibleCount(15);
     onSearch({ query, region, location, postedWithin, sort, source, remoteOnly, minMatch, refresh: forceRefresh, ...overrides });
   };
 
@@ -416,7 +416,7 @@ export default function JobFeed({
       </div>
 
       {loading && jobs.length === 0 ? (
-        <div className="grid gap-3.5 md:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((n) => (
             <div key={n} className="h-44 animate-pulse rounded-2xl border border-[#ff2a4a]/15 bg-[#ff1e3c]/[0.05]" />
           ))}
@@ -427,7 +427,7 @@ export default function JobFeed({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {displayedJobs.map((job, idx) => {
               const isApplying = applyingJobId === job.externalJobId;
               const isSaving = savingJobId === job.externalJobId;
@@ -583,10 +583,10 @@ export default function JobFeed({
             <div className="mt-5 flex items-center justify-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setVisibleCount((n) => n + 12)}
+                onClick={() => setVisibleCount((n) => n + 15)}
                 className="plasma-btn-secondary rounded-xl px-4 py-2 font-mono text-[11px] font-bold uppercase"
               >
-                Load 12 more ({filteredJobs.length - visibleCount} left)
+                Load 15 more ({filteredJobs.length - visibleCount} left)
               </button>
               <button
                 type="button"
