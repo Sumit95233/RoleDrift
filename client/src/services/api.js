@@ -43,6 +43,16 @@ export const uploadResume = async ({ file, targetRole = "", jobDescription = "" 
   return data;
 };
 
+export const generateCoverLetter = async (payload = {}) => {
+  const { data } = await api.post("/resume/cover-letter", payload);
+  return data;
+};
+
+export const generateInterviewPrep = async (payload = {}) => {
+  const { data } = await api.post("/resume/interview-prep", payload);
+  return data;
+};
+
 export const boostResume = async (payload = {}) => {
   const { data } = await api.post("/resume/boost", payload);
   return data;

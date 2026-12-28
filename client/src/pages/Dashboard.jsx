@@ -14,6 +14,7 @@ import AtsScoreCard from "../components/AtsScoreCard.jsx";
 import ResumePreviewModal from "../components/ResumePreviewModal.jsx";
 import JobFeed from "../components/JobFeed.jsx";
 import AppliedTracker from "../components/AppliedTracker.jsx";
+import CareerCopilot from "../components/CareerCopilot.jsx";
 import {
   applyToJob,
   boostResume,
@@ -179,6 +180,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
   const handleTailorFromJob = (job) => {
     setTailorPrefill({
       targetRole: job.title,
+      company: job.company || "",
       jobDescription: job.description || "",
       stamp: Date.now(),
     });
@@ -353,6 +355,8 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         </div>
         <div className="lg:col-span-7"><AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} /></div>
       </div>
+
+      <CareerCopilot hasResume={hasResume} defaultRole={user?.targetRole || ""} prefill={tailorPrefill} />
 
       <JobFeed
         jobs={jobs}
