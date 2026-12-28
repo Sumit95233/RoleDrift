@@ -4,9 +4,9 @@ import { ExternalLink, Sparkles, X } from "lucide-react";
 import { safeExternalUrl } from "../services/api.js";
 
 const matchTone = (score) => {
-  if (score >= 78) return "bg-[#eef7f1] text-[#166534] ring-[#cce4d4]";
-  if (score >= 58) return "bg-[#fef6ec] text-[#b45309] ring-[#f2dfc6]";
-  return "bg-[#f3f2ee] text-[#5c5b56] ring-[#e6e4de]";
+  if (score >= 76) return "border-[#10f5a0]/45 bg-[#10f5a0]/12 text-[#10f5a0]";
+  if (score >= 58) return "border-[#ff9d2e]/45 bg-[#ff9d2e]/12 text-[#ffbd6b]";
+  return "border-[#ff2a4a]/30 bg-[#ff1e3c]/10 text-[#ff8570]";
 };
 
 export default function JobDetailModal({ job, onClose, onTailor }) {
@@ -33,37 +33,34 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/45 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-label={job.title}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.18 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#e6e4de] bg-white shadow-2xl"
+            className="plasma-panel plasma-corners flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#e6e4de] bg-[#fafaf8] p-5">
+            <div className="flex items-start justify-between gap-4 border-b border-[#ff2a4a]/25 bg-[#0c0306]/95 p-5">
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ring-1 ${matchTone(job.matchScore)}`}
-                  >
+                  <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${matchTone(job.matchScore)}`}>
                     {job.matchScore}% match
                   </span>
-                  <span className="rounded border border-[#e6e4de] bg-white px-2 py-0.5 font-mono text-[10px] uppercase text-[#5c5b56]">
+                  <span className="rounded border border-[#ff2a4a]/25 bg-[#1a070d] px-2 py-0.5 font-mono text-[10px] uppercase text-[#c4a2a8]">
                     {job.source}
                   </span>
-                  <span className="text-[11px] text-[#84827c]">{job.postedAgo || "Recently"}</span>
+                  <span className="font-mono text-[10px] text-[#9a7c82]">{job.postedAgo || "Recently"}</span>
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#141413]">{job.title}</h3>
-                <p className="mt-0.5 text-xs text-[#5c5b56]">
-                  <span className="font-semibold text-[#141413]">{job.company}</span> &middot;{" "}
-                  {job.location}
+                <h3 className="font-display text-lg font-bold text-white">{job.title}</h3>
+                <p className="mt-0.5 text-xs text-[#c4a2a8]">
+                  <span className="font-semibold text-white">{job.company}</span> &middot; {job.location}
                   {job.salary ? ` · ${job.salary}` : ""}
                 </p>
               </div>
@@ -71,7 +68,7 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close job details"
-                className="rounded-lg p-1.5 text-[#5c5b56] hover:bg-[#e6e4de] hover:text-[#141413]"
+                className="rounded-lg p-1.5 text-[#c4a2a8] hover:bg-[#ff2a4a]/20 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -80,45 +77,35 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
             <div className="space-y-4 overflow-y-auto p-5 text-sm">
               {(job.matchedSkills?.length > 0 || job.missingSkills?.length > 0) && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-[#f7faf8] p-3 ring-1 ring-[#dceee2]">
-                    <p className="mb-1.5 text-[11px] font-semibold text-[#166534]">
+                  <div className="rounded-xl border border-[#10f5a0]/25 bg-[#10f5a0]/[0.06] p-3">
+                    <p className="mb-1.5 font-mono text-[10px] font-bold uppercase text-[#10f5a0]">
                       Your matching skills
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {job.matchedSkills?.length ? (
                         job.matchedSkills.map((s) => (
-                          <span
-                            key={s}
-                            className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-[#14532d] ring-1 ring-[#d1e7d9]"
-                          >
+                          <span key={s} className="rounded-md border border-[#10f5a0]/30 bg-[#061812]/80 px-2 py-0.5 font-mono text-[10px] text-[#b4ffe3]">
                             {s}
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-[#84827c]">
-                          Upload a resume to detect overlaps.
-                        </span>
+                        <span className="text-xs text-[#9a7c82]">Upload a resume to detect overlaps.</span>
                       )}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#fdf8f2] p-3 ring-1 ring-[#f2dfc6]">
-                    <p className="mb-1.5 text-[11px] font-semibold text-[#b45309]">
+                  <div className="rounded-xl border border-[#ff9d2e]/30 bg-[#ff9d2e]/[0.06] p-3">
+                    <p className="mb-1.5 font-mono text-[10px] font-bold uppercase text-[#ff9d2e]">
                       Skills mentioned in role
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {job.missingSkills?.length ? (
                         job.missingSkills.map((s) => (
-                          <span
-                            key={s}
-                            className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-[#92400e] ring-1 ring-[#eed8bc]"
-                          >
+                          <span key={s} className="rounded-md border border-[#ff9d2e]/35 bg-[#1f0f05]/80 px-2 py-0.5 font-mono text-[10px] text-[#ffd8a8]">
                             {s}
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-[#84827c]">
-                          No missing tech tokens detected.
-                        </span>
+                        <span className="text-xs text-[#9a7c82]">No missing tech tokens detected.</span>
                       )}
                     </div>
                   </div>
@@ -126,33 +113,33 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
               )}
 
               <div>
-                <h4 className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#84827c]">
+                <h4 className="mb-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#9a7c82]">
                   Role description
                 </h4>
-                <div className="whitespace-pre-line rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-4 text-xs leading-relaxed text-[#2a2926]">
+                <div className="whitespace-pre-line rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/85 p-4 text-xs leading-relaxed text-[#e8d5d8]">
                   {job.description || "Open the direct listing to read the full description."}
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#e6e4de] bg-[#fafaf8] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#ff2a4a]/20 bg-[#0c0306]/95 px-5 py-3.5">
               <button
                 type="button"
                 onClick={() => {
                   onTailor(job);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#eef7f1] px-3.5 py-2 text-xs font-semibold text-[#166534] ring-1 ring-[#cce4d4] hover:bg-[#dff0e5]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-3.5 py-2 font-mono text-[11px] font-bold uppercase text-[#10f5a0] hover:bg-[#10f5a0]/22"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                Tailor resume to this JD
+                Tailor resume to JD
               </button>
               {applyHref && (
                 <a
                   href={applyHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#141413] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2a2a28]"
+                  className="plasma-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-mono text-[11px] font-bold uppercase"
                 >
                   Open listing
                   <ExternalLink className="h-3.5 w-3.5" />

@@ -29,31 +29,31 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/45 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-label="Tailored resume preview"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 10 }}
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.18 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#e6e4de] bg-white shadow-2xl"
+            className="plasma-panel plasma-corners flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e6e4de] bg-[#fafaf8] px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eef7f1] text-[#166534]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ff2a4a]/25 bg-[#0c0306]/95 px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#ff2a4a]/40 bg-[#ff1e3c]/15 text-[#ff5e3a]">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#141413]">
-                    Single-Column ATS Resume Preview
+                  <h3 className="font-display text-sm font-bold text-white">
+                    Single-Column A4 ATS Resume Preview
                   </h3>
-                  <p className="text-[11px] text-[#5c5b56]">
-                    Clean A4 layout &mdash; verified zero multi-column traps
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#9a7c82]">
+                    Clean print-ready sheet &middot; Zero multi-column traps
                   </p>
                 </div>
               </div>
@@ -63,15 +63,15 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
                   href={inlinePdfUrl || previewUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4d1c9] bg-white px-3 py-1.5 text-xs font-medium text-[#141413] transition hover:bg-[#f3f2ee]"
+                  className="plasma-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                  Open tab
+                  Open Tab
                 </a>
                 {downloadUrl && (
                   <a
                     href={downloadUrl}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#141413] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#2a2a28]"
+                    className="plasma-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download PDF
@@ -81,7 +81,7 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
                   type="button"
                   onClick={onClose}
                   aria-label="Close preview"
-                  className="rounded-lg p-1.5 text-[#5c5b56] transition hover:bg-[#e6e4de] hover:text-[#141413]"
+                  className="rounded-lg p-1.5 text-[#c4a2a8] transition hover:bg-[#ff2a4a]/20 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>

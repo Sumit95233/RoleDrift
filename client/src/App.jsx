@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Flame } from "lucide-react";
 import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
+import PlasmaAmbientCanvas from "./components/PlasmaAmbientCanvas.jsx";
 import { getHealth } from "./services/api.js";
 
 const NAV_ITEMS = [
@@ -55,28 +56,30 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#fafaf8] text-[#141413]">
-        <header className="sticky top-0 z-40 border-b border-[#e6e4de] bg-[#fafaf8]/90 backdrop-blur-md">
+      <div className="relative flex min-h-screen flex-col bg-[#050203] text-[#fff5f5]">
+        <PlasmaAmbientCanvas />
+
+        <header className="sticky top-0 z-40 border-b border-[#ff2a4a]/20 bg-[#080204]/78 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
             <button
               type="button"
               onClick={() => goTo("home")}
-              className="flex shrink-0 items-center gap-2.5 text-left"
+              className="group flex shrink-0 items-center gap-2.5 text-left"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#141413] font-display text-xs font-bold tracking-tight text-white">
-                JP
+              <span className="plasma-pulse-dot relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff1e3c] via-[#d90429] to-[#ff6a2a] text-white transition-transform duration-200 group-hover:scale-105">
+                <Flame className="h-4.5 w-4.5" />
               </span>
-              <span className="font-display text-[15px] font-bold tracking-tight text-[#141413]">
+              <span className="font-hero text-[16px] font-extrabold tracking-tight text-[#fff5f5]">
                 JobPilot
               </span>
-              <span className="hidden rounded-full border border-[#e6e4de] bg-white px-2 py-0.5 text-[10px] font-medium text-[#5c5b56] sm:inline-block">
+              <span className="hidden rounded-full border border-[#ff2a4a]/40 bg-[#ff1e3c]/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8570] sm:inline-block">
                 AI
               </span>
             </button>
 
             <nav
               aria-label="Primary navigation"
-              className="flex items-center gap-0.5 rounded-full border border-[#e6e4de] bg-[#f3f2ee] p-1"
+              className="flex items-center gap-0.5 rounded-full border border-[#ff2a4a]/25 bg-[#120509]/80 p-1 backdrop-blur-md"
             >
               {NAV_ITEMS.map((item) => {
                 const active = activePage === item.id;
@@ -86,15 +89,15 @@ export default function App() {
                     type="button"
                     onClick={() => goTo(item.id)}
                     aria-current={active ? "page" : undefined}
-                    className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-[13px] ${
-                      active ? "text-[#141413]" : "text-[#5c5b56] hover:text-[#141413]"
+                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:text-[13px] ${
+                      active ? "text-white" : "text-[#c4a2a8] hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="primary-nav-pill"
-                        transition={{ type: "spring", stiffness: 450, damping: 36 }}
-                        className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(20,20,19,0.1)]"
+                        transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_20px_rgba(255,30,60,0.65)]"
                       />
                     )}
                     <span className="relative z-10">{item.label}</span>
@@ -108,46 +111,49 @@ export default function App() {
                 type="button"
                 onClick={checkHealth}
                 title={apiOnline ? "Backend healthy — click to refresh" : "Backend offline — click to retry"}
-                className="inline-flex items-center gap-1.5 rounded-full border border-transparent px-2 py-1 text-xs font-medium text-[#5c5b56] transition hover:border-[#e6e4de] hover:bg-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#ff2a4a]/25 bg-[#140509]/80 px-3 py-1 font-mono text-[11px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/60 hover:text-white"
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-2 w-2 rounded-full ${
                     apiOnline
-                      ? "bg-[#166534]"
+                      ? "bg-[#10f5a0] shadow-[0_0_10px_#10f5a0]"
                       : healthError
-                        ? "bg-[#b45309]"
-                        : "bg-[#84827c]"
+                        ? "bg-[#ff9d2e] shadow-[0_0_10px_#ff9d2e]"
+                        : "bg-[#9a7c82]"
                   }`}
                 />
                 {apiOnline
-                  ? `API live · ${health.freeJobSources?.length || 7} feeds`
+                  ? health?.aiMode === "gemini"
+                    ? "GEMINI · LIVE"
+                    : "API · 7 FEEDS"
                   : healthError
-                    ? "API offline"
-                    : "Checking API…"}
+                    ? "API OFFLINE"
+                    : "SYNCING…"}
               </button>
               <button
                 type="button"
                 onClick={() => goTo("dashboard")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#2a2a28]"
+                className="plasma-btn-primary inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide"
               >
-                Open App
+                Launch
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               {activePage === "home" ? (
                 <LandingHero
+                  health={health}
                   onLaunchWorkspace={() => goTo("dashboard")}
                   onOpenSettings={() => goTo("settings")}
                 />
@@ -160,13 +166,13 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="mt-14 border-t border-[#e6e4de] bg-white/70 py-7">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-[#84827c] sm:px-6">
-            <span className="font-medium text-[#5c5b56]">
-              JobPilot AI &mdash; Resume ATS Booster &amp; Live Job Finder
+        <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#080204]/75 py-7 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-6">
+            <span className="font-semibold text-[#d4b8bc]">
+              JOBPILOT AI // CRIMSON PLASMA ENGINE
             </span>
             <span>
-              Sources: Greenhouse/Lever ATS &middot; RemoteOK &middot; WeWorkRemotely &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow
+              Greenhouse/Lever ATS &middot; RemoteOK &middot; WWR &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow
             </span>
           </div>
         </footer>

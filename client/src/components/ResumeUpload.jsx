@@ -7,10 +7,12 @@ import {
   Eye,
   FileText,
   Loader2,
+  ScanLine,
   Sparkles,
   UploadCloud,
   X,
 } from "lucide-react";
+import TiltCard from "./TiltCard.jsx";
 
 const ALLOWED_EXTS = [".pdf", ".docx", ".txt"];
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -88,20 +90,17 @@ export default function ResumeUpload({
   const jdWordCount = jobDescription.trim() ? jobDescription.trim().split(/\s+/).length : 0;
   const busy = uploading || boosting;
   const uploadedLabel = currentResume?.uploadedAt
-    ? new Date(currentResume.uploadedAt).toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-      })
+    ? new Date(currentResume.uploadedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })
     : "";
 
   return (
-    <section id="resume-upload-panel" className="paper-card flex flex-col rounded-2xl p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+    <TiltCard corners maxTilt={2.2} className="flex flex-col p-5 sm:p-6">
+      <div id="resume-upload-panel" className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#166534]">
-            Step 01 &middot; Resume Input
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
+            MOD_01 // RESUME INGEST
           </p>
-          <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight text-[#141413]">
+          <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight text-white">
             Upload &amp; Tailor Resume
           </h2>
         </div>
@@ -109,19 +108,18 @@ export default function ResumeUpload({
         {currentResume?.hasResume && (
           <span
             title={currentResume.originalName}
-            className="inline-flex max-w-[230px] items-center gap-1.5 rounded-full bg-[#eef7f1] px-2.5 py-1 text-[11px] font-medium text-[#166534] ring-1 ring-[#cce4d4]"
+            className="inline-flex max-w-[230px] items-center gap-1.5 rounded-full border border-[#10f5a0]/35 bg-[#10f5a0]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#10f5a0]"
           >
             <FileText className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{currentResume.originalName || "Resume loaded"}</span>
+            <span className="truncate">{currentResume.originalName || "LOADED"}</span>
           </span>
         )}
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-1 flex-col space-y-4">
-        {/* Dropzone */}
         <motion.div
-          animate={{ scale: dragging ? 1.01 : 1 }}
-          transition={{ type: "spring", stiffness: 380, damping: 28 }}
+          animate={{ scale: dragging ? 1.015 : 1 }}
+          transition={{ type: "spring", stiffness: 360, damping: 24 }}
           onDragOver={(e) => {
             e.preventDefault();
             setDragging(true);
@@ -138,58 +136,59 @@ export default function ResumeUpload({
             }
           }}
           aria-label="Upload resume file"
-          className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-4 py-7 text-center transition ${
+          className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
             dragging
-              ? "border-[#166534] bg-[#eef7f1]"
+              ? "border-[#ff2a4a] bg-[#ff1e3c]/15 shadow-[0_0_40px_rgba(255,30,60,0.3)]"
               : selectedFile
-                ? "border-[#166534]/50 bg-[#f7faf8]"
-                : "border-[#d4d1c9] bg-[#fafaf8] hover:border-[#141413]/40 hover:bg-[#f3f2ee]/60"
+                ? "border-[#10f5a0]/60 bg-[#10f5a0]/[0.06]"
+                : "border-[#ff2a4a]/28 bg-[#090305]/70 hover:border-[#ff5e3a]/70 hover:bg-[#ff1e3c]/[0.06]"
           }`}
         >
-          {busy && <div className="shimmer-bar absolute inset-x-0 top-0 h-1" aria-hidden="true" />}
+          {(dragging || busy) && (
+            <div
+              aria-hidden="true"
+              className="laser-scan-bar pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#ff2a4a] to-transparent shadow-[0_0_24px_#ff2a4a,0_0_8px_#ff9a52]"
+            />
+          )}
 
           <div
-            className={`mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl transition ${
-              selectedFile || dragging
-                ? "bg-[#eef7f1] text-[#166534]"
-                : "bg-white text-[#141413] ring-1 ring-[#e6e4de] group-hover:ring-[#cfccc3]"
+            className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl border transition duration-200 group-hover:scale-110 ${
+              selectedFile
+                ? "border-[#10f5a0]/45 bg-[#10f5a0]/12 text-[#10f5a0]"
+                : "border-[#ff2a4a]/40 bg-[#ff1e3c]/15 text-[#ff5e3a] shadow-[0_0_24px_-6px_rgba(255,30,60,0.7)]"
             }`}
           >
-            {busy ? (
-              <Loader2 className="h-5 w-5 animate-spin text-[#166534]" />
-            ) : (
-              <UploadCloud className="h-5 w-5" />
-            )}
+            {busy ? <ScanLine className="h-6 w-6 animate-pulse" /> : <UploadCloud className="h-6 w-6" />}
           </div>
 
           {selectedFile ? (
             <div className="flex items-center gap-2">
-              <span className="max-w-[260px] truncate text-sm font-medium text-[#141413]">
+              <span className="max-w-[240px] truncate text-sm font-semibold text-white">
                 {selectedFile.name}
               </span>
-              <span className="font-mono text-[11px] text-[#5c5b56]">
+              <span className="font-mono text-[11px] text-[#10f5a0]">
                 ({Math.max(1, Math.round(selectedFile.size / 1024))} KB)
               </span>
               <button
                 type="button"
                 onClick={clearSelectedFile}
                 aria-label="Clear selected file"
-                className="rounded-full p-0.5 text-[#84827c] transition hover:bg-[#e6e4de] hover:text-[#141413]"
+                className="rounded-full p-0.5 text-[#c4a2a8] transition hover:bg-[#ff2a4a]/25 hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <p className="text-sm font-medium text-[#141413]">
-              Drop PDF, DOCX, or TXT resume &mdash; or{" "}
-              <span className="text-[#166534] underline decoration-[#166534]/40 underline-offset-2">
+            <p className="text-sm font-medium text-[#fff5f5]">
+              Drop PDF, DOCX, or TXT &mdash; or{" "}
+              <span className="text-[#ff6a45] underline decoration-[#ff2a4a]/60 underline-offset-2">
                 browse files
               </span>
             </p>
           )}
-          <p className="mt-1 text-xs text-[#84827c]">
-            Parsed cleanly via pdfjs-dist / mammoth &middot; Max 5 MB
-            {uploadedLabel && currentResume?.hasResume ? ` · Last upload ${uploadedLabel}` : ""}
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#9a7c82]">
+            pdfjs-dist / mammoth &middot; Max 5 MB
+            {uploadedLabel && currentResume?.hasResume ? ` · Last ${uploadedLabel}` : ""}
           </p>
 
           <input
@@ -202,15 +201,14 @@ export default function ResumeUpload({
         </motion.div>
 
         {fileError && (
-          <p className="flex items-center gap-1.5 rounded-lg bg-[#fef2f2] px-3 py-2 text-xs text-[#b91c1c] ring-1 ring-[#fecaca]">
+          <p className="flex items-center gap-1.5 rounded-lg border border-[#ff2a4a]/45 bg-[#ff1e3c]/15 px-3 py-2 text-xs text-[#ffb0bc]">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             {fileError}
           </p>
         )}
 
-        {/* Target role */}
         <div className="space-y-1.5">
-          <label htmlFor="target-role-input" className="block text-xs font-medium text-[#5c5b56]">
+          <label htmlFor="target-role-input" className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#c4a2a8]">
             Target role
           </label>
           <input
@@ -219,26 +217,25 @@ export default function ResumeUpload({
             type="text"
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            placeholder="e.g. Data Analyst, Full Stack Engineer, Applied AI Engineer"
+            placeholder="e.g. Data Analyst, Full Stack Engineer, AI Engineer"
             className="paper-input"
           />
         </div>
 
-        {/* Job description textarea */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="jd-textarea" className="text-xs font-medium text-[#5c5b56]">
-              Job description <span className="font-normal text-[#84827c]">(optional, improves keyword match)</span>
+            <label htmlFor="jd-textarea" className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#c4a2a8]">
+              Job Description <span className="font-normal text-[#9a7c82]">(optional)</span>
             </label>
             <div className="flex items-center gap-2">
               {jdWordCount > 0 && (
-                <span className="font-mono text-[10px] text-[#84827c]">{jdWordCount} words</span>
+                <span className="font-mono text-[10px] text-[#ff8570]">{jdWordCount} words</span>
               )}
               {jobDescription && (
                 <button
                   type="button"
                   onClick={() => setJobDescription("")}
-                  className="text-[11px] font-medium text-[#84827c] transition hover:text-[#141413]"
+                  className="font-mono text-[10px] font-medium text-[#9a7c82] transition hover:text-white"
                 >
                   Clear
                 </button>
@@ -250,37 +247,36 @@ export default function ResumeUpload({
             rows={4}
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste a real job description here, or click 'Tailor' on any role in Job Radar below…"
+            placeholder="Paste a real JD here, or click 'Tailor' on any role in Job Radar below…"
             className="paper-input resize-y text-[13px]"
           />
         </div>
 
-        {/* Actions */}
         <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1">
           <button
             type="submit"
             disabled={!selectedFile || uploading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#d4d1c9] bg-white px-4 py-2.5 text-xs font-semibold text-[#141413] transition hover:bg-[#f3f2ee] disabled:cursor-not-allowed disabled:opacity-45"
+            className="plasma-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40"
           >
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
-            {uploading ? "Analyzing…" : "Upload & Analyze"}
+            {uploading ? "Scanning…" : "Upload & Scan"}
           </button>
 
           <button
             type="button"
             onClick={() => onBoost({ targetRole, jobDescription })}
             disabled={!currentResume?.hasResume || boosting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2a2a28] disabled:cursor-not-allowed disabled:opacity-45"
+            className="plasma-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40"
           >
             {boosting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-            {boosting ? "Tailoring PDF…" : "Boost & Export PDF"}
+            {boosting ? "Forging PDF…" : "Boost & Export PDF"}
           </button>
 
           {hasPreview && (
             <button
               type="button"
               onClick={onPreview}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#eef7f1] px-3.5 py-2.5 text-xs font-semibold text-[#166534] ring-1 ring-[#cce4d4] transition hover:bg-[#dff0e5]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#10f5a0]/40 bg-[#10f5a0]/10 px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#10f5a0] transition hover:bg-[#10f5a0]/20"
             >
               <Eye className="h-3.5 w-3.5" />
               Preview
@@ -288,20 +284,17 @@ export default function ResumeUpload({
           )}
         </div>
 
-        {/* Collapsible parsed text inspector */}
         {currentResume?.hasResume && currentResume?.textPreview && (
-          <div className="border-t border-[#e6e4de] pt-3">
+          <div className="border-t border-[#ff2a4a]/20 pt-3">
             <button
               type="button"
               onClick={() => setShowParsedText((v) => !v)}
-              className="flex w-full items-center justify-between text-xs font-medium text-[#5c5b56] transition hover:text-[#141413]"
+              className="flex w-full items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#c4a2a8] transition hover:text-white"
             >
               <span>
                 Verify extracted text
                 {currentResume.charCount ? (
-                  <span className="ml-1.5 font-mono text-[10px] text-[#84827c]">
-                    ({currentResume.charCount.toLocaleString()} chars)
-                  </span>
+                  <span className="ml-1.5 text-[#9a7c82]">({currentResume.charCount.toLocaleString()} chars)</span>
                 ) : null}
               </span>
               {showParsedText ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -312,7 +305,7 @@ export default function ResumeUpload({
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap rounded-xl border border-[#e6e4de] bg-[#fafaf8] p-3 font-mono text-[11px] leading-relaxed text-[#5c5b56]"
+                  className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap rounded-xl border border-[#ff2a4a]/20 bg-[#070204]/90 p-3 font-mono text-[11px] leading-relaxed text-[#d4b8bc]"
                 >
                   {currentResume.textPreview}
                   {currentResume.charCount > currentResume.textPreview.length ? "\n…(truncated preview)" : ""}
@@ -322,6 +315,6 @@ export default function ResumeUpload({
           </div>
         )}
       </form>
-    </section>
+    </TiltCard>
   );
 }

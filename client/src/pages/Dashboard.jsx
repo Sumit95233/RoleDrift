@@ -167,10 +167,7 @@ export default function Dashboard({ health, onRefreshHealth }) {
     try {
       const data = await saveJobToTracker(job);
       await loadTracker();
-      setBanner({
-        type: data.alreadyTracked ? "warning" : "success",
-        text: data.message,
-      });
+      setBanner({ type: data.alreadyTracked ? "warning" : "success", text: data.message });
     } catch (err) {
       setBanner({ type: "error", text: err.response?.data?.error || err.message });
     } finally {
@@ -186,7 +183,7 @@ export default function Dashboard({ health, onRefreshHealth }) {
     });
     setBanner({
       type: "success",
-      text: `Loaded "${job.title}" at ${job.company} into Step 01. Click Boost & Export PDF to tailor your resume.`,
+      text: `Loaded "${job.title}" at ${job.company} into MOD_01. Click Boost & Export PDF to tailor.`,
     });
     const el = document.getElementById("resume-upload-panel");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -226,100 +223,98 @@ export default function Dashboard({ health, onRefreshHealth }) {
 
   const steps = [
     { num: "01", label: "Upload resume", done: hasResume },
-    { num: "02", label: "Tailor & export PDF", done: hasBoosted },
+    { num: "02", label: "Boost & export PDF", done: hasBoosted },
     { num: "03", label: "Match & track jobs", done: hasTracked },
   ];
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header & system status badges */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#166534]">
-            Workspace
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff5e3a]">
+            COMMAND CENTER // LIVE
           </p>
-          <h1 className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
-            Resume Booster &amp; Live Job Radar
+          <h1 className="mt-0.5 font-hero text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            Plasma <span className="text-plasma-gradient">Workspace</span>
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-bold uppercase">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
               health?.dbState === "connected"
-                ? "border-[#cce4d4] bg-[#eef7f1] text-[#166534]"
-                : "border-[#e6e4de] bg-white text-[#5c5b56]"
+                ? "border-[#10f5a0]/40 bg-[#10f5a0]/10 text-[#10f5a0]"
+                : "border-[#ff2a4a]/25 bg-[#12060a] text-[#c4a2a8]"
             }`}
           >
             <Database className="h-3.5 w-3.5" />
-            DB: {health?.dbState || "checking"}
+            DB: {health?.dbState || "SYNC"}
           </span>
 
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
               health?.aiMode === "gemini"
-                ? "border-[#cce4d4] bg-[#eef7f1] text-[#166534]"
-                : "border-[#e6e4de] bg-white text-[#5c5b56]"
+                ? "border-[#ff5e3a]/50 bg-[#ff1e3c]/18 text-[#ff9b80] shadow-[0_0_16px_-6px_#ff2a4a]"
+                : "border-[#ff2a4a]/25 bg-[#12060a] text-[#c4a2a8]"
             }`}
           >
             <Cpu className="h-3.5 w-3.5" />
-            {health?.aiMode === "gemini" ? "Gemini AI" : "Heuristic ATS"}
+            {health?.aiMode === "gemini" ? "GEMINI 2.5" : "HEURISTIC"}
           </span>
 
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
               health?.pdfReady
-                ? "border-[#cce4d4] bg-[#eef7f1] text-[#166534]"
-                : "border-[#f2dfc6] bg-[#fef6ec] text-[#b45309]"
+                ? "border-[#10f5a0]/40 bg-[#10f5a0]/10 text-[#10f5a0]"
+                : "border-[#ff9d2e]/40 bg-[#ff9d2e]/12 text-[#ffbd6b]"
             }`}
           >
             <FileCheck2 className="h-3.5 w-3.5" />
-            {health?.pdfReady ? `PDF: ${health.browserLabel}` : "PDF browser missing"}
+            {health?.pdfReady ? `PDF: ${health.browserLabel}` : "PDF MISSING"}
           </span>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e4de] bg-white px-2.5 py-1 text-[#5c5b56]">
-            <Globe className="h-3.5 w-3.5 text-[#166534]" />
-            7 free feeds
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff2a4a]/30 bg-[#12060a]/80 px-2.5 py-1 text-[#d4b8bc]">
+            <Globe className="h-3.5 w-3.5 text-[#ff5e3a]" />
+            7 FEEDS
           </span>
         </div>
       </div>
 
-      {/* Interactive progress rail */}
+      {/* 3-Step Reactor Progress Rail */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {steps.map((s) => (
           <div
             key={s.num}
-            className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-xs transition ${
+            className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 font-mono text-[11px] uppercase tracking-wider transition ${
               s.done
-                ? "border-[#cce4d4] bg-[#eef7f1] text-[#14532d]"
-                : "border-[#e6e4de] bg-white text-[#5c5b56]"
+                ? "border-[#10f5a0]/35 bg-[#10f5a0]/[0.08] text-[#b4ffe3]"
+                : "border-[#ff2a4a]/20 bg-[#0d0407]/80 text-[#9a7c82]"
             }`}
           >
             {s.done ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#166534]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10f5a0]" />
             ) : (
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d4d1c9] font-mono text-[10px] font-semibold text-[#84827c]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#ff2a4a]/35 text-[10px] font-bold text-[#ff8570]">
                 {s.num}
               </span>
             )}
-            <span className={s.done ? "font-semibold" : "font-medium"}>{s.label}</span>
+            <span className={s.done ? "font-bold" : "font-medium"}>{s.label}</span>
           </div>
         ))}
       </div>
 
-      {/* Status banner */}
       <AnimatePresence>
         {banner && (
           <motion.div
-            initial={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs sm:text-[13px] ${
+            exit={{ opacity: 0, y: -8 }}
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs backdrop-blur-md sm:text-sm ${
               banner.type === "error"
-                ? "border-[#fecaca] bg-[#fef2f2] text-[#991b1b]"
+                ? "border-[#ff2a4a]/55 bg-[#ff1e3c]/18 text-[#ffb5c0]"
                 : banner.type === "warning"
-                  ? "border-[#f2dfc6] bg-[#fdf8f2] text-[#92400e]"
-                  : "border-[#cce4d4] bg-[#eef7f1] text-[#14532d]"
+                  ? "border-[#ff9d2e]/45 bg-[#ff9d2e]/14 text-[#ffd8a8]"
+                  : "border-[#10f5a0]/45 bg-[#10f5a0]/12 text-[#b8ffe4]"
             }`}
           >
             <span className="font-medium">{banner.text}</span>
@@ -327,18 +322,13 @@ export default function Dashboard({ health, onRefreshHealth }) {
               {banner.pdfUrl && (
                 <a
                   href={banner.pdfUrl}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#166534] px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#14532d]"
+                  className="plasma-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-mono text-[10px] font-bold uppercase"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download PDF
                 </a>
               )}
-              <button
-                type="button"
-                onClick={() => setBanner(null)}
-                aria-label="Dismiss notification"
-                className="rounded p-1 opacity-70 transition hover:opacity-100"
-              >
+              <button type="button" onClick={() => setBanner(null)} aria-label="Dismiss" className="rounded p-1 opacity-70 hover:opacity-100">
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -346,23 +336,23 @@ export default function Dashboard({ health, onRefreshHealth }) {
         )}
       </AnimatePresence>
 
-      {/* Main 2-column Resume & ATS Studio */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ResumeUpload
-          currentResume={user?.originalResume}
-          defaultTargetRole={user?.targetRole || ""}
-          prefill={tailorPrefill}
-          onUpload={handleUpload}
-          onBoost={handleBoost}
-          onPreview={() => setPreviewOpen(true)}
-          hasPreview={hasBoosted}
-          uploading={uploading}
-          boosting={boosting}
-        />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="lg:sticky lg:top-24">
+          <ResumeUpload
+            currentResume={user?.originalResume}
+            defaultTargetRole={user?.targetRole || ""}
+            prefill={tailorPrefill}
+            onUpload={handleUpload}
+            onBoost={handleBoost}
+            onPreview={() => setPreviewOpen(true)}
+            hasPreview={hasBoosted}
+            uploading={uploading}
+            boosting={boosting}
+          />
+        </div>
         <AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} />
       </div>
 
-      {/* Live Job Radar */}
       <JobFeed
         jobs={jobs}
         loading={loadingJobs}
@@ -382,7 +372,6 @@ export default function Dashboard({ health, onRefreshHealth }) {
         onTailor={handleTailorFromJob}
       />
 
-      {/* Application Tracker */}
       <AppliedTracker
         applications={applications}
         stats={stats}
