@@ -8,9 +8,9 @@ import PlasmaAmbientCanvas from "./components/PlasmaAmbientCanvas.jsx";
 import { getHealth } from "./services/api.js";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Overview", hash: "#overview" },
-  { id: "dashboard", label: "Workspace", hash: "#workspace" },
-  { id: "settings", label: "Settings", hash: "#settings" },
+  { id: "home", label: "Manifesto", hash: "#overview" },
+  { id: "dashboard", label: "Studio", hash: "#workspace" },
+  { id: "settings", label: "Controls", hash: "#settings" },
 ];
 
 const pageFromHash = () => {
@@ -25,6 +25,7 @@ export default function App() {
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
+  const [launchRole, setLaunchRole] = useState("");
 
   const checkHealth = useCallback(async () => {
     try {
@@ -59,7 +60,8 @@ export default function App() {
     };
   }, [activePage]);
 
-  const goTo = (page) => {
+  const goTo = (page, roleQuery = "") => {
+    if (roleQuery) setLaunchRole(roleQuery);
     setActivePage(page);
     const target = NAV_ITEMS.find((n) => n.id === page)?.hash || "#overview";
     if (window.location.hash !== target) {
@@ -178,11 +180,11 @@ export default function App() {
               {activePage === "home" ? (
                 <LandingHero
                   health={health}
-                  onLaunchWorkspace={() => goTo("dashboard")}
+                  onLaunchWorkspace={(role) => goTo("dashboard", typeof role === "string" ? role : "")}
                   onOpenSettings={() => goTo("settings")}
                 />
               ) : activePage === "dashboard" ? (
-                <Dashboard health={health} onRefreshHealth={checkHealth} />
+                <Dashboard health={health} onRefreshHealth={checkHealth} initialRoleQuery={launchRole} onConsumeRoleQuery={() => setLaunchRole("")} />
               ) : (
                 <Settings health={health} onRefreshHealth={checkHealth} />
               )}
@@ -193,7 +195,7 @@ export default function App() {
         <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#070204]/80 py-7 backdrop-blur-md">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 font-mono text-[11px] text-[#9a7c82] sm:px-8 lg:px-12">
             <span className="font-semibold text-[#e6cbd0]">
-              JobPilot AI &mdash; Crimson Plasma Resume &amp; Live Job Engine
+              JobPilot &mdash; Signal Engine &middot; Gemini 2.5 Flash
             </span>
             <span>
               Greenhouse/Lever ATS &middot; RemoteOK &middot; WWR &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow

@@ -128,6 +128,8 @@ export default function JobFeed({
   const [copiedId, setCopiedId] = useState(null);
   const [activeJob, setActiveJob] = useState(null);
 
+  useEffect(() => { if (defaultQuery && !query) setQuery(defaultQuery); }, [defaultQuery]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const runSearch = (overrides = {}, forceRefresh = false) => {
     setVisibleCount(15);
     onSearch({ query, region, location, postedWithin, sort, source, remoteOnly, minMatch, refresh: forceRefresh, ...overrides });

@@ -182,10 +182,10 @@ export default function Settings({ health, onRefreshHealth }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff5e3a]">
-            SYSTEM CONFIG
+            ENGINE CONTROLS
           </p>
           <h1 className="mt-0.5 font-hero text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Profile &amp; <span className="text-plasma-gradient">Apply Rules</span>
+            Engine <span className="font-serif-blade text-plasma-gradient text-3xl sm:text-4xl">Controls</span>
           </h1>
         </div>
         {dirty && (

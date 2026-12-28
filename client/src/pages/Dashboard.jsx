@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -27,7 +27,7 @@ import {
   uploadResume,
 } from "../services/api.js";
 
-export default function Dashboard({ health, onRefreshHealth }) {
+export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = "", onConsumeRoleQuery }) {
   const [user, setUser] = useState(null);
   const [atsReport, setAtsReport] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -48,6 +48,7 @@ export default function Dashboard({ health, onRefreshHealth }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewVersion, setPreviewVersion] = useState(0);
   const [tailorPrefill, setTailorPrefill] = useState(null);
+  const initialQueryRef = useRef(initialRoleQuery);
 
   const loadTracker = useCallback(async () => {
     const data = await getApplyLogs();
@@ -90,7 +91,7 @@ export default function Dashboard({ health, onRefreshHealth }) {
             "Backend API offline — run `npm run dev` inside `server/` with MongoDB running.",
         });
       }
-      await loadJobs({ sort: "newest" });
+      const initQuery = (initialQueryRef.current || "").trim(); await loadJobs({ sort: "newest", ...(initQuery ? { query: initQuery } : {}) }); if (initQuery && onConsumeRoleQuery) onConsumeRoleQuery();
     };
     init();
   }, [loadJobs, loadTracker, onRefreshHealth]);
@@ -232,10 +233,10 @@ export default function Dashboard({ health, onRefreshHealth }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff5e3a]">
-            COMMAND CENTER // LIVE
+            SIGNAL STUDIO // LIVE
           </p>
           <h1 className="mt-0.5 font-hero text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Plasma <span className="text-plasma-gradient">Workspace</span>
+            Signal <span className="font-serif-blade text-plasma-gradient text-3xl sm:text-4xl">Studio</span>
           </h1>
         </div>
 
@@ -364,7 +365,7 @@ export default function Dashboard({ health, onRefreshHealth }) {
         applyingJobId={applyingJobId}
         savingJobId={savingJobId}
         trackedMap={trackedMap}
-        defaultQuery={user?.targetRole || ""}
+        defaultQuery={initialRoleQuery || user?.targetRole || ""}
         defaultRemoteOnly={Boolean(user?.preferences?.remoteOnly)}
         onSearch={loadJobs}
         onApply={handleApply}
