@@ -91,14 +91,14 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 mx-auto my-auto flex max-w-4xl flex-col items-center px-5 py-12 text-center sm:px-8"
+          className="relative z-10 mx-auto my-auto flex max-w-5xl flex-col items-center px-5 py-12 text-center sm:px-8"
         >
           <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/75 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82] backdrop-blur-md">
             <Flame className="h-3 w-3 text-[#ff1738]" />
             JobPilot &middot; Signal Engine
           </span>
 
-          <h1 className="font-hero text-[clamp(2rem,4.9vw,4.1rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.85)]">
+          <h1 className="font-hero text-[clamp(1.75rem,3.95vw,3.55rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.9)]">
             Stop sending dead PDFs.
             <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.8rem,6.8vw,5.6rem)] leading-[0.98] tracking-[-0.01em]">
               Outrank every queue.
