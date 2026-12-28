@@ -25,7 +25,7 @@ const callGemini = async (prompt, { temperature = 0.35, json = true } = {}) => {
   if (!apiKey || apiKey === "your_gemini_api_key_here") return null;
 
   const primary = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const models = Array.from(new Set([primary, "gemini-2.5-flash-lite", "gemini-2.0-flash"]));
+  const models = Array.from(new Set([primary, "gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"]));
   let lastErr;
 
   for (const model of models) {

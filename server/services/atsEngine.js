@@ -682,26 +682,44 @@ const callGemini = async (prompt) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "your_gemini_api_key_here") return null;
 
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  const { data } = await axios.post(
-    endpoint,
-    {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: "application/json",
-      },
-    },
-    { timeout: 45000 }
+  const primary = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const models = Array.from(
+    new Set([primary, "gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"])
   );
+  let lastErr;
 
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Gemini API returned an empty response.");
-  return safeParseJson(text);
+  for (const model of models) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const { data } = await axios.post(
+        endpoint,
+        {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json",
+          },
+        },
+        { timeout: 40000 }
+      );
+
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Gemini API returned an empty response.");
+      return safeParseJson(text);
+    } catch (err) {
+      lastErr = err;
+      const code = err.response?.status;
+      if (code === 503 || code === 429 || code === 404) {
+        console.warn(`Gemini ATS model "${model}" returned ${code}, trying fallback...`);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr || new Error("All Gemini models unavailable.");
 };
 
 export const analyzeAndBoostResume = async ({
