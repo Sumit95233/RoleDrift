@@ -3,6 +3,8 @@ import { ArrowLeftRight, Pause, Play, Sparkles } from "lucide-react";
 
 const SAMPLES = {
   "Data Analyst": {
+    rawNum: 54,
+    newNum: 91,
     rawScore: "54% ATS",
     newScore: "91% ATS",
     rawLead:
@@ -20,6 +22,8 @@ const SAMPLES = {
     newTags: ["SQL", "Python", "Power BI", "KPI", "Pandas", "DAX"],
   },
   "Full Stack": {
+    rawNum: 51,
+    newNum: 89,
     rawScore: "51% ATS",
     newScore: "89% ATS",
     rawLead:
@@ -37,6 +41,8 @@ const SAMPLES = {
     newTags: ["React", "Node.js", "MongoDB", "REST API", "CI/CD", "Git"],
   },
   "AI Engineer": {
+    rawNum: 48,
+    newNum: 86,
     rawScore: "48% ATS",
     newScore: "86% ATS",
     rawLead:
@@ -55,80 +61,228 @@ const SAMPLES = {
   },
 };
 
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Choreographed cinema sweep timeline (seconds)
+const PHASE_SWEEP_TO_AI = 1.3;    // smooth laser scan revealing AI Rewrite (100% -> 0%)
+const PHASE_HOLD_AI = 1.55;       // pause so viewer reads the crisp boosted resume
+const PHASE_SWEEP_TO_RAW = 0.95;  // quick smooth reset back to Raw (0% -> 100%)
+const PHASE_HOLD_RAW = 0.7;       // brief pause on raw draft before next scan
+const CYCLE_TOTAL = PHASE_SWEEP_TO_AI + PHASE_HOLD_AI + PHASE_SWEEP_TO_RAW + PHASE_HOLD_RAW;
+
 /**
  * Full-range 0% <-> 100% interactive Before/After resume rewrite scrubber.
- * Uses window pointer listeners + touch-none so dragging never drops mid-swipe,
- * plus 1-click snap buttons, role switcher, and optional auto-sweep playback.
+ * Zero-rerender GPU DOM animation during both manual drag and choreographed Auto demo:
+ * easeInOutCubic laser sweeps, live trailing scan wake, real-time morphing ATS score,
+ * and automatic role cycling when Auto plays continuously.
  */
 export default function ResumeDiffScrubber({ className = "", customDiff = null }) {
   const containerRef = useRef(null);
+  const leftLayerRef = useRef(null);
+  const handleRef = useRef(null);
+  const wakeRef = useRef(null);
+  const rangeRef = useRef(null);
+  const pctBadgeRef = useRef(null);
+  const liveScoreRef = useRef(null);
+  const splitRef = useRef(48);
+  const draggingRef = useRef(false);
+  const roleRef = useRef("Data Analyst");
+  const roleKeysRef = useRef(Object.keys(SAMPLES));
+  const scoresRef = useRef({ raw: 54, boosted: 91 });
+  const stageRafRef = useRef(0);
+
   const [role, setRole] = useState("Data Analyst");
-  const [split, setSplit] = useState(48);
   const [dragging, setDragging] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
-  const dirRef = useRef(1);
+  const [snapState, setSnapState] = useState(50);
 
-  const updateFromClientX = useCallback((clientX) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const pct = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
-    setSplit(Math.min(100, Math.max(0, pct)));
+  const hasCustom = Boolean(customDiff?.before && customDiff?.after);
+  const roleKeys = hasCustom ? ["Your Resume", ...Object.keys(SAMPLES)] : Object.keys(SAMPLES);
+  const effectiveRole = role === "Your Resume" && !hasCustom ? "Data Analyst" : role;
+  const current = SAMPLES[effectiveRole] || SAMPLES["Data Analyst"];
+  const useReal = effectiveRole === "Your Resume" && hasCustom;
+
+  roleRef.current = effectiveRole;
+  roleKeysRef.current = roleKeys;
+  scoresRef.current = useReal
+    ? { raw: Number(customDiff?.rawScore) || 72, boosted: Number(customDiff?.boostedScore) || 91 }
+    : { raw: current.rawNum, boosted: current.newNum };
+
+  // Direct DOM painter: zero React re-renders per frame!
+  const paintSplit = useCallback((pct, wakeStrength = 0, wakeDir = -1, animate = false) => {
+    const clamped = Math.min(100, Math.max(0, pct));
+    splitRef.current = clamped;
+
+    const ease = animate ? "240ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+    if (leftLayerRef.current) {
+      leftLayerRef.current.style.transition = animate ? `clip-path ${ease}` : "none";
+      leftLayerRef.current.style.clipPath = `inset(0 ${(100 - clamped).toFixed(3)}% 0 0)`;
+    }
+    if (handleRef.current) {
+      handleRef.current.style.transition = animate ? `left ${ease}` : "none";
+      handleRef.current.style.left = `${clamped.toFixed(3)}%`;
+    }
+    if (wakeRef.current) {
+      const w = Math.max(0, Math.min(1, wakeStrength));
+      wakeRef.current.style.transition = animate ? `left ${ease}` : "none";
+      wakeRef.current.style.opacity = w.toFixed(3);
+      wakeRef.current.style.background =
+        wakeDir < 0
+          ? "linear-gradient(90deg, rgba(16,245,160,0.46) 0%, rgba(16,245,160,0.14) 45%, transparent 100%)"
+          : "linear-gradient(270deg, rgba(255,23,56,0.48) 0%, rgba(255,98,46,0.14) 45%, transparent 100%)";
+      wakeRef.current.style.left = `${clamped.toFixed(3)}%`;
+      wakeRef.current.style.transform = wakeDir < 0 ? "translateX(0)" : "translateX(-100%)";
+    }
+    if (rangeRef.current) {
+      rangeRef.current.value = String(Math.round(clamped));
+    }
+    if (pctBadgeRef.current) {
+      pctBadgeRef.current.textContent = `${Math.round(clamped)}%`;
+    }
+    if (liveScoreRef.current) {
+      const { raw, boosted } = scoresRef.current;
+      const aiReveal = (100 - clamped) / 100;
+      const morphed = Math.round(raw + (boosted - raw) * aiReveal);
+      liveScoreRef.current.textContent = `${morphed}% ATS`;
+      liveScoreRef.current.style.color = aiReveal > 0.55 ? "#10f5a0" : aiReveal > 0.25 ? "#ffb268" : "#ff8598";
+    }
   }, []);
 
-  // Keep dragging smoothly even when cursor leaves the box edge (fixes stuck slider!)
+  // Re-paint cleanly whenever active role switches
+  useEffect(() => {
+    paintSplit(splitRef.current, 0, -1, false);
+  }, [effectiveRole, paintSplit]);
+
+  const setSplitSmooth = useCallback(
+    (target) => {
+      paintSplit(target, 0, target < splitRef.current ? -1 : 1, true);
+      setSnapState(target);
+      if (containerRef.current) {
+        containerRef.current.setAttribute("aria-valuenow", String(Math.round(target)));
+      }
+    },
+    [paintSplit]
+  );
+
+  const updateFromClientX = useCallback(
+    (clientX) => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const pct = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      const dir = pct < splitRef.current ? -1 : 1;
+      paintSplit(pct, 0.55, dir, false);
+      if (el) el.setAttribute("aria-valuenow", String(Math.round(splitRef.current)));
+    },
+    [paintSplit]
+  );
+
+  // Window pointer drag so dragging past either edge smoothly reaches exact 0% / 100%
   useEffect(() => {
     if (!dragging) return undefined;
+    draggingRef.current = true;
     const onMove = (e) => updateFromClientX(e.clientX);
-    const onUp = () => setDragging(false);
+    const onUp = () => {
+      draggingRef.current = false;
+      paintSplit(splitRef.current, 0, -1, false);
+      setDragging(false);
+      setSnapState(Math.round(splitRef.current));
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("pointercancel", onUp, { passive: true });
     return () => {
+      draggingRef.current = false;
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [dragging, updateFromClientX]);
+  }, [dragging, paintSplit, updateFromClientX]);
 
-  // Optional smooth auto-sweep demo
+  // Choreographed Auto-Sweep Cinema Demo (easeInOutCubic + holds + live score morph + role cycle)
   useEffect(() => {
-    if (!autoPlay || dragging) return undefined;
+    if (!autoPlay || dragging) {
+      paintSplit(splitRef.current, 0, -1, false);
+      return undefined;
+    }
+
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setAutoPlay(false);
+      paintSplit(0, 0, -1, true);
+      return undefined;
+    }
+
     let rafId = 0;
     let last = performance.now();
-    const step = (now) => {
+    // Start smoothly sweeping toward AI Rewrite right away from whatever position user clicked at!
+    let introActive = splitRef.current > 2 && splitRef.current < 98;
+    let introFrom = splitRef.current;
+    let introElapsed = 0;
+    const introDur = Math.max(0.45, (introFrom / 100) * PHASE_SWEEP_TO_AI);
+    let elapsed = 0;
+
+    const tick = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      setSplit((prev) => {
-        let next = prev + dirRef.current * dt * 42;
-        if (next >= 100) {
-          next = 100;
-          dirRef.current = -1;
-        } else if (next <= 0) {
-          next = 0;
-          dirRef.current = 1;
+
+      if (introActive) {
+        introElapsed += dt;
+        const p = Math.min(1, introElapsed / introDur);
+        const eased = easeInOutCubic(p);
+        const pct = introFrom * (1 - eased);
+        const wake = Math.sin(p * Math.PI) * 0.95;
+        paintSplit(pct, wake, -1, false);
+        if (p >= 1) {
+          introActive = false;
+          // Jump cleanly into the AI HOLD phase right after revealing AI Rewrite!
+          elapsed = PHASE_SWEEP_TO_AI;
         }
-        return next;
-      });
-      rafId = requestAnimationFrame(step);
+      } else {
+        elapsed += dt;
+        if (elapsed >= CYCLE_TOTAL) {
+          elapsed -= CYCLE_TOTAL;
+          // Auto-cycle to next role tab smoothly while stopped at 100% raw draft
+          const keys = roleKeysRef.current;
+          if (keys.length > 1) {
+            const idx = keys.indexOf(roleRef.current);
+            const nextRole = keys[(idx + 1) % keys.length];
+            setRole(nextRole);
+          }
+        }
+
+        if (elapsed < PHASE_SWEEP_TO_AI) {
+          const p = elapsed / PHASE_SWEEP_TO_AI;
+          const pct = 100 * (1 - easeInOutCubic(p));
+          paintSplit(pct, Math.sin(p * Math.PI), -1, false);
+        } else if (elapsed < PHASE_SWEEP_TO_AI + PHASE_HOLD_AI) {
+          paintSplit(0, 0, -1, false);
+        } else if (elapsed < PHASE_SWEEP_TO_AI + PHASE_HOLD_AI + PHASE_SWEEP_TO_RAW) {
+          const p = (elapsed - PHASE_SWEEP_TO_AI - PHASE_HOLD_AI) / PHASE_SWEEP_TO_RAW;
+          const pct = 100 * easeInOutCubic(p);
+          paintSplit(pct, Math.sin(p * Math.PI) * 0.8, 1, false);
+        } else {
+          paintSplit(100, 0, 1, false);
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [autoPlay, dragging]);
 
-  const active = SAMPLES[role];
-  const useReal = role === "Your Resume" && customDiff?.before && customDiff?.after;
-  const pctLabel = Math.round(split);
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(stageRafRef.current);
+    };
+  }, [autoPlay, dragging, paintSplit]);
 
-  const roleKeys = customDiff?.before && customDiff?.after
-    ? ["Your Resume", ...Object.keys(SAMPLES)]
-    : Object.keys(SAMPLES);
-
-  const effectiveRole = role === "Your Resume" && !useReal ? "Data Analyst" : role;
-  const current = SAMPLES[effectiveRole] || active;
+  const stopAuto = () => {
+    setAutoPlay(false);
+    paintSplit(splitRef.current, 0, -1, false);
+  };
 
   return (
-    <div className={`plasma-panel plasma-corners flex flex-col rounded-2xl p-5 sm:p-6 ${className}`}>
+    <div className={`plasma-panel plasma-corners flex flex-col rounded-2xl px-7 py-5 sm:px-8 sm:py-6 ${className}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff622e]">
@@ -140,16 +294,41 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-md border border-[#ff2a4a]/30 bg-[#140508] px-2 py-1 font-mono text-[10px] font-bold text-[#ff937d]">
-            {pctLabel}%
+          {/* Live morphing ATS score telemetry pill */}
+          <span
+            ref={liveScoreRef}
+            className="rounded-md border border-white/10 bg-[#0d0407] px-2 py-1 font-mono text-[10px] font-bold text-[#ffb268]"
+          >
+            {Math.round(scoresRef.current.raw + (scoresRef.current.boosted - scoresRef.current.raw) * 0.52)}% ATS
+          </span>
+          <span
+            ref={pctBadgeRef}
+            className="w-10 rounded-md border border-[#ff2a4a]/30 bg-[#140508] px-1.5 py-1 text-center font-mono text-[10px] font-bold text-[#ff937d]"
+          >
+            48%
           </span>
           <button
             type="button"
             onClick={() => setAutoPlay((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#ff2a4a]/35 bg-[#ff1738]/12 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#ff8a75] transition hover:border-[#ff5e3a] hover:text-white"
+            aria-pressed={autoPlay}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
+              autoPlay
+                ? "border-[#10f5a0]/70 bg-[#10f5a0]/16 text-[#10f5a0] shadow-[0_0_20px_-6px_rgba(16,245,160,0.75)]"
+                : "border-[#ff2a4a]/40 bg-[#ff1738]/14 text-[#ff8a75] hover:border-[#ff5e3a] hover:bg-[#ff1738]/24 hover:text-white"
+            }`}
           >
-            {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-            {autoPlay ? "Pause" : "Auto"}
+            {autoPlay ? (
+              <>
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#10f5a0]" />
+                <Pause className="h-3 w-3" />
+                Scanning
+              </>
+            ) : (
+              <>
+                <Play className="h-3 w-3 fill-current" />
+                Auto
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -161,7 +340,10 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
             <button
               key={rk}
               type="button"
-              onClick={() => setRole(rk)}
+              onClick={() => {
+                stopAuto();
+                setRole(rk);
+              }}
               className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-semibold transition ${
                 effectiveRole === rk
                   ? "bg-[#ff1738]/24 text-white ring-1 ring-[#ff2a4a]/60"
@@ -183,11 +365,11 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
               key={snap.label}
               type="button"
               onClick={() => {
-                setAutoPlay(false);
-                setSplit(snap.val);
+                stopAuto();
+                setSplitSmooth(snap.val);
               }}
               className={`rounded-md border px-2 py-0.5 font-semibold transition ${
-                Math.abs(split - snap.val) < 4
+                !autoPlay && Math.abs(snapState - snap.val) < 4
                   ? "border-[#ff5e3a] bg-[#ff1738]/22 text-white"
                   : "border-[#ff2a4a]/22 bg-[#0b0306] text-[#9a7c82] hover:text-white"
               }`}
@@ -198,31 +380,32 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
         </div>
       </div>
 
-      {/* Full-range 0-100% scrubber track */}
+      {/* Full-range 0-100% scrubber viewport (outer wrapper lets glowing handle stay unclipped at exact 0% and 100%) */}
       <div
         ref={containerRef}
         onPointerDown={(e) => {
-          setAutoPlay(false);
+          stopAuto();
           setDragging(true);
           updateFromClientX(e.clientX);
         }}
         onKeyDown={(e) => {
-          setAutoPlay(false);
-          if (e.key === "ArrowLeft") setSplit((s) => Math.max(0, s - 5));
-          if (e.key === "ArrowRight") setSplit((s) => Math.min(100, s + 5));
-          if (e.key === "Home") setSplit(0);
-          if (e.key === "End") setSplit(100);
+          stopAuto();
+          if (e.key === "ArrowLeft") setSplitSmooth(Math.max(0, splitRef.current - 5));
+          if (e.key === "ArrowRight") setSplitSmooth(Math.min(100, splitRef.current + 5));
+          if (e.key === "Home") setSplitSmooth(0);
+          if (e.key === "End") setSplitSmooth(100);
         }}
         tabIndex={0}
         role="slider"
         aria-label="Compare raw resume against AI rewrite"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={pctLabel}
-        className="relative min-h-[268px] flex-1 cursor-ew-resize touch-none select-none overflow-hidden rounded-xl border border-[#ff2a4a]/28 bg-[#07110d] focus:outline-none focus:ring-2 focus:ring-[#ff2a4a]/55"
+        aria-valuenow={48}
+        className="relative min-h-[268px] flex-1 cursor-ew-resize touch-none select-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff2a4a]/55"
       >
-        {/* RIGHT/BASE LAYER — GEMINI 2.5 REWRITE */}
-        <div className="absolute inset-0 flex flex-col justify-between bg-[#07110d] bg-[linear-gradient(135deg,rgba(16,245,160,0.12)_0%,rgba(7,17,13,0)_62%)] p-5 sm:p-6">
+        <div className="relative h-full min-h-[268px] overflow-hidden rounded-xl border border-[#ff2a4a]/28 bg-[#07110d]">
+        {/* RIGHT/BASE LAYER — AI REWRITE */}
+        <div className="absolute inset-0 flex flex-col justify-between bg-[#07110d] bg-[linear-gradient(135deg,rgba(16,245,160,0.12)_0%,rgba(7,17,13,0)_62%)] px-7 py-5 sm:px-8 sm:py-6">
           <div className="flex items-center justify-end">
             <span className="inline-flex items-center gap-1.5 rounded border border-[#10f5a0]/45 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#10f5a0]">
               <Sparkles className="h-3 w-3" />
@@ -264,11 +447,9 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
 
         {/* LEFT/CLIPPED LAYER — RAW REJECTED DRAFT */}
         <div
-          style={{
-            clipPath: `inset(0 ${100 - split}% 0 0)`,
-            transition: dragging || autoPlay ? "none" : "clip-path 240ms cubic-bezier(0.22,1,0.36,1)",
-          }}
-          className="absolute inset-0 z-10 flex flex-col justify-between bg-[#140508] bg-[linear-gradient(135deg,rgba(255,23,56,0.18)_0%,rgba(20,5,8,0)_62%)] p-5 sm:p-6"
+          ref={leftLayerRef}
+          style={{ clipPath: "inset(0 52% 0 0)" }}
+          className="absolute inset-0 z-10 flex flex-col justify-between bg-[#140508] bg-[linear-gradient(135deg,rgba(255,23,56,0.18)_0%,rgba(20,5,8,0)_62%)] px-7 py-5 will-change-[clip-path] sm:px-8 sm:py-6"
         >
           <div className="flex items-center justify-start">
             <span className="rounded border border-[#ff2a4a]/45 bg-[#ff1738]/16 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#ff8598]">
@@ -301,18 +482,34 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
           </p>
         </div>
 
-        {/* FULL 0-100% GLOWING PLASMA HANDLE */}
-        <div
-          style={{
-            left: `${split}%`,
-            transition: dragging || autoPlay ? "none" : "left 240ms cubic-bezier(0.22,1,0.36,1)",
-          }}
-          className="pointer-events-none absolute inset-y-0 z-20 -translate-x-1/2"
-        >
-          <div className="h-full w-[2px] bg-gradient-to-b from-[#ff1738] via-[#fff2ea] to-[#ff622e] shadow-[0_0_16px_#ff1738,0_0_6px_#ff7a3d]" />
+          {/* Trailing plasma scan wake clipped inside viewport edges */}
           <div
-            className={`absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/75 bg-gradient-to-br from-[#ff1738] to-[#ff622e] text-white shadow-[0_0_28px_rgba(255,23,56,0.95)] transition-transform ${
-              dragging ? "scale-110" : "scale-100"
+            ref={wakeRef}
+            style={{ opacity: 0, width: "120px", left: "48%" }}
+            className="pointer-events-none absolute inset-y-0 z-20 will-change-[opacity,left]"
+          />
+        </div>
+
+        {/* FULL 0-100% UNCLIPPED GLOWING PLASMA LASER HANDLE */}
+        <div
+          ref={handleRef}
+          style={{ left: "48%" }}
+          className="pointer-events-none absolute inset-y-0 z-30 -translate-x-1/2 will-change-[left]"
+        >
+          <div
+            className={`h-full w-[2px] transition-colors ${
+              autoPlay
+                ? "bg-gradient-to-b from-[#10f5a0] via-[#ffffff] to-[#ff1738] shadow-[0_0_20px_#10f5a0,0_0_12px_#ff1738]"
+                : "bg-gradient-to-b from-[#ff1738] via-[#fff2ea] to-[#ff622e] shadow-[0_0_16px_#ff1738,0_0_6px_#ff7a3d]"
+            }`}
+          />
+          <div
+            className={`absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-white transition-transform ${
+              autoPlay
+                ? "scale-105 border-[#aaffde] bg-gradient-to-br from-[#0ea572] via-[#ff3a4a] to-[#ff622e] shadow-[0_0_30px_rgba(16,245,160,0.65),0_0_22px_rgba(255,23,56,0.75)]"
+                : dragging
+                  ? "scale-110 border-white bg-gradient-to-br from-[#ff1738] to-[#ff622e] shadow-[0_0_32px_rgba(255,23,56,0.98)]"
+                  : "scale-100 border-white/75 bg-gradient-to-br from-[#ff1738] to-[#ff622e] shadow-[0_0_26px_rgba(255,23,56,0.9)]"
             }`}
           >
             <ArrowLeftRight className="h-4 w-4" />
@@ -320,23 +517,27 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
         </div>
       </div>
 
-      {/* Native accessible full-width range bar synced directly below for effortless 0-100% scrubbing */}
+      {/* Native accessible full-width range bar synced directly via ref */}
       <div className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase text-[#9a7c82]">
-        <span className="text-[#10f5a0]">AI Rewrite</span>
+        <span className="text-[#10f5a0]">&larr; AI Rewrite</span>
         <input
+          ref={rangeRef}
           type="range"
           min={0}
           max={100}
           step={1}
-          value={Math.round(split)}
+          defaultValue={48}
           onChange={(e) => {
-            setAutoPlay(false);
-            setSplit(Number(e.target.value));
+            stopAuto();
+            const val = Number(e.target.value);
+            paintSplit(val, 0, val < splitRef.current ? -1 : 1, false);
+            setSnapState(val);
+            if (containerRef.current) containerRef.current.setAttribute("aria-valuenow", String(val));
           }}
           aria-label="Scrubber position percentage"
           className="h-1.5 flex-1 cursor-pointer accent-[#ff1738]"
         />
-        <span className="text-[#ff8598]">Raw</span>
+        <span className="text-[#ff8598]">Raw &rarr;</span>
       </div>
     </div>
   );
