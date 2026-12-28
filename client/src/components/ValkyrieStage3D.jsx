@@ -14,21 +14,18 @@ const TERRAIN_VERTEX = /* glsl */ `
     float d = length(world.xz - uRippleCenter);
 
     float wave =
-      sin(world.x * 0.38 + uTime * 0.72) * cos(world.z * 0.34 - uTime * 0.56) * 0.85 +
-      sin(length(world.xz * vec2(0.28, 0.22)) - uTime * 1.1) * 0.55;
+      sin(world.x * 0.36 + uTime * 0.8) * cos(world.z * 0.32 - uTime * 0.62) * 0.92 +
+      sin(length(world.xz * vec2(0.28, 0.22)) - uTime * 1.25) * 0.62;
 
-    // Gentle valley carving down the center so the helix sculpture stands proud
-    float valley = smoothstep(0.0, 9.5, abs(world.x)) * 1.45;
+    float valley = smoothstep(0.0, 9.2, abs(world.x)) * 1.55;
     float ripWave = 0.0;
-    if (uRippleTime < 3.6) {
-      float front = uRippleTime * 8.2;
-      float band = exp(-pow((d - front) * 0.55, 2.0));
-      ripWave = band * sin((d - front) * 3.8) * (1.0 - uRippleTime / 3.6) * 1.25;
+    if (uRippleTime < 4.2) {
+      float front = uRippleTime * 7.6;
+      float band = exp(-pow((d - front) * 0.52, 2.0));
+      ripWave = band * sin((d - front) * 3.6) * (1.0 - uRippleTime / 4.2) * 1.35;
     }
 
-    float y = wave + valley + ripWave - 3.65;
-    world.y = y;
-
+    world.y = wave + valley + ripWave - 3.65;
     vElevation = wave + valley + ripWave;
     vRipple = max(0.0, ripWave);
     vWorldXZ = world.xz;
@@ -44,26 +41,65 @@ const TERRAIN_FRAGMENT = /* glsl */ `
 
   void main() {
     float dist = length(vWorldXZ);
-    float fade = 1.0 - smoothstep(10.0, 26.0, dist);
+    float fade = 1.0 - smoothstep(10.5, 27.0, dist);
 
-    // Crisp luminous wireframe coordinate lines inside the fragment shader
-    vec2 grid = abs(fract(vWorldXZ * 0.55 - 0.5) - 0.5) / fwidth(vWorldXZ * 0.55);
+    vec2 grid = abs(fract(vWorldXZ * 0.54 - 0.5) - 0.5) / fwidth(vWorldXZ * 0.54);
     float line = 1.0 - min(min(grid.x, grid.y), 1.0);
     line = smoothstep(0.0, 1.0, line);
 
-    float crest = smoothstep(-0.3, 2.1, vElevation);
-    vec3 abyss = vec3(0.04, 0.006, 0.014);
-    vec3 crimson = vec3(0.95, 0.06, 0.18);
-    vec3 molten = vec3(1.0, 0.36, 0.12);
-    vec3 hot = vec3(1.0, 0.82, 0.65);
+    float crest = smoothstep(-0.3, 2.2, vElevation);
+    float pulseSweep = 0.5 + 0.5 * sin(vWorldXZ.y * 0.4 - uTime * 1.8);
 
-    vec3 baseCol = mix(abyss, crimson * 0.35, crest * 0.55);
-    vec3 lineCol = mix(crimson, molten, crest * 0.8 + vRipple * 0.6);
-    lineCol = mix(lineCol, hot, clamp(vRipple * 0.85, 0.0, 0.9));
+    vec3 abyss = vec3(0.04, 0.005, 0.015);
+    vec3 crimson = vec3(0.98, 0.06, 0.19);
+    vec3 molten = vec3(1.0, 0.38, 0.12);
+    vec3 hot = vec3(1.0, 0.85, 0.68);
 
-    vec3 col = mix(baseCol, lineCol * 1.45, line * (0.28 + crest * 0.62 + vRipple * 0.9));
-    float alpha = fade * (0.45 + line * 0.55);
+    vec3 baseCol = mix(abyss, crimson * 0.42, crest * 0.55);
+    vec3 lineCol = mix(crimson, molten, crest * 0.78 + pulseSweep * 0.18 + vRipple * 0.65);
+    lineCol = mix(lineCol, hot, clamp(vRipple * 0.9, 0.0, 0.95));
+
+    vec3 col = mix(baseCol, lineCol * 1.55, line * (0.34 + crest * 0.64 + vRipple * 0.95));
+    float alpha = fade * (0.48 + line * 0.56);
     gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+// Volumetric Crimson Plasma Eclipse / Horizon Portal Shader behind the Helix
+const PORTAL_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv * 2.0 - 1.0;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const PORTAL_FRAGMENT = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    float r = length(vUv);
+    if (r > 1.0) discard;
+
+    float ang = atan(vUv.y, vUv.x);
+    float corona =
+      0.5 + 0.5 * sin(ang * 7.0 - uTime * 1.9 + r * 6.0) *
+      cos(ang * 4.0 + uTime * 1.3 - r * 5.0);
+
+    float ring = exp(-pow((r - 0.62) * 8.5, 2.0));
+    float innerHalo = exp(-pow((r - 0.52) * 4.2, 2.0)) * 0.65;
+    float outerFade = (1.0 - smoothstep(0.62, 1.0, r)) * smoothstep(0.28, 0.52, r);
+
+    vec3 crimson = vec3(1.0, 0.06, 0.20);
+    vec3 ember = vec3(1.0, 0.42, 0.14);
+    vec3 coreWhite = vec3(1.0, 0.92, 0.85);
+
+    vec3 col = mix(crimson, ember, corona * 0.85 + ring * 0.5);
+    col = mix(col, coreWhite, pow(ring, 2.4) * 0.72);
+
+    float alpha = (ring * (0.55 + corona * 0.35) + innerHalo * 0.42 + outerFade * 0.34 * corona);
+    gl_FragColor = vec4(col * 1.35, clamp(alpha, 0.0, 0.85));
   }
 `;
 
@@ -75,8 +111,8 @@ const createGlowSprite = () => {
   const ctx = c.getContext("2d");
   const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
   g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.28, "rgba(255,165,130,0.88)");
-  g.addColorStop(0.6, "rgba(255,24,56,0.38)");
+  g.addColorStop(0.26, "rgba(255,172,135,0.92)");
+  g.addColorStop(0.58, "rgba(255,24,56,0.44)");
   g.addColorStop(1, "rgba(255,10,30,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
@@ -86,13 +122,13 @@ const createGlowSprite = () => {
 };
 
 /**
- * Full-bleed 3D Architectural Career-Helix & Molten Plasma Canyon Stage.
- * Completely distinct from generic sphere hero scenes:
- * - Infinite GLSL plasma wave canyon with click-triggered 3D shockwave ripples
- * - Counter-rotating Double-Helix DNA sculpture (Resume <-> Live Jobs sync)
- * - 5 orbiting translucent glass resume monolith sheets with animated laser scan bars
- * - Flanking crystalline obsidian spires for rich left/right widescreen depth
- * - 1,100 radial-glow ember spores drifting upward
+ * Maximum-Overdrive Full-Bleed 3D Plasma World:
+ * - Volumetric GLSL crimson eclipse/portal corona framing the centerpiece
+ * - Counter-rotating Career DNA double-helix with glowing traveling energy pulses
+ * - Infinite GLSL molten wave canyon with autonomous periodic shockwave rings
+ * - Flanking obsidian monolith spires projecting vertical plasma light cones
+ * - 6 orbiting translucent glass resume monoliths with laser scan sweeps
+ * - 3D warp-speed crimson/gold star streaks + 1,200 rising glowing embers
  */
 export default function ValkyrieStage3D({ className = "" }) {
   const containerRef = useRef(null);
@@ -118,59 +154,93 @@ export default function ValkyrieStage3D({ className = "" }) {
     }
 
     const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || 720;
+    const height = container.clientHeight || 760;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.22;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060103, 0.036);
+    scene.fog = new THREE.FogExp2(0x060103, 0.032);
 
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 120);
-    camera.position.set(0, 1.8, 12.6);
-    camera.lookAt(0, -0.4, 0);
+    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 130);
+    camera.position.set(0, 1.8, 12.8);
+    camera.lookAt(0, -0.35, -2);
 
-    // 1. Full-bleed GLSL Plasma Wave Canyon Floor
+    // 1. Infinite GLSL Plasma Wave Canyon Floor
     const terrainUniforms = {
       uTime: { value: 0 },
-      uRippleCenter: { value: new THREE.Vector2(0, 0) },
-      uRippleTime: { value: 99 },
+      uRippleCenter: { value: new THREE.Vector2(0, -1.5) },
+      uRippleTime: { value: 0.4 },
     };
-    const terrainGeo = new THREE.PlaneGeometry(54, 42, 92, 72);
+    const terrainGeo = new THREE.PlaneGeometry(58, 46, 98, 76);
     terrainGeo.rotateX(-Math.PI / 2);
-    const terrainMat = new THREE.ShaderMaterial({
-      uniforms: terrainUniforms,
-      vertexShader: TERRAIN_VERTEX,
-      fragmentShader: TERRAIN_FRAGMENT,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+    const terrain = new THREE.Mesh(
+      terrainGeo,
+      new THREE.ShaderMaterial({
+        uniforms: terrainUniforms,
+        vertexShader: TERRAIN_VERTEX,
+        fragmentShader: TERRAIN_FRAGMENT,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
     scene.add(terrain);
 
-    // 2. Monumental Double-Helix Career DNA Sculpture (center back depth)
+    // 2. Towering GLSL Plasma Eclipse Portal Halo behind the Helix
+    const portalUniforms = { uTime: { value: 0 } };
+    const portalMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(14.5, 14.5, 1, 1),
+      new THREE.ShaderMaterial({
+        uniforms: portalUniforms,
+        vertexShader: PORTAL_VERTEX,
+        fragmentShader: PORTAL_FRAGMENT,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      })
+    );
+    portalMesh.position.set(0, 0.55, -8.2);
+    scene.add(portalMesh);
+
+    // Crisp outer segmented mechanical orbital ring framing the portal
+    const haloRingA = new THREE.Mesh(
+      new THREE.TorusGeometry(4.95, 0.025, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0xff2a4a, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending })
+    );
+    haloRingA.position.set(0, 0.55, -7.8);
+    scene.add(haloRingA);
+
+    const haloRingB = new THREE.Mesh(
+      new THREE.TorusGeometry(5.6, 0.014, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0xff7a3d, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending })
+    );
+    haloRingB.position.set(0, 0.55, -7.6);
+    scene.add(haloRingB);
+
+    // 3. Monumental Double-Helix Career DNA Sculpture + Traveling Energy Pulses
     const helixGroup = new THREE.Group();
-    helixGroup.position.set(0, 0.4, -2.5);
+    helixGroup.position.set(0, 0.35, -2.8);
     scene.add(helixGroup);
 
-    const rungCount = 26;
-    const helixRadius = 2.65;
-    const helixHeight = 11.4;
+    const rungCount = 28;
+    const helixRadius = 2.85;
+    const helixHeight = 12.2;
     const strandAPts = [];
     const strandBPts = [];
-    const nodeGeo = new THREE.OctahedronGeometry(0.16, 0);
+    const nodeGeo = new THREE.OctahedronGeometry(0.18, 0);
     const matA = new THREE.MeshBasicMaterial({ color: 0xff1e3c, blending: THREE.AdditiveBlending });
     const matB = new THREE.MeshBasicMaterial({ color: 0xff8a3d, blending: THREE.AdditiveBlending });
-    const matRung = new THREE.LineBasicMaterial({ color: 0xff4058, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending });
+    const matRung = new THREE.LineBasicMaterial({ color: 0xff465c, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending });
 
     for (let i = 0; i < rungCount; i += 1) {
       const frac = i / (rungCount - 1);
       const y = (frac - 0.5) * helixHeight;
-      const a = frac * Math.PI * 3.4;
+      const a = frac * Math.PI * 3.6;
       const pA = new THREE.Vector3(Math.cos(a) * helixRadius, y, Math.sin(a) * helixRadius);
       const pB = new THREE.Vector3(Math.cos(a + Math.PI) * helixRadius, y, Math.sin(a + Math.PI) * helixRadius);
       strandAPts.push(pA);
@@ -192,97 +262,112 @@ export default function ValkyrieStage3D({ className = "" }) {
     const curveB = new THREE.CatmullRomCurve3(strandBPts);
     helixGroup.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(curveA, 120, 0.032, 8, false),
-        new THREE.MeshBasicMaterial({ color: 0xff1e3c, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending })
+        new THREE.TubeGeometry(curveA, 130, 0.04, 8, false),
+        new THREE.MeshBasicMaterial({ color: 0xff1e3c, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
       )
     );
     helixGroup.add(
       new THREE.Mesh(
-        new THREE.TubeGeometry(curveB, 120, 0.032, 8, false),
-        new THREE.MeshBasicMaterial({ color: 0xff7038, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending })
+        new THREE.TubeGeometry(curveB, 130, 0.04, 8, false),
+        new THREE.MeshBasicMaterial({ color: 0xff7038, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
       )
     );
 
-    // 3. Flanking Crystalline Obsidian & Plasma Monolith Spires (rich LEFT & RIGHT composition!)
+    // Bright traveling white-hot energy beads racing along both helix strands
+    const pulseGeo = new THREE.SphereGeometry(0.13, 12, 12);
+    const pulseMat = new THREE.MeshBasicMaterial({ color: 0xfff4ea, blending: THREE.AdditiveBlending });
+    const helixPulses = [0, 0.33, 0.66].flatMap((off) => [
+      { mesh: new THREE.Mesh(pulseGeo, pulseMat), curve: curveA, offset: off, speed: 0.24 },
+      { mesh: new THREE.Mesh(pulseGeo, pulseMat), curve: curveB, offset: off + 0.16, speed: 0.24 },
+    ]);
+    helixPulses.forEach((p) => helixGroup.add(p.mesh));
+
+    // 4. Flanking Obsidian Monolith Spires + Vertical Plasma Light Beams
     const spires = [];
     const spireCoords = [
-      { x: -8.6, y: -0.6, z: -2.2, sx: 1.05, sy: 5.8, sz: 0.9, rot: 0.14 },
-      { x: -6.4, y: -1.6, z: -0.6, sx: 0.65, sy: 3.6, sz: 0.65, rot: -0.2 },
-      { x: -10.8, y: 0.2, z: -4.8, sx: 1.4, sy: 7.4, sz: 1.2, rot: 0.08 },
-      { x: 8.6, y: -0.5, z: -2.0, sx: 1.05, sy: 5.9, sz: 0.9, rot: -0.14 },
-      { x: 6.4, y: -1.7, z: -0.4, sx: 0.65, sy: 3.5, sz: 0.65, rot: 0.22 },
-      { x: 10.9, y: 0.3, z: -4.6, sx: 1.4, sy: 7.6, sz: 1.2, rot: -0.09 },
+      { x: -9.2, y: -0.6, z: -2.4, sx: 1.1, sy: 6.2, sz: 0.95, rot: 0.12, beam: true },
+      { x: -6.8, y: -1.7, z: -0.6, sx: 0.68, sy: 3.8, sz: 0.68, rot: -0.18, beam: false },
+      { x: -11.4, y: 0.3, z: -5.2, sx: 1.5, sy: 7.8, sz: 1.2, rot: 0.07, beam: true },
+      { x: 9.2, y: -0.5, z: -2.2, sx: 1.1, sy: 6.2, sz: 0.95, rot: -0.12, beam: true },
+      { x: 6.8, y: -1.8, z: -0.4, sx: 0.68, sy: 3.7, sz: 0.68, rot: 0.2, beam: false },
+      { x: 11.5, y: 0.4, z: -5.0, sx: 1.5, sy: 8.0, sz: 1.2, rot: -0.08, beam: true },
     ];
-    const spireEdgeMat = new THREE.LineBasicMaterial({
-      color: 0xff2c48,
-      transparent: true,
-      opacity: 0.52,
-      blending: THREE.AdditiveBlending,
-    });
-    const spireFillMat = new THREE.MeshBasicMaterial({
-      color: 0x160408,
-      transparent: true,
-      opacity: 0.78,
-    });
+    const spireEdgeMat = new THREE.LineBasicMaterial({ color: 0xff2c48, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending });
+    const spireFillMat = new THREE.MeshBasicMaterial({ color: 0x160408, transparent: true, opacity: 0.84 });
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xff2444, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 
     spireCoords.forEach((cfg, idx) => {
       const geo = new THREE.BoxGeometry(cfg.sx, cfg.sy, cfg.sz);
       const grp = new THREE.Group();
       grp.position.set(cfg.x, cfg.y, cfg.z);
       grp.rotation.z = cfg.rot;
-      grp.rotation.y = idx * 0.4;
+      grp.rotation.y = idx * 0.42;
       grp.add(new THREE.Mesh(geo, spireFillMat));
       grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), spireEdgeMat));
+      if (cfg.beam) {
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.28, 12, 8, 1, true), beamMat);
+        beam.position.y = cfg.sy * 0.5 + 5.8;
+        grp.add(beam);
+      }
       scene.add(grp);
-      spires.push({ grp, baseY: cfg.y, speed: 0.45 + idx * 0.1, phase: idx * 1.1 });
+      spires.push({ grp, baseY: cfg.y, speed: 0.48 + idx * 0.08, phase: idx * 1.1 });
     });
 
-    // 4. 6 Orbiting Translucent 3D Resume-Sheet Monoliths with Laser Scan Bars
+    // 5. 6 Orbiting Translucent Glass Resume Sheets with Laser Scan Bars
     const sheets = [];
-    const sheetGeo = new THREE.PlaneGeometry(1.15, 1.55);
+    const sheetGeo = new THREE.PlaneGeometry(1.18, 1.58);
     const sheetEdgeGeo = new THREE.EdgesGeometry(sheetGeo);
-    const barGeo = new THREE.PlaneGeometry(1.12, 0.055);
+    const barGeo = new THREE.PlaneGeometry(1.16, 0.06);
     for (let i = 0; i < 6; i += 1) {
       const grp = new THREE.Group();
       grp.add(
         new THREE.Mesh(
           sheetGeo,
-          new THREE.MeshBasicMaterial({
-            color: 0xff1e3c,
-            transparent: true,
-            opacity: 0.06,
-            side: THREE.DoubleSide,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-          })
+          new THREE.MeshBasicMaterial({ color: 0xff1e3c, transparent: true, opacity: 0.08, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
         )
       );
       grp.add(
         new THREE.LineSegments(
           sheetEdgeGeo,
-          new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0xff3b56 : 0xff8a4c, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending })
+          new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0xff425c : 0xff8a4c, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending })
         )
       );
       const scanBar = new THREE.Mesh(
         barGeo,
-        new THREE.MeshBasicMaterial({ color: 0xffd2b8, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+        new THREE.MeshBasicMaterial({ color: 0xffe2d0, transparent: true, opacity: 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
       );
       scanBar.position.z = 0.01;
       grp.add(scanBar);
       scene.add(grp);
-      sheets.push({ grp, scanBar, angle: (i / 6) * Math.PI * 2, radius: 4.8 + (i % 2) * 1.35, yBase: -0.4 + (i % 3) * 0.95, speed: 0.16 + (i % 3) * 0.04 });
+      sheets.push({ grp, scanBar, angle: (i / 6) * Math.PI * 2, radius: 5.1 + (i % 2) * 1.4, yBase: -0.3 + (i % 3) * 0.95, speed: 0.17 + (i % 3) * 0.04 });
     }
 
-    // 5. 1,100 Soft Glowing Ember Spores
+    // 6. 3D Warp-Speed Depth Streaks racing subtly toward the camera
+    const streakCount = 46;
+    const streaks = [];
+    const streakMat = new THREE.LineBasicMaterial({ color: 0xff5430, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending });
+    for (let i = 0; i < streakCount; i += 1) {
+      const x = (Math.random() - 0.5) * 28;
+      const y = (Math.random() - 0.5) * 14 + 0.5;
+      const z = -22 + Math.random() * 32;
+      const len = 0.9 + Math.random() * 1.8;
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, len)]);
+      const line = new THREE.Line(geo, streakMat);
+      line.position.set(x, y, z);
+      scene.add(line);
+      streaks.push({ line, speed: 4.5 + Math.random() * 6.5 });
+    }
+
+    // 7. 1,200 Soft Glowing Ember Spores
     const glowTex = createGlowSprite();
-    const sporeCount = 1100;
+    const sporeCount = 1200;
     const spPos = new Float32Array(sporeCount * 3);
     const spCol = new Float32Array(sporeCount * 3);
-    const pal = [new THREE.Color(0xff1738), new THREE.Color(0xff5e2e), new THREE.Color(0xffaa60), new THREE.Color(0xfff0ea)];
+    const pal = [new THREE.Color(0xff1738), new THREE.Color(0xff622e), new THREE.Color(0xffb268), new THREE.Color(0xfff2eb)];
     for (let i = 0; i < sporeCount; i += 1) {
-      spPos[i * 3] = (Math.random() - 0.5) * 32;
-      spPos[i * 3 + 1] = Math.random() * 14 - 4.5;
-      spPos[i * 3 + 2] = (Math.random() - 0.5) * 24 - 2;
+      spPos[i * 3] = (Math.random() - 0.5) * 34;
+      spPos[i * 3 + 1] = Math.random() * 15 - 4.5;
+      spPos[i * 3 + 2] = (Math.random() - 0.5) * 26 - 2;
       const c = pal[i % pal.length];
       spCol[i * 3] = c.r;
       spCol[i * 3 + 1] = c.g;
@@ -291,19 +376,12 @@ export default function ValkyrieStage3D({ className = "" }) {
     const spGeo = new THREE.BufferGeometry();
     spGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
     spGeo.setAttribute("color", new THREE.BufferAttribute(spCol, 3));
-    const spores = new THREE.Points(
-      spGeo,
-      new THREE.PointsMaterial({
-        size: 0.18,
-        map: glowTex,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
+    scene.add(
+      new THREE.Points(
+        spGeo,
+        new THREE.PointsMaterial({ size: 0.19, map: glowTex, vertexColors: true, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+      )
     );
-    scene.add(spores);
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onMove = (e) => {
@@ -311,20 +389,11 @@ export default function ValkyrieStage3D({ className = "" }) {
       pointer.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       pointer.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     };
-    const onClick = (e) => {
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const nz = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      terrainUniforms.uRippleCenter.value.set(nx * 14, nz * 10);
-      terrainUniforms.uRippleTime.value = 0;
-    };
-
     container.addEventListener("pointermove", onMove, { passive: true });
-    container.addEventListener("pointerdown", onClick, { passive: true });
 
     const ro = new ResizeObserver(() => {
       const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 720;
+      const h = container.clientHeight || 760;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -341,41 +410,61 @@ export default function ValkyrieStage3D({ className = "" }) {
     const clock = new THREE.Clock();
 
     const draw = () => {
-      const dt = clock.getDelta();
+      const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
       terrainUniforms.uTime.value = prefersReduced ? 0.5 : t;
+      portalUniforms.uTime.value = prefersReduced ? 0.5 : t;
 
       if (!prefersReduced) {
-        if (terrainUniforms.uRippleTime.value < 3.6) {
-          terrainUniforms.uRippleTime.value += Math.min(0.05, dt * 1.15);
+        // Autonomous continuous breathing shockwave across the canyon floor every 4.2s
+        terrainUniforms.uRippleTime.value += dt * 0.92;
+        if (terrainUniforms.uRippleTime.value > 4.2) {
+          terrainUniforms.uRippleTime.value = 0;
+          terrainUniforms.uRippleCenter.value.set(Math.sin(t * 0.4) * 3.5, -1.8);
         }
 
-        pointer.x += (pointer.tx - pointer.x) * 0.04;
-        pointer.y += (pointer.ty - pointer.y) * 0.04;
+        pointer.x += (pointer.tx - pointer.x) * 0.045;
+        pointer.y += (pointer.ty - pointer.y) * 0.045;
 
-        camera.position.x = pointer.x * 2.1;
-        camera.position.y = 1.9 + -pointer.y * 0.9 + Math.sin(t * 0.25) * 0.22;
-        camera.lookAt(0, -0.35, -2);
+        camera.position.x = pointer.x * 2.3;
+        camera.position.y = 1.9 + -pointer.y * 0.95 + Math.sin(t * 0.28) * 0.24;
+        camera.lookAt(0, -0.35, -2.4);
 
-        helixGroup.rotation.y = t * 0.28 + pointer.x * 0.35;
-        helixGroup.rotation.z = Math.sin(t * 0.2) * 0.08 + 0.16;
+        portalMesh.rotation.z = t * 0.08;
+        haloRingA.rotation.z = t * 0.16;
+        haloRingA.rotation.x = Math.sin(t * 0.25) * 0.18;
+        haloRingB.rotation.z = -t * 0.11;
+        haloRingB.rotation.y = Math.cos(t * 0.22) * 0.2;
+
+        helixGroup.rotation.y = t * 0.3 + pointer.x * 0.38;
+        helixGroup.rotation.z = Math.sin(t * 0.22) * 0.09 + 0.16;
+
+        helixPulses.forEach((p) => {
+          const u = (t * p.speed + p.offset) % 1;
+          p.curve.getPoint(u, p.mesh.position);
+        });
 
         spires.forEach((sp) => {
-          sp.grp.position.y = sp.baseY + Math.sin(t * sp.speed + sp.phase) * 0.35;
-          sp.grp.rotation.y += 0.0022;
+          sp.grp.position.y = sp.baseY + Math.sin(t * sp.speed + sp.phase) * 0.36;
+          sp.grp.rotation.y += 0.0024;
         });
 
         sheets.forEach((sh, i) => {
           const a = t * sh.speed + sh.angle;
-          sh.grp.position.set(Math.cos(a) * sh.radius, sh.yBase + Math.sin(t * 0.9 + i) * 0.38, Math.sin(a) * (sh.radius * 0.58) - 2.2);
+          sh.grp.position.set(Math.cos(a) * sh.radius, sh.yBase + Math.sin(t * 0.95 + i) * 0.4, Math.sin(a) * (sh.radius * 0.6) - 2.4);
           sh.grp.lookAt(0, sh.grp.position.y, 12);
-          sh.scanBar.position.y = Math.sin(t * 2.2 + i * 1.3) * 0.68;
+          sh.scanBar.position.y = Math.sin(t * 2.4 + i * 1.3) * 0.7;
+        });
+
+        streaks.forEach((s) => {
+          s.line.position.z += s.speed * dt;
+          if (s.line.position.z > 13) s.line.position.z = -24;
         });
 
         const pos = spGeo.attributes.position.array;
         for (let i = 0; i < sporeCount; i += 1) {
-          pos[i * 3 + 1] += 0.012 + (i % 5) * 0.002;
-          if (pos[i * 3 + 1] > 9.5) pos[i * 3 + 1] = -4.2;
+          pos[i * 3 + 1] += 0.015 + (i % 5) * 0.0025;
+          if (pos[i * 3 + 1] > 10.5) pos[i * 3 + 1] = -4.5;
         }
         spGeo.attributes.position.needsUpdate = true;
       }
@@ -397,7 +486,6 @@ export default function ValkyrieStage3D({ className = "" }) {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       container.removeEventListener("pointermove", onMove);
-      container.removeEventListener("pointerdown", onClick);
       glowTex.dispose();
       scene.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
@@ -413,15 +501,15 @@ export default function ValkyrieStage3D({ className = "" }) {
 
   if (fallback) {
     return (
-      <div className={`pointer-events-none bg-[radial-gradient(ellipse_at_50%_70%,rgba(255,23,56,0.32),transparent_65%)] ${className}`} />
+      <div className={`pointer-events-none bg-[radial-gradient(ellipse_at_50%_50%,rgba(255,23,56,0.34),transparent_65%)] ${className}`} />
     );
   }
 
   return (
     <div
       ref={containerRef}
-      className={`cursor-crosshair select-none ${className}`}
-      aria-label="Interactive 3D molten plasma canyon and career DNA helix"
+      className={`pointer-events-none select-none ${className}`}
+      aria-hidden="true"
     />
   );
 }
