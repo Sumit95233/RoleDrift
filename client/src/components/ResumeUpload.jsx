@@ -145,10 +145,12 @@ export default function ResumeUpload({
           }`}
         >
           {(dragging || busy) && (
-            <div
-              aria-hidden="true"
-              className="laser-scan-bar pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#ff2a4a] to-transparent shadow-[0_0_24px_#ff2a4a,0_0_8px_#ff9a52]"
-            />
+            <div aria-hidden="true" className="laser-scan-bar pointer-events-none absolute inset-0 z-10">
+              <div className="relative h-[3px] w-full -translate-y-1/2 bg-gradient-to-r from-transparent via-[#ff1e3c] to-transparent shadow-[0_0_22px_#ff1e3c,0_0_10px_#ff9a52]">
+                <div className="mx-auto h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[#fff0e6] to-transparent" />
+                <div className="absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(255,34,68,0.34)_0%,transparent_70%)]" />
+              </div>
+            </div>
           )}
 
           <div
