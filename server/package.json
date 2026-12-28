@@ -16,7 +16,7 @@
     "mammoth": "^1.8.0",
     "mongoose": "^8.9.5",
     "multer": "^2.5.0",
-    "pdf-parse": "^1.1.1",
+    "pdfjs-dist": "^6.5.438",
     "playwright": "^1.50.0"
   }
 }
