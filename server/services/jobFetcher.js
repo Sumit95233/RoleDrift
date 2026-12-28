@@ -18,76 +18,170 @@ export const REGION_CONFIG = {
     label: "India",
     jobicyGeo: "india",
     terms: [
-      "india", "bengaluru", "bangalore", "gurugram", "gurgaon", "noida",
-      "delhi", "new delhi", "mumbai", "hyderabad", "pune", "chennai",
-      "kolkata", "ahmedabad", "karnataka", "maharashtra", "telangana",
-      "haryana", "apac", "anywhere in the world", "worldwide",
+      "india", "indian", "bengaluru", "bangalore", "blr", "gurugram", "gurgaon",
+      "noida", "greater noida", "delhi", "new delhi", "ncr", "mumbai", "bombay",
+      "navi mumbai", "thane", "hyderabad", "secunderabad", "pune", "chennai",
+      "madras", "kolkata", "calcutta", "ahmedabad", "gandhinagar", "surat",
+      "vadodara", "jaipur", "indore", "bhopal", "lucknow", "kanpur", "patna",
+      "bihar", "chandigarh", "mohali", "panchkula", "kochi", "cochin",
+      "thiruvananthapuram", "trivandrum", "coimbatore", "nagpur", "visakhapatnam",
+      "vizag", "bhubaneswar", "guwahati", "dehradun", "ranchi", "jharkhand",
+      "raipur", "karnataka", "maharashtra", "telangana", "andhra pradesh",
+      "tamil nadu", "kerala", "gujarat", "rajasthan", "uttar pradesh",
+      "madhya pradesh", "west bengal", "haryana", "punjab", "odisha", "assam",
+      "goa", "uttarakhand", "chhattisgarh", "himachal",
     ],
   },
   usa: {
     label: "United States",
     jobicyGeo: "usa",
     terms: [
-      "usa", "united states", "u.s.", "san francisco", "new york", "nyc",
-      "seattle", "austin", "boston", "chicago", "los angeles", "atlanta",
-      "denver", "california", "texas", "north america", "americas",
-      "anywhere in the world", "worldwide",
+      "usa", "u.s.", "u.s.a", "united states", "san francisco", "sf", "bay area",
+      "new york", "nyc", "brooklyn", "manhattan", "seattle", "austin", "boston",
+      "chicago", "los angeles", "san diego", "san jose", "atlanta", "denver",
+      "miami", "dallas", "houston", "philadelphia", "phoenix", "washington dc",
+      "washington, dc", "d.c.", "portland", "raleigh", "charlotte", "minneapolis",
+      "detroit", "california", "texas", "florida", "illinois", "massachusetts",
+      "washington", "colorado", "georgia", "virginia", "north carolina",
+      "pennsylvania", "ohio", "michigan", "arizona", "oregon", "utah",
+      "new jersey", "maryland", "tennessee", "palo alto", "mountain view",
+      "redwood city", "sunnyvale", "bellevue", "boulder",
     ],
   },
   uk: {
     label: "United Kingdom",
     jobicyGeo: "uk",
-    terms: ["united kingdom", "uk", "london", "manchester", "bristol", "cambridge", "edinburgh", "emea", "europe", "anywhere in the world", "worldwide"],
+    terms: [
+      "united kingdom", "uk", "u.k.", "great britain", "england", "scotland",
+      "wales", "northern ireland", "london", "manchester", "birmingham",
+      "bristol", "cambridge", "oxford", "edinburgh", "glasgow", "leeds",
+      "liverpool", "belfast", "cardiff",
+    ],
   },
   canada: {
     label: "Canada",
     jobicyGeo: "canada",
-    terms: ["canada", "toronto", "vancouver", "montreal", "ottawa", "waterloo", "north america", "anywhere in the world", "worldwide"],
+    terms: [
+      "canada", "toronto", "vancouver", "montreal", "ottawa", "waterloo",
+      "calgary", "edmonton", "winnipeg", "quebec", "ontario",
+      "british columbia", "alberta",
+    ],
   },
   germany: {
     label: "Germany",
     jobicyGeo: "germany",
-    terms: ["germany", "berlin", "munich", "hamburg", "frankfurt", "cologne", "europe", "emea", "anywhere in the world", "worldwide"],
+    terms: [
+      "germany", "deutschland", "berlin", "munich", "münchen", "hamburg",
+      "frankfurt", "cologne", "köln", "stuttgart", "düsseldorf", "dusseldorf",
+      "leipzig", "dortmund", "bavaria", "nrw", "bundesweit",
+    ],
   },
   europe: {
     label: "Europe (All)",
     jobicyGeo: "europe",
     terms: [
-      "europe", "eu", "emea", "germany", "berlin", "uk", "london", "france",
-      "paris", "netherlands", "amsterdam", "ireland", "dublin", "spain",
-      "madrid", "barcelona", "poland", "warsaw", "sweden", "portugal",
-      "anywhere in the world", "worldwide",
+      "europe", "eu", "emea", "germany", "berlin", "munich", "uk",
+      "united kingdom", "london", "france", "paris", "netherlands", "amsterdam",
+      "ireland", "dublin", "spain", "madrid", "barcelona", "poland", "warsaw",
+      "sweden", "stockholm", "portugal", "lisbon", "switzerland", "zurich",
+      "zürich", "austria", "vienna", "italy", "milan", "belgium", "brussels",
+      "denmark", "copenhagen", "finland", "helsinki", "norway", "oslo",
+      "czech", "prague", "romania", "bucharest", "hungary", "budapest",
     ],
   },
   apac: {
     label: "APAC (Asia-Pacific)",
     jobicyGeo: "apac",
     terms: [
-      "apac", "asia", "india", "bengaluru", "bangalore", "singapore",
-      "japan", "tokyo", "australia", "sydney", "melbourne", "philippines",
-      "malaysia", "indonesia", "vietnam", "anywhere in the world", "worldwide",
+      "apac", "asia", "india", "bengaluru", "bangalore", "mumbai", "hyderabad",
+      "pune", "delhi", "singapore", "japan", "tokyo", "australia", "sydney",
+      "melbourne", "philippines", "manila", "malaysia", "kuala lumpur",
+      "indonesia", "jakarta", "vietnam", "thailand", "bangkok", "korea", "seoul",
+      "taiwan", "hong kong", "new zealand", "auckland",
     ],
   },
   australia: {
     label: "Australia",
     jobicyGeo: "australia",
-    terms: ["australia", "sydney", "melbourne", "brisbane", "perth", "apac", "anywhere in the world", "worldwide"],
+    terms: [
+      "australia", "sydney", "melbourne", "brisbane", "perth", "adelaide",
+      "canberra", "nsw", "victoria", "queensland",
+    ],
   },
   singapore: {
     label: "Singapore",
     jobicyGeo: "apac",
-    terms: ["singapore", "apac", "sea", "southeast asia", "anywhere in the world", "worldwide"],
+    terms: ["singapore"],
   },
   uae: {
     label: "UAE / Middle East",
     jobicyGeo: "",
-    terms: ["uae", "united arab emirates", "dubai", "abu dhabi", "middle east", "emea", "anywhere in the world", "worldwide"],
+    terms: ["uae", "united arab emirates", "dubai", "abu dhabi", "sharjah", "qatar", "doha", "saudi", "riyadh"],
   },
   remote_global: {
     label: "Remote Worldwide",
     jobicyGeo: "anywhere",
-    terms: ["anywhere", "worldwide", "global", "remote (worldwide)", "remote - global", "all countries"],
+    terms: ["anywhere in the world", "worldwide", "global", "remote (worldwide)", "remote - global", "all countries", "anywhere"],
   },
+};
+
+const LOCATION_ALIASES = {
+  bangalore: ["bangalore", "bengaluru", "blr"],
+  bengaluru: ["bengaluru", "bangalore", "blr"],
+  blr: ["blr", "bengaluru", "bangalore"],
+  gurgaon: ["gurgaon", "gurugram"],
+  gurugram: ["gurugram", "gurgaon"],
+  delhi: ["delhi", "new delhi", "ncr", "noida", "gurugram", "gurgaon", "faridabad", "ghaziabad"],
+  "new delhi": ["new delhi", "delhi", "ncr"],
+  ncr: ["ncr", "delhi", "new delhi", "noida", "greater noida", "gurugram", "gurgaon", "faridabad", "ghaziabad"],
+  mumbai: ["mumbai", "bombay", "navi mumbai", "thane"],
+  bombay: ["bombay", "mumbai"],
+  kolkata: ["kolkata", "calcutta"],
+  chennai: ["chennai", "madras"],
+  kochi: ["kochi", "cochin"],
+  trivandrum: ["trivandrum", "thiruvananthapuram"],
+  vizag: ["vizag", "visakhapatnam"],
+  karnataka: ["karnataka", "bengaluru", "bangalore", "mysuru", "mysore"],
+  maharashtra: ["maharashtra", "mumbai", "pune", "nagpur", "thane", "navi mumbai"],
+  telangana: ["telangana", "hyderabad", "secunderabad"],
+  "tamil nadu": ["tamil nadu", "chennai", "coimbatore", "madurai"],
+  "uttar pradesh": ["uttar pradesh", "noida", "greater noida", "lucknow", "kanpur", "ghaziabad"],
+  up: ["uttar pradesh", "noida", "greater noida", "lucknow", "kanpur", "ghaziabad"],
+  haryana: ["haryana", "gurugram", "gurgaon", "faridabad", "panchkula"],
+  "west bengal": ["west bengal", "kolkata", "calcutta"],
+  gujarat: ["gujarat", "ahmedabad", "gandhinagar", "surat", "vadodara"],
+  rajasthan: ["rajasthan", "jaipur", "udaipur"],
+  kerala: ["kerala", "kochi", "cochin", "thiruvananthapuram", "trivandrum"],
+  bihar: ["bihar", "patna", "gaya", "muzaffarpur"],
+  jharkhand: ["jharkhand", "ranchi", "jamshedpur"],
+  punjab: ["punjab", "chandigarh", "mohali", "ludhiana"],
+  odisha: ["odisha", "bhubaneswar"],
+  assam: ["assam", "guwahati"],
+  "madhya pradesh": ["madhya pradesh", "indore", "bhopal"],
+  mp: ["madhya pradesh", "indore", "bhopal"],
+  "andhra pradesh": ["andhra pradesh", "visakhapatnam", "vizag", "vijayawada"],
+  california: ["california", "san francisco", "los angeles", "san diego", "san jose", "bay area", "palo alto", "mountain view"],
+  texas: ["texas", "austin", "dallas", "houston", "san antonio"],
+  "new york": ["new york", "nyc", "brooklyn", "manhattan"],
+  nyc: ["nyc", "new york", "brooklyn", "manhattan"],
+  uk: ["uk", "united kingdom", "london", "manchester", "bristol", "cambridge", "edinburgh"],
+  usa: ["usa", "u.s.", "united states", "san francisco", "new york", "seattle", "austin", "boston", "chicago", "los angeles"],
+};
+
+const matchesGeoTerm = (locationText, term) => {
+  const hay = String(locationText || "").toLowerCase();
+  const needle = String(term || "").toLowerCase().trim();
+  if (!hay || !needle) return false;
+  const esc = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Always enforce word boundaries so "india" never matches "indiana", "la" never matches "atlanta", "uk" never matches "ukraine"
+  return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, "i").test(hay);
+};
+
+const expandLocationTerms = (input) => {
+  const raw = String(input || "").toLowerCase().trim();
+  if (!raw) return [];
+  if (LOCATION_ALIASES[raw]) return LOCATION_ALIASES[raw];
+  return [raw];
 };
 
 const FRESHNESS_MS = {
@@ -511,10 +605,9 @@ const fetchFromDirectAts = async ({ query, region, refresh }) => {
   const regionTerms = REGION_CONFIG[region]?.terms || [];
 
   if (regionTerms.length > 0) {
-    const byRegion = all.filter((j) => regionTerms.some((t) => j.location.toLowerCase().includes(t)));
-    if (byRegion.length > 0) all = byRegion;
+    all = all.filter((j) => regionTerms.some((t) => matchesGeoTerm(j.location, t)));
   }
-  if (qLower) {
+  if (qLower && all.length > 0) {
     const byQuery = all.filter((j) => {
       const hay = `${j.title} ${j.company} ${(j.tags || []).join(" ")}`.toLowerCase();
       return hay.includes(qLower) || (qTerms.length > 0 && qTerms.some((t) => hay.includes(t)));
@@ -634,30 +727,19 @@ const applyFilters = (jobs, { query, region, location, remoteOnly, postedWithin,
 
   const regionTerms = REGION_CONFIG[region]?.terms || [];
   if (regionTerms.length > 0) {
-    const byRegion = list.filter((job) => {
-      const loc = `${job.location || ""}`.toLowerCase();
-      return regionTerms.some((term) => {
-        if (term.length <= 3) {
-          const esc = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, "i").test(loc);
-        }
-        return loc.includes(term);
-      });
-    });
-    if (byRegion.length > 0) list = byRegion;
-    else {
-      relaxedFilters.push("region");
-      notes.push(`No exact ${REGION_CONFIG[region]?.label || region} match — showing broader listings.`);
+    list = list.filter((job) => regionTerms.some((term) => matchesGeoTerm(job.location, term)));
+    if (list.length === 0) {
+      notes.push(`No exact ${REGION_CONFIG[region]?.label || region} openings in live feeds right now.`);
+      return { filtered: [], notes, relaxedFilters };
     }
   }
 
-  const locLower = location.toLowerCase().trim();
-  if (locLower) {
-    const byLoc = list.filter((job) => `${job.location}`.toLowerCase().includes(locLower));
-    if (byLoc.length > 0) list = byLoc;
-    else {
-      relaxedFilters.push("location");
-      notes.push(`No exact "${location}" match.`);
+  const locTerms = expandLocationTerms(location);
+  if (locTerms.length > 0) {
+    list = list.filter((job) => locTerms.some((term) => matchesGeoTerm(job.location, term)));
+    if (list.length === 0) {
+      notes.push(`No exact "${location.trim()}" openings right now — clear City/State or try a nearby metro.`);
+      return { filtered: [], notes, relaxedFilters };
     }
   }
 
@@ -677,7 +759,7 @@ const applyFilters = (jobs, { query, region, location, remoteOnly, postedWithin,
   }
 
   const maxAgeMs = FRESHNESS_MS[postedWithin] ?? null;
-  if (maxAgeMs) {
+  if (maxAgeMs && list.length > 0) {
     const cutoff = Date.now() - maxAgeMs;
     const fresh = list.filter((job) => job.postedAt && new Date(job.postedAt).getTime() >= cutoff);
     if (fresh.length > 0) list = fresh;

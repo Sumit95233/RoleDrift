@@ -289,7 +289,7 @@ export default function JobFeed({
           type="text"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          placeholder="City / State"
+          placeholder="City / State (e.g. Bengaluru, UP)"
           aria-label="City or state filter"
           className="paper-input"
         />
@@ -424,8 +424,42 @@ export default function JobFeed({
           ))}
         </div>
       ) : displayedJobs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#ff2a4a]/30 bg-[#090305]/60 py-12 text-center font-mono text-xs text-[#c4a2a8]">
-          NO TARGETS MATCH &mdash; LOWER MIN MATCH % OR SWITCH REGION TO WORLDWIDE.
+        <div className="rounded-2xl border border-dashed border-[#ff2a4a]/30 bg-[#090305]/60 px-6 py-12 text-center">
+          <p className="font-mono text-xs text-[#e6cbd0]">
+            No exact openings found for{" "}
+            <strong className="text-white">{REGION_OPTIONS.find((o) => o.value === region)?.label || region}</strong>
+            {location.trim() ? <> &middot; <strong className="text-[#ff8570]">{location.trim()}</strong></> : null}.
+          </p>
+          <p className="mt-1 font-mono text-[10px] text-[#9a7c82]">
+            Strict country/state filter active &mdash; foreign &amp; generic worldwide jobs are hidden.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {location.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLocation("");
+                  runSearch({ location: "" });
+                }}
+                className="plasma-btn-secondary rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase"
+              >
+                Clear City / State
+              </button>
+            )}
+            {region !== "all" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRegion("all");
+                  setLocation("");
+                  runSearch({ region: "all", location: "" });
+                }}
+                className="plasma-btn-primary rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase"
+              >
+                Show Worldwide
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <>
