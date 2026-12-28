@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Database, Globe } from "lucide-react";
+import { Database, Download, Globe } from "lucide-react";
 import ResumeUpload from "../components/ResumeUpload.jsx";
 import AtsScoreCard from "../components/AtsScoreCard.jsx";
 import JobFeed from "../components/JobFeed.jsx";
@@ -11,6 +11,7 @@ import {
   deleteApplication,
   fetchJobs,
   getApplyLogs,
+  getBoostedDownloadUrl,
   getHealth,
   getProfile,
   updateApplicationStatus,
@@ -24,6 +25,7 @@ export default function Dashboard() {
   const [jobs, setJobs] = useState([]);
   const [jobMessage, setJobMessage] = useState("");
   const [isSampleJobs, setIsSampleJobs] = useState(false);
+  const [countsBySource, setCountsBySource] = useState({});
   const [applications, setApplications] = useState([]);
   const [stats, setStats] = useState(null);
 
@@ -46,6 +48,7 @@ export default function Dashboard() {
       setJobs(data.jobs || []);
       setJobMessage(data.message || "");
       setIsSampleJobs(Boolean(data.isSample));
+      setCountsBySource(data.countsBySource || {});
     } catch (err) {
       setJobMessage(
         err.response?.data?.error ||
@@ -75,7 +78,7 @@ export default function Dashboard() {
             "Backend API offline — run `npm run dev` inside `server/` with MongoDB connected for full persistence.",
         });
       }
-      await loadJobs();
+      await loadJobs({ sort: "newest" });
     };
     init();
   }, [loadJobs, loadTracker]);
@@ -104,6 +107,9 @@ export default function Dashboard() {
       setBanner({
         type: data.pdfWarning ? "warning" : "success",
         text: data.pdfWarning ? `${data.message} (${data.pdfWarning})` : data.message,
+        pdfUrl: data.atsReport?.boostedPdfFilename
+          ? getBoostedDownloadUrl(data.atsReport.boostedPdfFilename)
+          : "",
       });
     } catch (err) {
       setBanner({ type: "error", text: err.response?.data?.error || err.message });
@@ -169,7 +175,7 @@ export default function Dashboard() {
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-medium text-cyan-200">
             <Globe className="h-3.5 w-3.5" />
-            4 Free Job Feeds Active
+            7 Free Live Feeds Active
           </span>
         </div>
       </div>
@@ -180,7 +186,7 @@ export default function Dashboard() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className={`rounded-xl border px-4 py-2.5 text-sm backdrop-blur-md ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm backdrop-blur-md ${
               banner.type === "error"
                 ? "border-rose-500/40 bg-rose-500/10 text-rose-200"
                 : banner.type === "warning"
@@ -188,7 +194,16 @@ export default function Dashboard() {
                   : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
             }`}
           >
-            {banner.text}
+            <span>{banner.text}</span>
+            {banner.pdfUrl && (
+              <a
+                href={banner.pdfUrl}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download PDF
+              </a>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -209,6 +224,7 @@ export default function Dashboard() {
         loading={loadingJobs}
         message={jobMessage}
         isSample={isSampleJobs}
+        countsBySource={countsBySource}
         applyingJobId={applyingJobId}
         onSearch={loadJobs}
         onApply={handleApply}

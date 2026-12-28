@@ -111,7 +111,7 @@ export default function App() {
         <footer className="relative z-10 border-t border-white/[0.06] bg-[#04060e]/60 py-6 text-center text-xs text-slate-500">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
             <span>JobPilot AI — Built with React, Vite, Tailwind CSS, Three.js &amp; Framer Motion</span>
-            <span className="font-mono text-slate-400">Free Feeds: Remotive • Arbeitnow • Jobicy • Himalayas</span>
+            <span className="font-mono text-slate-400">7 Free Live Feeds: Direct ATS • RemoteOK • WWR RSS • Remotive • Jobicy • Himalayas • Arbeitnow</span>
           </div>
         </footer>
       </div>

@@ -47,7 +47,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
     dbState: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-    freeJobSources: ["remotive", "arbeitnow", "jobicy", "himalayas"],
+    freeJobSources: ["ats", "remoteok", "wwr", "remotive", "jobicy", "himalayas", "arbeitnow"],
     timestamp: new Date().toISOString(),
   });
 });

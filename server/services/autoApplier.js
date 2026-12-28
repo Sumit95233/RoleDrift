@@ -1,5 +1,5 @@
 import fs from "fs";
-import { chromium } from "playwright";
+import { launchBrowser } from "./pdfGenerator.js";
 
 const MANUAL_GATE_PATTERN =
   /(captcha|verify you are human|are you a robot|two-factor|one-time password|sign in to continue|log in to apply)/i;
@@ -21,14 +21,14 @@ const tryFill = async (page, selectors, value) => {
 
 /**
  * Assisted Playwright auto-apply helper.
+ * Automatically picks installed Chrome/Edge or Playwright Chromium.
  * Stops and returns status "requires_manual_action" whenever a login wall,
  * MFA prompt, or CAPTCHA / anti-bot check is encountered.
  */
 export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = false }) => {
   const logs = [];
   const addLog = (msg) => {
-    const line = `[${new Date().toISOString()}] ${msg}`;
-    logs.push(line);
+    logs.push(`[${new Date().toISOString()}] ${msg}`);
   };
 
   if (!job?.applyUrl) {
@@ -44,8 +44,8 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
   let browser;
   try {
     const headless = process.env.PLAYWRIGHT_HEADLESS === "true";
-    addLog(`Launching Chromium (headless=${headless}) for ${job.company} — ${job.title}`);
-    browser = await chromium.launch({ headless });
+    addLog(`Launching browser (headless=${headless}) for ${job.company} — ${job.title}`);
+    browser = await launchBrowser({ headless });
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
 
@@ -90,14 +90,14 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
       const fileInput = page.locator('input[type="file"]').first();
       if (await fileInput.count()) {
         await fileInput.setInputFiles(boostedPdfPath);
-        addLog(`Attached boosted resume PDF: ${boostedPdfPath}`);
+        addLog("Attached boosted resume PDF.");
       } else {
         addLog("No file upload input found on the initial application page.");
       }
     }
 
     if (!autoSubmit) {
-      addLog("Auto-submit is disabled in Settings. Ready for manual review and submission.");
+      addLog("Auto-submit is disabled in Settings. Marked for manual review & submit.");
       return { status: "requires_manual_action", logs };
     }
 
@@ -114,7 +114,7 @@ export const runAutoApply = async ({ job, user, boostedPdfPath, autoSubmit = fal
     addLog("Could not find a standard submit button. Marked for manual action.");
     return { status: "requires_manual_action", logs };
   } catch (err) {
-    addLog(`Playwright run error: ${err.message}`);
+    addLog(`Browser run error: ${err.message}`);
     return { status: "failed", logs };
   } finally {
     if (browser) await browser.close();

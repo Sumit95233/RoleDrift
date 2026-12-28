@@ -39,8 +39,8 @@ const FEATURES = [
   },
   {
     icon: Globe,
-    title: "4x Free Live Job Feeds",
-    desc: "Aggregates Remotive, Arbeitnow, Jobicy & Himalayas in parallel—deduplicated, cached, and ranked against your skills.",
+    title: "7x Free Real-Time Feeds",
+    desc: "Aggregates Direct Greenhouse/Lever ATS, RemoteOK, WWR RSS, Remotive, Jobicy, Himalayas & Arbeitnow with country, region & freshness filters.",
     accent: "from-cyan-500 to-blue-500",
     glow: "rgba(34, 211, 238, 0.22)",
     badge: "No API Key",
@@ -111,7 +111,7 @@ export default function LandingHero({ onLaunchWorkspace, onOpenSettings }) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              4 Free Live Job APIs • Zero Key Required
+              7 Free Live Feeds • Direct ATS • Zero Key
             </span>
           </motion.div>
 
@@ -158,7 +158,7 @@ export default function LandingHero({ onLaunchWorkspace, onOpenSettings }) {
           >
             <div>
               <div className="font-display text-2xl font-bold text-white sm:text-3xl">
-                <AnimatedCounter value={4} suffix="+" />
+                <AnimatedCounter value={7} suffix="+" />
               </div>
               <p className="text-xs text-slate-400">Free Job Feeds</p>
             </div>

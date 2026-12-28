@@ -1,30 +1,41 @@
 import { getOrCreateDefaultUser } from "./resumeController.js";
-import { computeJobMatchScore, fetchMatchedJobs } from "../services/jobFetcher.js";
+import { REGION_CONFIG, computeJobMatchScore, fetchMatchedJobs } from "../services/jobFetcher.js";
 
 export const getMatchedJobs = async (req, res, next) => {
   try {
     const user = await getOrCreateDefaultUser();
     const query =
-      (req.query.query || user.targetRole || user.preferences?.jobKeywords?.[0] || "Software Engineer").trim();
-    const location = (req.query.location || user.preferences?.preferredLocations?.[0] || "").trim();
-    const remoteOnly =
-      req.query.remoteOnly !== undefined
-        ? req.query.remoteOnly === "true"
-        : Boolean(user.preferences?.remoteOnly);
-    const source = (req.query.source || "free").toLowerCase();
+      req.query.query !== undefined
+        ? String(req.query.query).trim()
+        : (user.targetRole || user.preferences?.jobKeywords?.[0] || "").trim();
+    const region = String(req.query.region || "all").toLowerCase();
+    const location = String(req.query.location || "").trim();
+    const remoteOnly = req.query.remoteOnly === "true";
+    const postedWithin = String(req.query.postedWithin || "any").toLowerCase();
+    const sort = String(req.query.sort || "newest").toLowerCase();
+    const source = String(req.query.source || "free").toLowerCase();
     const refresh = req.query.refresh === "true";
 
     const result = await fetchMatchedJobs({
       query,
-      location: remoteOnly ? "" : location,
+      region,
+      location,
       remoteOnly,
+      postedWithin,
+      sort,
       source,
       refresh,
       resumeText: user.originalResume?.rawText || "",
       userSkills: user.skills || [],
     });
 
-    res.json(result);
+    res.json({
+      ...result,
+      availableRegions: Object.entries(REGION_CONFIG).map(([value, cfg]) => ({
+        value,
+        label: cfg.label,
+      })),
+    });
   } catch (err) {
     next(err);
   }
