@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import User from "../models/User.js";
 import { extractTextFromFile } from "../services/pdfParser.js";
-import { analyzeAndBoostResume } from "../services/atsEngine.js";
+import { analyzeAndBoostResume, computeAtsCacheKey } from "../services/atsEngine.js";
 import { buildResumeHtml, generateBoostedPdf } from "../services/pdfGenerator.js";
 import { generateCoverLetter, generateInterviewPrep } from "../services/careerCopilot.js";
 
@@ -49,6 +49,29 @@ const toPublicUser = (user) => ({
     hasIndeedSecret: Boolean(user.credentials?.hasIndeedSecret),
   },
 });
+
+
+const MAX_CACHE_ENTRIES = 12;
+
+const readCachedReport = (user, key) => {
+  const cache = user.atsCache && typeof user.atsCache === "object" ? user.atsCache : {};
+  const entry = cache[key];
+  return entry && typeof entry === "object" && entry.originalScore !== undefined ? entry : null;
+};
+
+const writeCachedReport = (user, key, report) => {
+  const prev = user.atsCache && typeof user.atsCache === "object" ? { ...user.atsCache } : {};
+  prev[key] = { ...report, updatedAt: new Date() };
+  const keys = Object.keys(prev);
+  if (keys.length > MAX_CACHE_ENTRIES) {
+    keys
+      .sort((a, b) => new Date(prev[a]?.updatedAt || 0) - new Date(prev[b]?.updatedAt || 0))
+      .slice(0, keys.length - MAX_CACHE_ENTRIES)
+      .forEach((oldKey) => delete prev[oldKey]);
+  }
+  user.atsCache = prev;
+  user.markModified("atsCache");
+};
 
 const safeUnlink = (filePath) => {
   if (!filePath) return;
@@ -176,13 +199,25 @@ export const uploadResume = async (req, res, next) => {
     };
     if (targetRole) user.targetRole = targetRole;
 
-    const atsReport = await analyzeAndBoostResume({
+    const cacheKey = computeAtsCacheKey({
       resumeText: rawText,
       targetRole,
       jobDescription,
       userProfile: user,
       mode: "check",
     });
+    let atsReport = readCachedReport(user, cacheKey);
+    const cacheHit = Boolean(atsReport);
+    if (!atsReport) {
+      atsReport = await analyzeAndBoostResume({
+        resumeText: rawText,
+        targetRole,
+        jobDescription,
+        userProfile: user,
+        mode: "check",
+      });
+      if (!atsReport.usedFallback) writeCachedReport(user, cacheKey, atsReport);
+    }
 
     user.latestAtsReport = {
       ...atsReport,
@@ -195,7 +230,8 @@ export const uploadResume = async (req, res, next) => {
       user: toPublicUser(user),
       atsReport: user.latestAtsReport,
       parsedTextPreview: rawText.slice(0, 2500),
-      message: "Resume uploaded and analyzed.",
+      cacheHit,
+      message: cacheHit ? "Same resume detected — restored exact deterministic ATS score." : "Resume uploaded and analyzed.",
     });
   } catch (err) {
     next(err);
@@ -237,7 +273,7 @@ export const boostResume = async (req, res, next) => {
       user.skills = merged;
     }
 
-    const atsReport = await analyzeAndBoostResume({
+    const cacheKey = computeAtsCacheKey({
       resumeText: rawText,
       targetRole,
       jobDescription,
@@ -246,6 +282,20 @@ export const boostResume = async (req, res, next) => {
       verifiedAchievements,
       mode: "boost",
     });
+    let atsReport = readCachedReport(user, cacheKey);
+    const cacheHit = Boolean(atsReport);
+    if (!atsReport) {
+      atsReport = await analyzeAndBoostResume({
+        resumeText: rawText,
+        targetRole,
+        jobDescription,
+        userProfile: user,
+        verifiedSkills,
+        verifiedAchievements,
+        mode: "boost",
+      });
+      if (!atsReport.usedFallback) writeCachedReport(user, cacheKey, atsReport);
+    }
 
     let boostedPdfPath = "";
     let boostedPdfFilename = "";
@@ -272,6 +322,7 @@ export const boostResume = async (req, res, next) => {
       user: toPublicUser(user),
       atsReport: user.latestAtsReport,
       boostedPdfUrl: boostedPdfFilename ? `/api/resume/download/${boostedPdfFilename}` : "",
+      cacheHit,
       pdfWarning,
       message: pdfWarning
         ? "Resume tailored, but PDF export needs Chrome/Edge or Playwright Chromium."

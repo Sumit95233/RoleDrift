@@ -65,6 +65,7 @@ const userSchema = new mongoose.Schema(
       uploadedAt: { type: Date, default: null },
     },
     latestAtsReport: { type: atsReportSchema, default: () => ({}) },
+    atsCache: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
     preferences: {
       autoApplyEnabled: { type: Boolean, default: false },
       autoSubmit: { type: Boolean, default: false },

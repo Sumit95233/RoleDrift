@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import axios from "axios";
 
 const DEFAULT_MODEL = "gemini-2.5-flash";
@@ -712,7 +713,7 @@ const callGemini = async (prompt) => {
         {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.2,
+            temperature: 0,
             responseMimeType: "application/json",
           },
         },
@@ -1023,4 +1024,28 @@ Return ONLY valid JSON with this exact shape:
         return fb;
       }
   }
+};
+
+export const computeAtsCacheKey = ({
+  resumeText = "",
+  targetRole = "",
+  jobDescription = "",
+  userProfile = {},
+  verifiedSkills = [],
+  verifiedAchievements = [],
+  mode = "boost",
+}) => {
+  const norm = (str) => String(str || "").replace(/\s+/g, " ").trim().toLowerCase();
+  const payload = JSON.stringify({
+    v: 1, // bump whenever scoring rubric changes
+    mode,
+    resume: norm(resumeText),
+    role: norm(targetRole || detectTargetRole(targetRole, resumeText)),
+    jd: norm(jobDescription),
+    linkedin: norm(userProfile?.linkedinUrl),
+    portfolio: norm(userProfile?.portfolioUrl),
+    skills: [...(verifiedSkills || [])].map(norm).filter(Boolean).sort(),
+    achievements: [...(verifiedAchievements || [])].map(norm).filter(Boolean).sort(),
+  });
+  return crypto.createHash("sha256").update(payload).digest("hex").slice(0, 32);
 };
