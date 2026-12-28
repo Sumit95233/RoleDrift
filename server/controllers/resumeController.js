@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { uploadsDir } from "../config/paths.js";
-import User from "../models/User.js";
+import { getOrCreateDefaultUser as loadDefaultUser } from "../config/store.js";
 import { extractTextFromFile } from "../services/pdfParser.js";
 import { analyzeAndBoostResume, computeAtsCacheKey } from "../services/atsEngine.js";
 import { buildResumeHtml, generateBoostedPdf } from "../services/pdfGenerator.js";
@@ -9,13 +9,7 @@ import { generateCoverLetter, generateInterviewPrep } from "../services/careerCo
 
 
 
-export const getOrCreateDefaultUser = async () => {
-  let user = await User.findOne({ workspaceKey: "default" });
-  if (!user) {
-    user = await User.create({ workspaceKey: "default" });
-  }
-  return user;
-};
+export const getOrCreateDefaultUser = async () => loadDefaultUser();
 
 const toPublicUser = (user) => ({
   _id: user._id,
@@ -120,7 +114,7 @@ export const updateSettings = async (req, res, next) => {
 
     if (preferences && typeof preferences === "object") {
       user.preferences = {
-        ...user.preferences.toObject(),
+        ...(typeof user.preferences?.toObject === "function" ? user.preferences.toObject() : (user.preferences || {})),
         ...(typeof preferences.autoApplyEnabled === "boolean"
           ? { autoApplyEnabled: preferences.autoApplyEnabled }
           : {}),

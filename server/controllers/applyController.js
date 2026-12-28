@@ -1,6 +1,12 @@
-import mongoose from "mongoose";
-import Application from "../models/Application.js";
-import { getOrCreateDefaultUser } from "./resumeController.js";
+import {
+  createApplication,
+  deleteApplicationById,
+  findApplicationByExternalId,
+  findApplicationById,
+  getOrCreateDefaultUser,
+  isValidAppId,
+  listApplications,
+} from "../config/store.js";
 import { analyzeAndBoostResume } from "../services/atsEngine.js";
 import { generateBoostedPdf } from "../services/pdfGenerator.js";
 import { runAutoApply } from "../services/autoApplier.js";
@@ -83,7 +89,7 @@ const buildStats = (applications) => {
 
 const upsertApplicationRecord = async ({ userId, externalJobId, fields }) => {
   if (externalJobId) {
-    const existing = await Application.findOne({ userId, externalJobId });
+    const existing = await findApplicationByExternalId(externalJobId, userId);
     if (existing) {
       Object.assign(existing, {
         ...fields,
@@ -100,7 +106,7 @@ const upsertApplicationRecord = async ({ userId, externalJobId, fields }) => {
       return { record: existing, updated: true };
     }
   }
-  const record = await Application.create({ userId, externalJobId: externalJobId || "", ...fields });
+  const record = await createApplication({ userId, externalJobId: externalJobId || "", ...fields });
   return { record, updated: false };
 };
 
@@ -204,10 +210,7 @@ const processSingleApplication = async ({ user, job, boostBeforeApply = true }) 
 export const getApplicationLogs = async (_req, res, next) => {
   try {
     const user = await getOrCreateDefaultUser();
-    const applications = await Application.find({ userId: user._id })
-      .sort({ createdAt: -1 })
-      .limit(200)
-      .lean();
+    const applications = await listApplications(user._id);
 
     res.json({ applications, stats: buildStats(applications) });
   } catch (err) {
@@ -225,7 +228,7 @@ export const saveTrackedJob = async (req, res, next) => {
     }
 
     const existing = job.externalJobId
-      ? await Application.findOne({ userId: user._id, externalJobId: job.externalJobId })
+      ? await findApplicationByExternalId(job.externalJobId, user._id)
       : null;
 
     if (existing) {
@@ -241,7 +244,7 @@ export const saveTrackedJob = async (req, res, next) => {
     const isSubmitted = APPLIED_PROGRESS_STATUSES.has(requestedStatus);
     const sourceLabel = String(job.source || "manual").trim().slice(0, 40) || "manual";
 
-    const application = await Application.create({
+    const application = await createApplication({
       userId: user._id,
       externalJobId: job.externalJobId || "",
       title: String(job.title).trim().slice(0, 140),
@@ -326,12 +329,12 @@ export const triggerBatchApply = async (req, res, next) => {
 
 export const updateApplication = async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!isValidAppId(req.params.id)) {
       return res.status(400).json({ error: "Invalid application ID." });
     }
 
     const user = await getOrCreateDefaultUser();
-    const existing = await Application.findOne({ _id: req.params.id, userId: user._id });
+    const existing = await findApplicationById(req.params.id, user._id);
     if (!existing) {
       return res.status(404).json({ error: "Application not found." });
     }
@@ -386,12 +389,12 @@ export const updateApplication = async (req, res, next) => {
 
 export const deleteApplication = async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!isValidAppId(req.params.id)) {
       return res.status(400).json({ error: "Invalid application ID." });
     }
 
     const user = await getOrCreateDefaultUser();
-    const deleted = await Application.findOneAndDelete({ _id: req.params.id, userId: user._id });
+    const deleted = await deleteApplicationById(req.params.id, user._id);
     if (!deleted) {
       return res.status(404).json({ error: "Application not found." });
     }

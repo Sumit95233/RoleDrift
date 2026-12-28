@@ -160,7 +160,7 @@ export default function Settings({ health, onRefreshHealth }) {
         },
       });
       setDirty(false);
-      setFeedback({ type: "success", text: "Profile and reactor preferences saved to MongoDB." });
+      setFeedback({ type: "success", text: "Profile and preferences saved cleanly." });
     } catch (err) {
       setFeedback({ type: "error", text: err.response?.data?.error || err.message });
     } finally {
@@ -216,11 +216,11 @@ export default function Settings({ health, onRefreshHealth }) {
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-3.5 text-xs">
             <div className={`flex items-center gap-1.5 font-mono font-bold ${health?.dbState === "connected" ? "text-[#10f5a0]" : "text-[#ff9d2e]"}`}>
-              <Database className="h-3.5 w-3.5" />MongoDB
+              <Database className="h-3.5 w-3.5" />{health?.dbEngine === "neon" ? "Neon Postgres" : "MongoDB"}
             </div>
             <p className="mt-1 text-[#c4a2a8]">
               {health?.dbState === "connected"
-                ? "Connected and persisting data."
+                ? (health?.dbEngine === "neon" ? "Connected (Vercel Neon Cloud DB) and persisting data." : "Connected and persisting data.")
                 : health?.isCloud
                   ? health?.dbState === "error"
                     ? "Connection failed — check Atlas MONGO_URI & 0.0.0.0/0 IP access."

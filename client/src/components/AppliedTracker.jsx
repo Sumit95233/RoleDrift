@@ -250,7 +250,7 @@ export default function AppliedTracker({
               Job Application Tracker
             </h2>
             <p className="mt-1 text-xs text-[#c4a2a8]">
-              Track every role you saved, applied to, screened, interviewed for, and received offers from &mdash; saved in MongoDB.
+              Track every role you saved, applied to, screened, interviewed for, and received offers from &mdash; saved to cloud database.
             </p>
           </div>
 

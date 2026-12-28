@@ -1,8 +1,8 @@
-import { getOrCreateDefaultUser } from "./resumeController.js";
+import { getDbEngine, getOrCreateDefaultUser } from "../config/store.js";
 import { REGION_CONFIG, computeJobMatchDetails, fetchMatchedJobs } from "../services/jobFetcher.js";
 
 const getSafeUser = async () => {
-  if (!process.env.MONGO_URI) return { targetRole: "", skills: [], originalResume: {}, preferences: {} };
+  if (getDbEngine() === "unconfigured") return { targetRole: "", skills: [], originalResume: {}, preferences: {} };
   try {
     return await getOrCreateDefaultUser();
   } catch {

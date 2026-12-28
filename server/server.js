@@ -5,7 +5,7 @@ import { fileURLToPath } from "url";
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
-import { connectDB } from "./config/db.js";
+import { ensureDbReady, getDbEngine } from "./config/store.js";
 import { ensureUploadsDir } from "./config/paths.js";
 import { detectBrowser } from "./services/pdfGenerator.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
@@ -58,25 +58,22 @@ app.get("/api/health", async (_req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   const geminiReady = Boolean(apiKey && apiKey !== "your_gemini_api_key_here");
   const browser = detectBrowser();
+  const dbEngine = getDbEngine();
 
-  if (process.env.MONGO_URI && mongoose.connection.readyState !== 1) {
+  let dbState = "unconfigured";
+  if (dbEngine !== "unconfigured") {
     try {
-      await connectDB();
+      const status = await ensureDbReady();
+      dbState = status.connected ? "connected" : "error";
     } catch {
-      // Surface real dbState below without failing /api/health
+      dbState = "error";
     }
   }
-
-  const dbState =
-    mongoose.connection.readyState === 1
-      ? "connected"
-      : process.env.MONGO_URI
-        ? "error"
-        : "unconfigured";
 
   res.json({
     status: "ok",
     isCloud: IS_VERCEL,
+    dbEngine,
     dbState,
     aiMode: geminiReady ? "gemini" : "heuristic",
     geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
@@ -91,7 +88,7 @@ app.get("/api/health", async (_req, res) => {
 // Lazy DB connection on serverless routes requiring MongoDB
 const requireDb = async (_req, _res, next) => {
   try {
-    await connectDB();
+    await ensureDbReady();
     next();
   } catch (err) {
     next(err);
@@ -99,8 +96,8 @@ const requireDb = async (_req, _res, next) => {
 };
 
 const optionalDb = async (_req, _res, next) => {
-  if (process.env.MONGO_URI) {
-    await connectDB().catch(() => {});
+  if (getDbEngine() !== "unconfigured") {
+    await ensureDbReady().catch(() => {});
   }
   next();
 };
@@ -131,7 +128,7 @@ app.use((err, _req, res, _next) => {
 
 const startServer = async () => {
   try {
-    await connectDB();
+    await ensureDbReady();
     const server = app.listen(PORT, "0.0.0.0", () => {
       const browser = detectBrowser();
       console.log(`RoleDrift server running on http://localhost:${PORT} (PDF browser: ${browser.label})`);
