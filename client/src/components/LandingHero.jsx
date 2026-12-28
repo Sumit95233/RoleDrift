@@ -2,11 +2,16 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
   Crosshair,
   Database,
   FileCode2,
+  FileSignature,
   Flame,
   Globe,
+  MessageSquareQuote,
+  Radar,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -15,17 +20,28 @@ import PlasmaTicker from "./PlasmaTicker.jsx";
 import ResumeDiffScrubber from "./ResumeDiffScrubber.jsx";
 import LivePulsePreview from "./LivePulsePreview.jsx";
 import QuickJdChecker from "./QuickJdChecker.jsx";
-import { getProfile } from "../services/api.js";
 import TiltCard from "./TiltCard.jsx";
+import { fetchJobs, getProfile } from "../services/api.js";
 
 const QUICK_ROLES = ["Data Analyst", "Full Stack", "AI Engineer", "DevOps"];
+
+const FEED_CHIPS = [
+  "Greenhouse",
+  "Lever",
+  "RemoteOK",
+  "WWR RSS",
+  "Remotive",
+  "Jobicy",
+  "Himalayas",
+  "Arbeitnow",
+];
 
 const CAPABILITIES = [
   {
     icon: Sparkles,
     code: "01",
     title: "Truth-locked rewrites",
-    desc: "Gemini 2.5 Flash tightens bullets and surfaces real strengths—strictly forbidden from inventing employers, degrees, or fake skills.",
+    desc: "Adaptive AI sharpens weak bullets and highlights proven impact—strictly blocked from fabricating employers, degrees, or fake skills.",
   },
   {
     icon: FileCode2,
@@ -61,121 +77,261 @@ const SOURCE_MATRIX = [
 export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings }) {
   const [pickedRole, setPickedRole] = useState("Data Analyst");
   const [realDiff, setRealDiff] = useState(null);
+  const [topLiveJob, setTopLiveJob] = useState({
+    title: "Senior Data Analyst",
+    company: "MongoDB",
+    location: "Gurugram",
+    matchScore: 86,
+    source: "ats",
+  });
+  const aiArmed = health?.aiMode === "gemini";
 
   useEffect(() => {
     let ok = true;
-    getProfile().then(({ user }) => {
-      const d = user?.latestAtsReport?.diffs?.[0];
-      if (ok && d?.before && d?.after) setRealDiff(d);
-    }).catch(() => {});
+    getProfile()
+      .then(({ user }) => {
+        const d = user?.latestAtsReport?.diffs?.[0];
+        if (ok && d?.before && d?.after) setRealDiff(d);
+      })
+      .catch(() => {});
+
+    fetchJobs({ sort: "match", region: "all" })
+      .then((data) => {
+        const first = data?.jobs?.[0];
+        if (ok && first?.title) setTopLiveJob(first);
+      })
+      .catch(() => {});
     return () => { ok = false; };
   }, []);
-  const geminiLive = health?.aiMode === "gemini";
 
   return (
     <div className="space-y-12 pb-10 sm:space-y-16">
-      {/* FULL-BLEED CINEMATIC 3D CANYON & HELIX HERO (ZERO GENERIC 2-COL SPLIT!) */}
-      <section className="relative -mx-5 -mt-8 flex min-h-[78vh] flex-col justify-between overflow-hidden border-b border-[#ff2a4a]/22 sm:-mx-8 lg:-mx-12 lg:-mt-10">
-        {/* Live 3D WebGL world stretching wall-to-wall */}
+      {/* FULL-VIEWPORT, WALL-TO-WALL, PACKED 3D HERO STAGE */}
+      <section className="relative -mx-4 -mt-7 flex min-h-[calc(100vh-70px)] flex-col justify-between overflow-hidden border-b border-[#ff2a4a]/24 sm:-mx-7 lg:-mx-10 lg:-mt-8">
+        {/* Live 3D WebGL Canyon & Helix spanning 100% width & height */}
         <ValkyrieStage3D className="absolute inset-0 z-0 h-full w-full" />
 
-        {/* Subtle radial readability vignette centered behind typography */}
+        {/* Readability vignette centered behind copy while flanks stay luminous */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_62%_56%_at_50%_46%,rgba(5,1,3,0.72)_0%,rgba(5,1,3,0.28)_55%,rgba(5,1,3,0.68)_100%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_55%_55%_at_50%_46%,rgba(5,1,3,0.74)_0%,rgba(5,1,3,0.22)_58%,rgba(5,1,3,0.62)_100%)]"
         />
 
-        {/* Top hairline coordinate metadata */}
-        <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 pt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c4a2a8] sm:px-8 lg:px-12">
+        {/* Top hairline metadata bar */}
+        <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 pt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c4a2a8] sm:px-7 lg:px-10">
           <span className="inline-flex items-center gap-2">
             <span className="plasma-pulse-dot h-1.5 w-1.5 rounded-full bg-[#ff1738]" />
-            {geminiLive ? "GEMINI 2.5 FLASH · ARMED" : "HEURISTIC ENGINE · READY"}
+            {aiArmed ? "NEURAL REWRITE · ARMED" : "SMART AUDIT · READY"}
           </span>
-          <span className="hidden items-center gap-2 text-[#ff937d] sm:inline-flex">
+          <span className="hidden items-center gap-2 text-[#ff937d] md:inline-flex">
             <Crosshair className="h-3 w-3" />
             CLICK ANYWHERE TO RIPPLE THE WAVE FIELD
           </span>
           <span className="text-[#10f5a0]">7 / 7 FEEDS &middot; LIVE</span>
         </div>
 
-        {/* Centered monumental editorial-brutalist poster */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 mx-auto my-auto flex max-w-5xl flex-col items-center px-5 py-12 text-center sm:px-8"
-        >
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/75 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82] backdrop-blur-md">
-            <Flame className="h-3 w-3 text-[#ff1738]" />
-            JobPilot &middot; Signal Engine
-          </span>
-
-          <h1 className="font-hero text-[clamp(1.75rem,3.95vw,3.55rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.9)]">
-            Stop sending dead PDFs.
-            <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.8rem,6.8vw,5.6rem)] leading-[0.98] tracking-[-0.01em]">
-              Outrank every queue.
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-[#e4cbd0] sm:text-base">
-            Most resumes get killed by automated parsers before a human glances at line two.
-            JobPilot rewrites yours against live job descriptions, renders a clean A4 sheet, and
-            tracks <span className="font-semibold text-white">550+ open roles</span> across seven
-            direct feeds.
-          </p>
-
-          {/* UNIQUE INTERACTIVE COMMAND LAUNCH BAR */}
-          <div className="plasma-panel plasma-border-anim mt-8 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 rounded-2xl p-2 sm:flex-nowrap">
-            <div className="flex flex-1 flex-wrap items-center gap-1 px-1">
-              {QUICK_ROLES.map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => setPickedRole(role)}
-                  className={`rounded-xl px-3 py-2 font-mono text-[11px] font-semibold transition ${
-                    pickedRole === role
-                      ? "bg-[#ff1738]/22 text-white ring-1 ring-[#ff2a4a]/60"
-                      : "text-[#b8979d] hover:bg-white/[0.05] hover:text-white"
-                  }`}
-                >
-                  {role}
-                </button>
-              ))}
+        {/* 3-COLUMN FULL-WIDTH HERO FILL (Left Glass Deck + Center Poster + Right Live Deck) */}
+        <div className="relative z-10 my-auto grid w-full items-center gap-6 px-4 py-8 sm:px-7 lg:px-10 xl:grid-cols-12 xl:gap-7">
+          {/* LEFT FLANK — ATS Lift + Feed Pulse */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.12 }}
+            className="hidden flex-col gap-4 xl:col-span-3 xl:flex"
+          >
+            <div className="plasma-panel rounded-2xl p-4">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                <span className="text-[#ff8a75]">ATS Score Lift</span>
+                <span className="rounded bg-[#10f5a0]/15 px-1.5 py-0.5 font-bold text-[#10f5a0]">+37 PTS</span>
+              </div>
+              <div className="mt-3 space-y-2.5">
+                <div>
+                  <div className="mb-1 flex justify-between font-mono text-[10px] text-[#c4a2a8]">
+                    <span>Raw Draft</span><span className="text-[#ff9d2e]">54%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                    <div className="h-full w-[54%] rounded-full bg-[#ff9d2e]" />
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between font-mono text-[10px] text-white">
+                    <span>Tailored PDF</span><span className="font-bold text-[#10f5a0]">91%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                    <div className="h-full w-[91%] rounded-full bg-gradient-to-r from-[#ff1738] via-[#ff622e] to-[#10f5a0] shadow-[0_0_12px_rgba(16,245,160,0.6)]" />
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <div className="plasma-panel rounded-2xl p-4">
+              <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1.5 text-[#10f5a0]">
+                  <Radar className="h-3.5 w-3.5" />
+                  Active Feeds
+                </span>
+                <span className="text-[#9a7c82]">550+ roles</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {FEED_CHIPS.map((name) => (
+                  <div
+                    key={name}
+                    className="flex items-center gap-1.5 rounded-lg border border-[#ff2a4a]/18 bg-[#0b0306]/80 px-2 py-1.5 font-mono text-[10px] text-[#e6cbd0]"
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10f5a0] shadow-[0_0_6px_#10f5a0]" />
+                    <span className="truncate">{name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* CENTERPIECE MONUMENTAL POSTER */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto flex w-full max-w-4xl flex-col items-center text-center xl:col-span-6"
+          >
+            <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/35 bg-[#120408]/80 px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ff9b82] backdrop-blur-md">
+              <Flame className="h-3 w-3 text-[#ff1738]" />
+              JobPilot &middot; Career Signal Engine
+            </span>
+
+            <h1 className="font-hero text-[clamp(1.75rem,3.6vw,3.35rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)]">
+              Stop sending dead PDFs.
+              <span className="font-serif-blade text-plasma-gradient mt-1 block text-[clamp(2.85rem,6.4vw,5.4rem)] leading-[0.96] tracking-[-0.01em]">
+                Outrank every queue.
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#e8ced3] sm:text-base">
+              Most resumes die in automated parsers before a human glances at line two. JobPilot
+              rewrites yours against live descriptions, renders a razor-clean A4 sheet, and tracks{" "}
+              <span className="font-semibold text-white">550+ real roles</span> across seven direct
+              feeds.
+            </p>
+
+            {/* Interactive Role Command Bar */}
+            <div className="plasma-panel plasma-border-anim mt-7 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 rounded-2xl p-2 sm:flex-nowrap">
+              <div className="flex flex-1 flex-wrap items-center gap-1 px-1">
+                {QUICK_ROLES.map((role) => (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() => setPickedRole(role)}
+                    className={`rounded-xl px-3 py-2 font-mono text-[11px] font-semibold transition ${
+                      pickedRole === role
+                        ? "bg-[#ff1738]/24 text-white ring-1 ring-[#ff2a4a]/65"
+                        : "text-[#c4a2a8] hover:bg-white/[0.06] hover:text-white"
+                    }`}
+                  >
+                    {role}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => onLaunchWorkspace(pickedRole)}
+                className="plasma-btn-primary redline-clip inline-flex w-full shrink-0 items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider sm:w-auto"
+              >
+                Open Studio
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+
+          {/* RIGHT FLANK — Live Intercept Job + Output Arsenal */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.16 }}
+            className="hidden flex-col gap-4 xl:col-span-3 xl:flex"
+          >
             <button
               type="button"
-              onClick={() => onLaunchWorkspace(pickedRole)}
-              className="plasma-btn-primary redline-clip inline-flex w-full shrink-0 items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider sm:w-auto"
+              onClick={() => onLaunchWorkspace(topLiveJob.title)}
+              className="plasma-panel plasma-panel-hover group rounded-2xl p-4 text-left"
             >
-              Open Studio
-              <ArrowRight className="h-3.5 w-3.5" />
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1.5 text-[#10f5a0]">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#10f5a0]" />
+                  Top Live Match
+                </span>
+                <span className="rounded border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-2 py-0.5 font-bold text-[#10f5a0]">
+                  {topLiveJob.matchScore}%
+                </span>
+              </div>
+              <div className="mt-2.5 flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-white transition group-hover:text-[#ff937d]">
+                    {topLiveJob.title}
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-[10px] text-[#c4a2a8]">
+                    {topLiveJob.company} &middot; {topLiveJob.location}
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9a7c82] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+              </div>
+              <div className="mt-2.5 inline-block rounded border border-[#ff2a4a]/22 bg-[#16060b] px-2 py-0.5 font-mono text-[9px] uppercase text-[#ff937d]">
+                Source: {topLiveJob.source}
+              </div>
             </button>
-          </div>
-        </motion.div>
 
-        {/* Bottom docked architectural 3-zone strip */}
-        <div className="relative z-10 border-t border-[#ff2a4a]/20 bg-[#070204]/72 backdrop-blur-md">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-1 divide-y divide-[#ff2a4a]/15 px-5 font-mono text-[11px] sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8 lg:px-12">
+            <div className="plasma-panel space-y-2 rounded-2xl p-4">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-[#ff8a75]">
+                Studio Output Kit
+              </div>
+              {[
+                { icon: CheckCircle2, label: "Single-Col A4 PDF", status: "Ready" },
+                { icon: FileSignature, label: "Tailored Cover Letter", status: "Ready" },
+                { icon: MessageSquareQuote, label: "6-Q Interview Prep", status: "Ready" },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#ff2a4a]/16 bg-[#0b0306]/80 px-2.5 py-2 text-xs"
+                  >
+                    <span className="inline-flex items-center gap-2 text-[#f0dadc]">
+                      <Icon className="h-3.5 w-3.5 text-[#ff5e3a]" />
+                      {item.label}
+                    </span>
+                    <span className="font-mono text-[9px] font-bold uppercase text-[#10f5a0]">
+                      {item.status}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bottom docked full-width 3-zone strip */}
+        <div className="relative z-10 border-t border-[#ff2a4a]/22 bg-[#070204]/78 backdrop-blur-md">
+          <div className="grid grid-cols-1 divide-y divide-[#ff2a4a]/16 px-4 font-mono text-[11px] sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-7 lg:px-10">
             <div className="flex items-center justify-between py-3 sm:justify-center sm:gap-3">
-              <span className="text-[#ff622e]">01</span>
+              <span className="font-bold text-[#ff622e]">01</span>
               <span className="uppercase tracking-wider text-[#e6cbd0]">Parse PDF / DOCX / TXT</span>
             </div>
             <div className="flex items-center justify-between py-3 sm:justify-center sm:gap-3">
-              <span className="text-[#ff622e]">02</span>
-              <span className="uppercase tracking-wider text-[#e6cbd0]">Gemini 2.5 Diff &amp; A4 Export</span>
+              <span className="font-bold text-[#ff622e]">02</span>
+              <span className="uppercase tracking-wider text-[#e6cbd0]">Smart Rewrite &amp; A4 Export</span>
             </div>
             <div className="flex items-center justify-between py-3 sm:justify-center sm:gap-3">
-              <span className="text-[#10f5a0]">03</span>
+              <span className="font-bold text-[#10f5a0]">03</span>
               <span className="uppercase tracking-wider text-[#e6cbd0]">Filter 7 Feeds &amp; Track</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FULL-WIDTH MARQUEE */}
-      <PlasmaTicker />
+      {/* FULL-BLEED INFINITE MARQUEE */}
+      <div className="-mx-4 sm:-mx-7 lg:-mx-10">
+        <PlasmaTicker />
+      </div>
 
-      {/* ASYMMETRIC BENTO — DRAGGABLE SCRUBBER (7) + LIVE REAL /API/JOBS INTERCEPT (5) */}
+      {/* ASYMMETRIC BENTO — 0-100% DRAGGABLE SCRUBBER (7) + LIVE SIGNAL INTERCEPT (5) */}
       <section className="grid items-stretch gap-5 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <ResumeDiffScrubber className="h-full" customDiff={realDiff} />
@@ -185,6 +341,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         </div>
       </section>
 
+      {/* INSTANT UTILITY — QUICK JD CHECKER */}
       <QuickJdChecker onOpenStudio={(role) => onLaunchWorkspace(role)} />
 
       {/* 4-COLUMN ARCHITECTURAL CAPABILITIES */}
@@ -258,7 +415,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         </div>
       </section>
 
-      {/* ORIGINAL CLOSING BANNER */}
+      {/* CLOSING BANNER */}
       <section className="plasma-panel plasma-border-anim flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-2xl p-8 sm:p-10">
         <div className="max-w-xl space-y-2">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff8a75]">
