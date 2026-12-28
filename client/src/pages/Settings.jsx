@@ -215,11 +215,17 @@ export default function Settings({ health, onRefreshHealth }) {
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-3.5 text-xs">
-            <div className="flex items-center gap-1.5 font-mono font-bold text-[#10f5a0]">
+            <div className={`flex items-center gap-1.5 font-mono font-bold ${health?.dbState === "connected" ? "text-[#10f5a0]" : "text-[#ff9d2e]"}`}>
               <Database className="h-3.5 w-3.5" />MongoDB
             </div>
             <p className="mt-1 text-[#c4a2a8]">
-              {health?.dbState === "connected" ? "Connected and persisting data." : "Not connected — start MongoDB."}
+              {health?.dbState === "connected"
+                ? "Connected and persisting data."
+                : health?.isCloud
+                  ? health?.dbState === "error"
+                    ? "Connection failed — check Atlas MONGO_URI & 0.0.0.0/0 IP access."
+                    : "Pending MONGO_URI — add MongoDB Atlas URI in Vercel roledrift-api env vars."
+                  : "Not connected — start MongoDB."}
             </p>
           </div>
           <div className="rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-3.5 text-xs">
@@ -227,15 +233,19 @@ export default function Settings({ health, onRefreshHealth }) {
               <Cpu className="h-3.5 w-3.5" />ATS Engine
             </div>
             <p className="mt-1 text-[#c4a2a8]">
-              {health?.aiMode === "gemini" ? `Neural rewrite engine live & connected.` : "Heuristic mode (configure API key in server/.env)."}
+              {health?.aiMode === "gemini" ? "Neural rewrite engine live & connected." : "Heuristic mode (configure API key in server/.env)."}
             </p>
           </div>
           <div className="rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-3.5 text-xs">
-            <div className="flex items-center gap-1.5 font-mono font-bold text-[#10f5a0]">
+            <div className={`flex items-center gap-1.5 font-mono font-bold ${health?.pdfReady || health?.isCloud ? "text-[#10f5a0]" : "text-[#ff9d2e]"}`}>
               <FileCheck2 className="h-3.5 w-3.5" />PDF Export
             </div>
             <p className="mt-1 text-[#c4a2a8]">
-              {health?.pdfReady ? `Ready via ${health.browserLabel}.` : "Install Chrome/Edge or Playwright Chromium."}
+              {health?.pdfReady
+                ? `Ready via ${health.browserLabel}.`
+                : health?.isCloud
+                  ? "Cloud A4 HTML Preview active (use Print -> Save as PDF)."
+                  : "Install Chrome/Edge or Playwright Chromium."}
             </p>
           </div>
         </div>

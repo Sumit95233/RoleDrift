@@ -54,14 +54,30 @@ app.get("/", (_req, res) => {
   res.json({ name: "RoleDrift API", status: "ok", health: "/api/health" });
 });
 
-app.get("/api/health", (_req, res) => {
+app.get("/api/health", async (_req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   const geminiReady = Boolean(apiKey && apiKey !== "your_gemini_api_key_here");
   const browser = detectBrowser();
 
+  if (process.env.MONGO_URI && mongoose.connection.readyState !== 1) {
+    try {
+      await connectDB();
+    } catch {
+      // Surface real dbState below without failing /api/health
+    }
+  }
+
+  const dbState =
+    mongoose.connection.readyState === 1
+      ? "connected"
+      : process.env.MONGO_URI
+        ? "error"
+        : "unconfigured";
+
   res.json({
     status: "ok",
-    dbState: mongoose.connection.readyState === 1 ? "connected" : (process.env.MONGO_URI ? "connecting" : "unconfigured"),
+    isCloud: IS_VERCEL,
+    dbState,
     aiMode: geminiReady ? "gemini" : "heuristic",
     geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
     pdfReady: browser.available,

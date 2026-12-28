@@ -7,7 +7,7 @@ export const connectDB = async () => {
 
   const mongoUri = process.env.MONGO_URI;
   if (!mongoUri) {
-    const err = new Error("MONGO_URI is not configured in environment variables.");
+    const err = new Error(process.env.VERCEL ? "Cloud DB pending: add MONGO_URI (free MongoDB Atlas M0 URI) in Vercel -> roledrift-api -> Settings -> Environment Variables, then redeploy." : "MONGO_URI is not configured in server/.env.");
     err.status = 503;
     throw err;
   }
