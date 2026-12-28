@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Briefcase,
   Check,
   Clock,
   Copy,
@@ -10,6 +9,7 @@ import {
   Globe2,
   Loader2,
   MapPin,
+  Radar,
   Radio,
   RefreshCw,
   Send,
@@ -17,13 +17,13 @@ import {
 import TiltCard from "./TiltCard.jsx";
 
 const ROLE_PRESETS = [
-  { label: "All Roles", value: "" },
-  { label: "Data Analyst", value: "Data Analyst" },
-  { label: "Full Stack", value: "Full Stack" },
-  { label: "React", value: "React" },
-  { label: "Python", value: "Python" },
+  { label: "ALL", value: "" },
+  { label: "DATA ANALYST", value: "Data Analyst" },
+  { label: "FULL STACK", value: "Full Stack" },
+  { label: "REACT", value: "React" },
+  { label: "PYTHON", value: "Python" },
   { label: "AI / ML", value: "AI" },
-  { label: "Backend", value: "Backend" },
+  { label: "BACKEND", value: "Backend" },
 ];
 
 const REGION_OPTIONS = [
@@ -65,9 +65,9 @@ const SOURCE_OPTIONS = [
 ];
 
 const matchTone = (score) => {
-  if (score >= 80) return "border-emerald-400/35 bg-emerald-500/15 text-emerald-300";
-  if (score >= 60) return "border-indigo-400/35 bg-indigo-500/15 text-indigo-200";
-  return "border-white/15 bg-white/[0.06] text-slate-300";
+  if (score >= 80) return "border-[#c8ff3d]/45 bg-[#c8ff3d]/15 text-[#c8ff3d]";
+  if (score >= 60) return "border-[#ff9f1c]/40 bg-[#ff9f1c]/15 text-[#ffcb7d]";
+  return "border-[#f4f4ee]/15 bg-[#f4f4ee]/[0.06] text-[#d5d8d0]";
 };
 
 const exportCsv = (jobs = []) => {
@@ -83,7 +83,7 @@ const exportCsv = (jobs = []) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `jobpilot-jobs-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `jobpilot-radar-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -109,17 +109,7 @@ export default function JobFeed({
   const [copiedId, setCopiedId] = useState(null);
 
   const runSearch = (overrides = {}) => {
-    onSearch({
-      query,
-      region,
-      location,
-      postedWithin,
-      sort,
-      source,
-      remoteOnly,
-      refresh: true,
-      ...overrides,
-    });
+    onSearch({ query, region, location, postedWithin, sort, source, remoteOnly, refresh: true, ...overrides });
   };
 
   useEffect(() => {
@@ -142,26 +132,28 @@ export default function JobFeed({
       setCopiedId(job.externalJobId);
       setTimeout(() => setCopiedId(null), 1600);
     } catch {
-      // Clipboard may be blocked on insecure origins.
+      // Clipboard may be unavailable.
     }
   };
 
   const fieldClass =
-    "rounded-xl border border-white/10 bg-slate-950/75 px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20";
+    "rounded-xl border border-[#f4f4ee]/10 bg-[#070806]/85 px-3 py-2 text-xs sm:text-sm text-[#f4f4ee] placeholder:text-[#6f776a] transition focus:border-[#c8ff3d] focus:outline-none focus:ring-2 focus:ring-[#c8ff3d]/15";
 
   const sourceEntries = Object.entries(countsBySource || {});
 
   return (
-    <section className="glass-panel rounded-2xl p-5 sm:p-6">
-      {/* Header */}
+    <section className="cockpit-panel hud-corners rounded-2xl p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
-            <Briefcase className="h-5 w-5 text-cyan-300" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#c8ff3d]">
+            MOD_03 // LIVE SCANNER
+          </span>
+          <h2 className="flex items-center gap-2 font-display text-xl font-bold text-[#f4f4ee]">
+            <Radar className="h-5 w-5 text-[#c8ff3d]" />
             Real-Time Job Radar
           </h2>
-          <p className="text-xs text-slate-400">
-            7 zero-key live feeds: Direct Greenhouse/Lever ATS, RemoteOK, WeWorkRemotely RSS, Remotive, Jobicy, Himalayas &amp; Arbeitnow.
+          <p className="text-xs text-[#8a9285]">
+            7 zero-key live feeds: Direct Greenhouse/Lever ATS, RemoteOK, WWR RSS, Remotive, Jobicy, Himalayas &amp; Arbeitnow.
           </p>
         </div>
 
@@ -169,41 +161,40 @@ export default function JobFeed({
           <button
             type="button"
             onClick={() => setLivePoll((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition ${
               livePoll
-                ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
-                : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20"
+                ? "border-[#c8ff3d] bg-[#c8ff3d]/15 text-[#c8ff3d]"
+                : "border-[#f4f4ee]/12 bg-[#070806]/60 text-[#8a9285] hover:text-[#f4f4ee]"
             }`}
           >
-            <Radio className={`h-3.5 w-3.5 ${livePoll ? "animate-pulse text-emerald-400" : ""}`} />
-            {livePoll ? "Live Auto-Sync (60s)" : "Auto-Sync Off"}
+            <Radio className={`h-3.5 w-3.5 ${livePoll ? "animate-pulse" : ""}`} />
+            {livePoll ? "AUTO-SYNC 60S" : "AUTO-SYNC OFF"}
           </button>
 
           {jobs.length > 0 && (
             <button
               type="button"
               onClick={() => exportCsv(jobs)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#f4f4ee]/12 bg-[#070806]/60 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#f4f4ee] transition hover:border-[#ff9f1c]/50 hover:text-[#ff9f1c]"
             >
-              <Download className="h-3.5 w-3.5 text-cyan-300" />
-              Export CSV
+              <Download className="h-3.5 w-3.5" />
+              CSV
             </button>
           )}
 
           {isSample ? (
-            <span className="rounded-full border border-amber-500/35 bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-200">
-              Sample Preview
+            <span className="rounded-full border border-[#ff9f1c]/40 bg-[#ff9f1c]/15 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#ff9f1c]">
+              SAMPLE
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              100% Free Live
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22e58b]/35 bg-[#22e58b]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-[#22e58b]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#22e58b]" />
+              LIVE FREE
             </span>
           )}
         </div>
       </div>
 
-      {/* Role preset chips */}
       <div className="mb-3 flex flex-wrap gap-1.5">
         {ROLE_PRESETS.map((preset) => {
           const active = query.toLowerCase() === preset.value.toLowerCase();
@@ -215,10 +206,10 @@ export default function JobFeed({
                 setQuery(preset.value);
                 runSearch({ query: preset.value });
               }}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider transition ${
                 active
-                  ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-200"
-                  : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-white"
+                  ? "border-[#c8ff3d] bg-[#c8ff3d] text-[#070806]"
+                  : "border-[#f4f4ee]/10 bg-[#070806]/60 text-[#8a9285] hover:border-[#c8ff3d]/40 hover:text-[#f4f4ee]"
               }`}
             >
               {preset.label}
@@ -227,7 +218,6 @@ export default function JobFeed({
         })}
       </div>
 
-      {/* Filter Form */}
       <form onSubmit={handleSubmit} className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
         <input
           type="text"
@@ -238,7 +228,7 @@ export default function JobFeed({
         />
 
         <div className="relative flex items-center">
-          <Globe2 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-cyan-300" />
+          <Globe2 className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#c8ff3d]" />
           <select
             value={region}
             onChange={(e) => {
@@ -249,7 +239,7 @@ export default function JobFeed({
             className={`w-full pl-8 ${fieldClass}`}
           >
             {REGION_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value} className="bg-slate-900">
+              <option key={opt.value} value={opt.value} className="bg-[#0e110c]">
                 {opt.label}
               </option>
             ))}
@@ -274,7 +264,7 @@ export default function JobFeed({
           className={fieldClass}
         >
           {FRESHNESS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-slate-900">
+            <option key={opt.value} value={opt.value} className="bg-[#0e110c]">
               {opt.label}
             </option>
           ))}
@@ -283,13 +273,12 @@ export default function JobFeed({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#c8ff3d] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] shadow-[0_8px_24px_-8px_rgba(200,255,61,0.5)] transition hover:scale-[1.02] hover:bg-[#d8ff70] active:scale-[0.98] disabled:opacity-50"
         >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-          Scan Live
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+          SCAN
         </button>
 
-        {/* Secondary filter row */}
         <select
           value={source}
           onChange={(e) => {
@@ -300,7 +289,7 @@ export default function JobFeed({
           className={`lg:col-span-2 ${fieldClass}`}
         >
           {SOURCE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-slate-900">
+            <option key={opt.value} value={opt.value} className="bg-[#0e110c]">
               {opt.label}
             </option>
           ))}
@@ -315,11 +304,11 @@ export default function JobFeed({
           }}
           className={fieldClass}
         >
-          <option value="newest" className="bg-slate-900">Sort: Newest First</option>
-          <option value="match" className="bg-slate-900">Sort: Best Match</option>
+          <option value="newest" className="bg-[#0e110c]">Sort: Newest First</option>
+          <option value="match" className="bg-[#0e110c]">Sort: Best Match</option>
         </select>
 
-        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-300">
+        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#f4f4ee]/10 bg-[#070806]/80 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-[#a8b0a2]">
           <input
             type="checkbox"
             checked={remoteOnly}
@@ -328,16 +317,15 @@ export default function JobFeed({
               setRemoteOnly(checked);
               runSearch({ remoteOnly: checked });
             }}
-            className="accent-cyan-400"
+            className="accent-[#c8ff3d]"
           />
           Remote Only
         </label>
       </form>
 
-      {/* Status + Live source counts */}
       <div className="mb-4 space-y-2">
         {message && (
-          <p className="rounded-xl border border-white/[0.08] bg-slate-950/60 px-3.5 py-2 text-xs text-slate-300">
+          <p className="rounded-xl border border-[#f4f4ee]/[0.08] bg-[#070806]/70 px-3.5 py-2 font-mono text-[11px] text-[#a8b0a2]">
             {message}
           </p>
         )}
@@ -346,25 +334,24 @@ export default function JobFeed({
             {sourceEntries.map(([src, cnt]) => (
               <span
                 key={src}
-                className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] uppercase text-slate-300"
+                className="rounded border border-[#f4f4ee]/10 bg-[#070806]/70 px-2 py-0.5 font-mono text-[10px] uppercase text-[#8a9285]"
               >
-                {src}: <strong className="text-cyan-300">{cnt}</strong>
+                {src}: <strong className="text-[#c8ff3d]">{cnt}</strong>
               </span>
             ))}
           </div>
         )}
       </div>
 
-      {/* Job Cards */}
       {loading && jobs.length === 0 ? (
         <div className="grid gap-3 md:grid-cols-2">
           {[0, 1, 2, 3].map((n) => (
-            <div key={n} className="h-36 animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.03]" />
+            <div key={n} className="h-36 animate-pulse rounded-2xl border border-[#f4f4ee]/[0.06] bg-[#f4f4ee]/[0.03]" />
           ))}
         </div>
       ) : jobs.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-400">
-          No jobs matched right now. Try switching Region to Worldwide or clicking Scan Live.
+        <p className="py-10 text-center font-mono text-xs uppercase tracking-wider text-[#8a9285]">
+          NO TARGETS FOUND — SWITCH REGION TO WORLDWIDE OR CLICK SCAN.
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -376,38 +363,38 @@ export default function JobFeed({
                 key={job.externalJobId}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, delay: Math.min(idx * 0.025, 0.25) }}
+                transition={{ duration: 0.25, delay: Math.min(idx * 0.02, 0.22) }}
               >
-                <TiltCard maxTilt={2.5} glowColor="rgba(34, 211, 238, 0.16)" className="h-full p-4">
+                <TiltCard maxTilt={2.2} glowColor="rgba(200, 255, 61, 0.12)" className="h-full p-4">
                   <div className="flex h-full flex-col justify-between gap-3">
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                             {job.isNew && (
-                              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-500/30">
+                              <span className="rounded bg-[#c8ff3d] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#070806]">
                                 NEW
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400">
-                              <Clock className="h-3 w-3 text-cyan-400" />
+                            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#8a9285]">
+                              <Clock className="h-3 w-3 text-[#ff9f1c]" />
                               {job.postedAgo || "Recently"}
                             </span>
-                            <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[9px] uppercase text-indigo-200">
+                            <span className="rounded border border-[#f4f4ee]/12 bg-[#070806]/70 px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#a8b0a2]">
                               {job.source}
                             </span>
                           </div>
-                          <h3 className="text-sm font-semibold leading-snug text-white">{job.title}</h3>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-400">
-                            <span className="font-medium text-slate-200">{job.company}</span>
+                          <h3 className="text-sm font-semibold leading-snug text-[#f4f4ee]">{job.title}</h3>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#8a9285]">
+                            <span className="font-medium text-[#f4f4ee]/85">{job.company}</span>
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3 text-cyan-400" />
+                              <MapPin className="h-3 w-3 text-[#ff9f1c]" />
                               {job.location}
                             </span>
-                            {job.salary && <span className="font-medium text-emerald-300">{job.salary}</span>}
+                            {job.salary && <span className="font-mono text-[11px] text-[#22e58b]">{job.salary}</span>}
                           </div>
                         </div>
-                        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${matchTone(job.matchScore)}`}>
+                        <span className={`shrink-0 rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold ${matchTone(job.matchScore)}`}>
                           {job.matchScore}%
                         </span>
                       </div>
@@ -415,7 +402,7 @@ export default function JobFeed({
                       {job.tags?.length > 0 && (
                         <div className="mt-2.5 flex flex-wrap gap-1.5">
                           {job.tags.slice(0, 4).map((tag) => (
-                            <span key={tag} className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-300">
+                            <span key={tag} className="rounded border border-[#f4f4ee]/10 bg-[#070806]/60 px-2 py-0.5 font-mono text-[10px] text-[#a8b0a2]">
                               {tag}
                             </span>
                           ))}
@@ -423,7 +410,7 @@ export default function JobFeed({
                       )}
 
                       {job.description && (
-                        <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                        <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#8a9285]">
                           {job.description}
                         </p>
                       )}
@@ -434,30 +421,29 @@ export default function JobFeed({
                         type="button"
                         disabled={isApplying}
                         onClick={() => onApply(job)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-cyan-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:scale-[1.03] active:scale-[0.98] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#c8ff3d] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#070806] transition hover:bg-[#d8ff70] active:scale-[0.98] disabled:opacity-50"
                       >
-                        {isApplying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-                        {isApplying ? "Applying..." : "Boost & Auto-Apply"}
+                        {isApplying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3 w-3" />}
+                        {isApplying ? "WORKING..." : "BOOST & APPLY"}
                       </button>
-
                       {job.applyUrl && (
                         <>
                           <a
                             href={job.applyUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.1]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#f4f4ee]/12 bg-[#070806]/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#f4f4ee] transition hover:border-[#ff9f1c]/50 hover:text-[#ff9f1c]"
                           >
-                            Apply
+                            OPEN
                             <ExternalLink className="h-3 w-3" />
                           </a>
                           <button
                             type="button"
                             onClick={() => handleCopy(job)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-slate-300 transition hover:bg-white/[0.08]"
+                            className="inline-flex items-center rounded-lg border border-[#f4f4ee]/10 bg-[#070806]/60 px-2.5 py-1.5 text-xs text-[#8a9285] transition hover:text-[#c8ff3d]"
                             title="Copy job link"
                           >
-                            {isCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                            {isCopied ? <Check className="h-3 w-3 text-[#c8ff3d]" /> : <Copy className="h-3 w-3" />}
                           </button>
                         </>
                       )}

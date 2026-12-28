@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { FileText, Loader2, Sparkles, UploadCloud } from "lucide-react";
+import { FileText, Loader2, ScanLine, Sparkles, UploadCloud } from "lucide-react";
 import TiltCard from "./TiltCard.jsx";
 
 export default function ResumeUpload({
@@ -36,21 +36,21 @@ export default function ResumeUpload({
   };
 
   const inputClass =
-    "w-full rounded-xl border border-white/10 bg-slate-950/65 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-indigo-400 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500/20";
+    "w-full rounded-xl border border-[#f4f4ee]/10 bg-[#070806]/80 px-3.5 py-2.5 text-sm text-[#f4f4ee] placeholder:text-[#6f776a] transition focus:border-[#c8ff3d] focus:bg-[#070806] focus:outline-none focus:ring-2 focus:ring-[#c8ff3d]/15";
 
   return (
-    <TiltCard maxTilt={3} glowColor="rgba(99, 102, 241, 0.2)" className="p-5 sm:p-6">
+    <TiltCard corners maxTilt={2.5} glowColor="rgba(200, 255, 61, 0.14)" className="p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-white">Resume Upload</h2>
-          <p className="text-xs text-slate-400">
-            Drop a PDF/DOCX resume and optionally specify your target role.
-          </p>
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff9f1c]">
+            MOD_01 // CARGO SCAN
+          </span>
+          <h2 className="font-display text-lg font-bold text-[#f4f4ee]">Resume Upload</h2>
         </div>
         {currentResume?.hasResume && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c8ff3d]/35 bg-[#c8ff3d]/10 px-3 py-1 font-mono text-[11px] font-medium text-[#c8ff3d]">
             <FileText className="h-3.5 w-3.5" />
-            {currentResume.originalName || "Resume loaded"}
+            {currentResume.originalName || "LOADED"}
           </span>
         )}
       </div>
@@ -66,19 +66,32 @@ export default function ResumeUpload({
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-9 text-center transition ${
+          className={`group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed px-4 py-9 text-center transition ${
             dragging
-              ? "border-cyan-400 bg-cyan-500/10 shadow-[0_0_32px_rgba(34,211,238,0.2)]"
-              : "border-white/15 bg-slate-950/40 hover:border-indigo-400/60 hover:bg-indigo-500/5"
+              ? "border-[#c8ff3d] bg-[#c8ff3d]/10 shadow-[0_0_32px_rgba(200,255,61,0.18)]"
+              : "border-[#f4f4ee]/15 bg-[#070806]/65 hover:border-[#c8ff3d]/60 hover:bg-[#c8ff3d]/[0.04]"
           }`}
         >
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 text-cyan-300 ring-1 ring-white/10 transition group-hover:scale-110">
-            <UploadCloud className="h-6 w-6" />
+          {(dragging || uploading || boosting) && (
+            <div
+              aria-hidden="true"
+              className="laser-scan-bar pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#c8ff3d] to-transparent shadow-[0_0_20px_#c8ff3d]"
+            />
+          )}
+
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#c8ff3d]/35 bg-[#c8ff3d]/10 text-[#c8ff3d] transition group-hover:scale-110">
+            {uploading || boosting ? (
+              <ScanLine className="h-6 w-6 animate-pulse" />
+            ) : (
+              <UploadCloud className="h-6 w-6" />
+            )}
           </div>
-          <p className="text-sm font-medium text-slate-100">
-            {selectedFile ? selectedFile.name : "Drag & drop your resume here, or click to browse"}
+          <p className="text-sm font-medium text-[#f4f4ee]">
+            {selectedFile ? selectedFile.name : "Drop PDF, DOCX, or TXT resume — or click to browse"}
           </p>
-          <p className="mt-1 text-xs text-slate-500">PDF, DOCX, or TXT • Max 5 MB</p>
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#8a9285]">
+            pdfjs-dist parser • Max 5 MB
+          </p>
           <input
             ref={fileInputRef}
             type="file"
@@ -93,7 +106,7 @@ export default function ResumeUpload({
             type="text"
             value={targetRole}
             onChange={(e) => setTargetRole(e.target.value)}
-            placeholder="Target Role (e.g. Full Stack Engineer)"
+            placeholder="Target Role (e.g. Data Analyst)"
             className={inputClass}
           />
           <input
@@ -109,20 +122,20 @@ export default function ResumeUpload({
           <button
             type="submit"
             disabled={!selectedFile || uploading}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:scale-[1.02] hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#f4f4ee] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] transition hover:scale-[1.02] hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
           >
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
-            {uploading ? "Analyzing..." : "Upload & Check ATS"}
+            {uploading ? "Scanning..." : "Upload & Scan"}
           </button>
 
           <button
             type="button"
             onClick={() => onBoost({ targetRole, jobDescription })}
             disabled={!currentResume?.hasResume || boosting}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition hover:scale-[1.02] hover:from-emerald-500 hover:to-cyan-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:scale-100"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#c8ff3d] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] shadow-[0_8px_28px_-8px_rgba(200,255,61,0.5)] transition hover:scale-[1.02] hover:bg-[#d8ff70] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
           >
             {boosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {boosting ? "Boosting..." : "Boost Resume & Export PDF"}
+            {boosting ? "Boosting..." : "Boost & Export PDF"}
           </button>
         </div>
       </form>

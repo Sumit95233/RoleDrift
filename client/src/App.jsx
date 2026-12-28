@@ -1,103 +1,141 @@
-import { useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { LayoutDashboard, Rocket, Settings as SettingsIcon, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "framer-motion";
+import { Crosshair, Radar, SlidersHorizontal, Terminal } from "lucide-react";
 import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Overview", icon: Sparkles },
-  { id: "dashboard", label: "Workspace", icon: LayoutDashboard },
-  { id: "settings", label: "Settings", icon: SettingsIcon },
+  { id: "home", label: "Flight Deck", icon: Radar },
+  { id: "dashboard", label: "Workspace", icon: Terminal },
+  { id: "settings", label: "Config", icon: SlidersHorizontal },
 ];
+
+function LiveClock() {
+  const [timeStr, setTimeStr] = useState("");
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      setTimeStr(
+        now.toLocaleTimeString("en-IN", {
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
+    };
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="hidden items-center gap-2 rounded-full border border-[#f4f4ee]/10 bg-[#0e110c]/90 px-3 py-1 font-mono text-[11px] text-[#8a9285] lg:flex">
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c8ff3d] opacity-75" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#c8ff3d]" />
+      </span>
+      <span className="text-[#f4f4ee]">{timeStr}</span>
+      <span>IST</span>
+    </div>
+  );
+}
 
 export default function App() {
   const [activePage, setActivePage] = useState("home");
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+
+  const goTo = (page) => {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-clip bg-[#04060e] text-slate-100">
-        {/* Global ambient background */}
+      <div className="relative min-h-screen overflow-x-clip bg-[#070806] text-[#f4f4ee]">
+        {/* Global Tactical Backdrop */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div className="cyber-grid absolute inset-0" />
-          <div className="aurora-blob absolute -left-32 -top-24 h-96 w-96 rounded-full bg-indigo-600/18 blur-[120px]" />
-          <div className="aurora-blob-delay absolute -right-24 top-20 h-80 w-80 rounded-full bg-cyan-500/14 blur-[110px]" />
-          <div className="aurora-blob absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-purple-600/12 blur-[120px]" />
+          <div className="radar-grid absolute inset-0" />
+          <div className="scanline-overlay absolute inset-0" />
+          <div className="beacon-blob absolute -right-40 top-10 h-[28rem] w-[28rem] rounded-full bg-[#c8ff3d]/[0.07] blur-[140px]" />
+          <div className="beacon-blob absolute -left-32 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#ff9f1c]/[0.06] blur-[140px]" />
         </div>
 
-        {/* Glassmorphic sticky header */}
-        <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#04060e]/75 backdrop-blur-xl">
+        {/* Sticky Cockpit Header */}
+        <header className="sticky top-0 z-40 border-b border-[#f4f4ee]/[0.07] bg-[#070806]/82 backdrop-blur-xl">
+          {/* Scroll-linked Acid-Lime Progress Beam */}
+          <motion.div
+            style={{ scaleX }}
+            className="h-[2px] w-full origin-left bg-gradient-to-r from-[#c8ff3d] via-[#ff9f1c] to-[#c8ff3d]"
+          />
+
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <button
               type="button"
-              onClick={() => setActivePage("home")}
-              className="group flex items-center gap-2.5 text-left"
+              onClick={() => goTo("home")}
+              className="group flex items-center gap-3 text-left"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white shadow-[0_0_24px_rgba(99,102,241,0.5)] transition group-hover:scale-105">
-                <Rocket className="h-5 w-5" />
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#c8ff3d]/50 bg-[#c8ff3d]/10 text-[#c8ff3d] shadow-[0_0_24px_rgba(200,255,61,0.2)] transition group-hover:bg-[#c8ff3d] group-hover:text-[#070806]">
+                <Crosshair className="h-5 w-5 transition-transform duration-500 group-hover:rotate-90" />
               </div>
               <div>
-                <h1 className="font-display text-base font-bold leading-none tracking-tight text-white">
-                  JobPilot <span className="text-cyan-300">AI</span>
+                <h1 className="font-display text-base font-extrabold leading-none tracking-tight text-[#f4f4ee]">
+                  JOBPILOT<span className="text-[#c8ff3d]">.AI</span>
                 </h1>
-                <p className="mt-1 hidden text-[11px] text-slate-400 sm:block">
-                  3D ATS Booster • Free Live Job Finder
+                <p className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.2em] text-[#8a9285] sm:block">
+                  ATS TELEMETRY • LIVE RADAR
                 </p>
               </div>
             </button>
 
-            <nav className="relative flex items-center gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = activePage === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActivePage(item.id);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
-                      active ? "text-white" : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="nav-active-pill"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-indigo-600/90 to-cyan-500/80 shadow-[0_4px_20px_rgba(99,102,241,0.45)]"
-                      />
-                    )}
-                    <Icon className="relative z-10 h-4 w-4" />
-                    <span className="relative z-10">{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            <div className="flex items-center gap-3">
+              <LiveClock />
+              <nav className="relative flex items-center gap-1 rounded-xl border border-[#f4f4ee]/[0.09] bg-[#0e110c]/90 p-1">
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const active = activePage === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => goTo(item.id)}
+                      className={`relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition sm:px-3.5 ${
+                        active ? "text-[#070806]" : "text-[#8a9285] hover:text-[#f4f4ee]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="cockpit-nav-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-lg bg-[#c8ff3d] shadow-[0_0_24px_rgba(200,255,61,0.4)]"
+                        />
+                      )}
+                      <Icon className="relative z-10 h-3.5 w-3.5" />
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
           </div>
         </header>
 
-        {/* Main animated view switcher */}
+        {/* Animated Page Container */}
         <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               {activePage === "home" ? (
                 <LandingHero
-                  onLaunchWorkspace={() => {
-                    setActivePage("dashboard");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  onOpenSettings={() => {
-                    setActivePage("settings");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onLaunchWorkspace={() => goTo("dashboard")}
+                  onOpenSettings={() => goTo("settings")}
                 />
               ) : activePage === "dashboard" ? (
                 <Dashboard />
@@ -108,10 +146,15 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="relative z-10 border-t border-white/[0.06] bg-[#04060e]/60 py-6 text-center text-xs text-slate-500">
+        {/* Tactical Footer */}
+        <footer className="relative z-10 border-t border-[#f4f4ee]/[0.07] bg-[#070806]/75 py-6 text-xs text-[#8a9285]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-            <span>JobPilot AI — Built with React, Vite, Tailwind CSS, Three.js &amp; Framer Motion</span>
-            <span className="font-mono text-slate-400">7 Free Live Feeds: Direct ATS • RemoteOK • WWR RSS • Remotive • Jobicy • Himalayas • Arbeitnow</span>
+            <span className="font-mono uppercase tracking-wider">
+              JOBPILOT.AI // SYS.READY
+            </span>
+            <span className="font-mono text-[11px]">
+              FEEDS: <span className="text-[#c8ff3d]">ATS</span> · REMOTEOK · WWR · REMOTIVE · JOBICY · HIMALAYAS · ARBEITNOW
+            </span>
           </div>
         </footer>
       </div>

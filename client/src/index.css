@@ -2,24 +2,32 @@
 
 @layer base {
   :root {
-    --font-display: "Space Grotesk", Inter, system-ui, sans-serif;
+    --bg-carbon: #070806;
+    --bg-panel: #0e110c;
+    --lime: #c8ff3d;
+    --amber: #ff9f1c;
+    --emerald: #22e58b;
+    --coral: #ff4d4d;
+    --bone: #f4f4ee;
+    --muted: #8a9285;
+    --font-display: "Syne", Inter, system-ui, sans-serif;
     --font-body: "Inter", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
   }
 
   html {
-    background-color: #04060e;
-    color: #f1f5f9;
+    background-color: var(--bg-carbon);
+    color: var(--bone);
     font-family: var(--font-body);
   }
 
   body {
     overflow-x: hidden;
     background:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.16), transparent 60%),
-      radial-gradient(ellipse 60% 45% at 88% 12%, rgba(34, 211, 238, 0.1), transparent 55%),
-      radial-gradient(ellipse 55% 40% at 10% 70%, rgba(139, 92, 246, 0.1), transparent 55%),
-      #04060e;
+      radial-gradient(ellipse 70% 45% at 72% 18%, rgba(200, 255, 61, 0.085), transparent 58%),
+      radial-gradient(ellipse 55% 40% at 15% 78%, rgba(255, 159, 28, 0.065), transparent 55%),
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(200, 255, 61, 0.05), transparent 60%),
+      #070806;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -31,93 +39,144 @@
   }
 }
 
-/* Subtle architectural grid */
-.cyber-grid {
+/* Precision avionics blueprint grid */
+.radar-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 100%);
+    linear-gradient(to right, rgba(200, 255, 61, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 255, 61, 0.038) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 100%);
 }
 
-/* Glass surface */
-.glass-panel {
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.68), rgba(7, 11, 24, 0.78));
+/* Subtle CRT / HUD scanline texture */
+.scanline-overlay {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 3px,
+    rgba(255, 255, 255, 0.012) 3px,
+    rgba(255, 255, 255, 0.012) 4px
+  );
+}
+
+/* Machined carbon-glass cockpit panel */
+.cockpit-panel {
+  background: linear-gradient(155deg, rgba(18, 21, 15, 0.84), rgba(9, 11, 8, 0.92));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(244, 244, 238, 0.085);
   box-shadow:
-    0 20px 50px -24px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    0 24px 60px -28px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 0 rgba(200, 255, 61, 0.08);
 }
 
-/* Animated gradient text */
-.text-gradient {
-  background: linear-gradient(110deg, #ffffff 10%, #a5b4fc 38%, #38bdf8 68%, #c084fc 100%);
+/* Corner reticle brackets for HUD signature */
+.hud-corners {
+  position: relative;
+}
+.hud-corners::before,
+.hud-corners::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(200, 255, 61, 0.55);
+  transition: width 260ms ease, height 260ms ease, border-color 260ms ease;
+}
+.hud-corners::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  border-top-left-radius: 14px;
+}
+.hud-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  border-bottom-right-radius: 14px;
+}
+.hud-corners:hover::before,
+.hud-corners:hover::after {
+  width: 22px;
+  height: 22px;
+  border-color: #c8ff3d;
+}
+
+/* Acid-lime & amber metallic kinetic headline gradient */
+.text-acid {
+  background: linear-gradient(108deg, #c8ff3d 0%, #e7ff96 36%, #ff9f1c 74%, #c8ff3d 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer-flow 8s linear infinite;
+  animation: lime-flow 7s linear infinite;
 }
 
-@keyframes shimmer-flow {
+@keyframes lime-flow {
   0% { background-position: 0% center; }
   100% { background-position: 220% center; }
 }
 
-@keyframes aurora-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(28px, -22px, 0) scale(1.08); }
+/* Vertical laser scan inside Resume Dropzone */
+@keyframes laser-scan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(340%); opacity: 0; }
+}
+.laser-scan-bar {
+  animation: laser-scan 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.aurora-blob {
-  animation: aurora-drift 14s ease-in-out infinite;
-  will-change: transform;
-}
-
-.aurora-blob-delay {
-  animation: aurora-drift 18s ease-in-out -6s infinite reverse;
-  will-change: transform;
-}
-
-@keyframes marquee-x {
+/* Airport departure board ticker */
+@keyframes ticker-scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
-
-.marquee-track {
+.ticker-track {
   display: flex;
   width: max-content;
-  animation: marquee-x 28s linear infinite;
+  animation: ticker-scroll 34s linear infinite;
 }
-
-.marquee-track:hover {
+.ticker-track:hover {
   animation-play-state: paused;
 }
 
-/* Custom thin scrollbar */
+/* Subtle phosphor glow drift */
+@keyframes beacon-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-24px, 18px, 0) scale(1.06); }
+}
+.beacon-blob {
+  animation: beacon-drift 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Custom thin carbon scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #060914;
+  background: #070806;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.35);
+  background: rgba(200, 255, 61, 0.28);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.6);
+  background: rgba(200, 255, 61, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora-blob,
-  .aurora-blob-delay,
-  .text-gradient,
-  .marquee-track {
+  .text-acid,
+  .laser-scan-bar,
+  .ticker-track,
+  .beacon-blob {
     animation: none !important;
   }
 }

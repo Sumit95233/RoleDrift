@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
+/**
+ * Tactical 3D Job-Radar Flight Deck:
+ * Undulating topographic grid, 360° phosphor radar sweep beam,
+ * vertical target lock beacons, and animated curving flight trajectories.
+ */
 export default function HeroScene3D({ className = "" }) {
   const containerRef = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -24,154 +29,231 @@ export default function HeroScene3D({ className = "" }) {
       return;
     }
 
-    const width = container.clientWidth || 560;
-    const height = container.clientHeight || 460;
+    const width = container.clientWidth || 620;
+    const height = container.clientHeight || 500;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0, 7.6);
+    scene.fog = new THREE.FogExp2(0x070806, 0.055);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0x94a3b8, 0.7);
-    scene.add(ambient);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 4.9, 8.6);
+    camera.lookAt(0, -0.35, 0);
 
-    const keyLight = new THREE.PointLight(0x6366f1, 28, 25);
-    keyLight.position.set(4.5, 4, 5);
-    scene.add(keyLight);
+    const rig = new THREE.Group();
+    scene.add(rig);
 
-    const rimLight = new THREE.PointLight(0x22d3ee, 24, 25);
-    rimLight.position.set(-4.5, -3.5, 4);
-    scene.add(rimLight);
-
-    const magentaLight = new THREE.PointLight(0xc084fc, 16, 20);
-    magentaLight.position.set(0, -4, -3);
-    scene.add(magentaLight);
-
-    // Main rotating group
-    const rootGroup = new THREE.Group();
-    scene.add(rootGroup);
-
-    // 1. Inner faceted glass/metallic core
-    const coreGeo = new THREE.IcosahedronGeometry(1.38, 1);
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: 0x312e81,
-      emissive: 0x1e1b4b,
-      emissiveIntensity: 0.6,
-      metalness: 0.55,
-      roughness: 0.22,
-      clearcoat: 1,
-      clearcoatRoughness: 0.15,
-      flatShading: true,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    rootGroup.add(coreMesh);
-
-    // 2. Outer glowing geodesic wireframe shell
-    const wireGeo = new THREE.IcosahedronGeometry(1.88, 1);
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+    // 1. Undulating 3D Topographic Wireframe Terrain
+    const terrainGeo = new THREE.PlaneGeometry(14, 14, 38, 38);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position;
+    const baseY = new Float32Array(posAttr.count);
+    for (let i = 0; i < posAttr.count; i += 1) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      const dist = Math.hypot(x, z);
+      const wave =
+        (Math.sin(x * 0.6) * Math.cos(z * 0.6) * 0.42 +
+          Math.sin(dist * 1.1) * 0.18) *
+        Math.max(0.18, 1 - dist / 9.2);
+      posAttr.setY(i, wave - 0.8);
+      baseY[i] = wave - 0.8;
+    }
+    const terrainMat = new THREE.MeshBasicMaterial({
+      color: 0xc8ff3d,
       wireframe: true,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.14,
     });
-    const wireMesh = new THREE.Mesh(wireGeo, wireMat);
-    rootGroup.add(wireMesh);
+    const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+    rig.add(terrain);
 
-    // 3. Precision orbital rings (representing AI matching pipelines)
-    const ring1Geo = new THREE.TorusGeometry(2.55, 0.022, 16, 120);
-    const ring1Mat = new THREE.MeshBasicMaterial({
-      color: 0x818cf8,
-      transparent: true,
-      opacity: 0.65,
-    });
-    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.set(Math.PI / 2.6, 0.25, 0);
-    rootGroup.add(ring1);
-
-    const ring2Geo = new THREE.TorusGeometry(3.05, 0.015, 16, 140);
-    const ring2Mat = new THREE.MeshBasicMaterial({
-      color: 0x22d3ee,
-      transparent: true,
-      opacity: 0.42,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.set(-Math.PI / 3.1, 0.6, 0.4);
-    rootGroup.add(ring2);
-
-    const ring3Geo = new THREE.TorusGeometry(2.15, 0.014, 12, 100);
-    const ring3Mat = new THREE.MeshBasicMaterial({
-      color: 0xc084fc,
-      transparent: true,
-      opacity: 0.45,
-    });
-    const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
-    ring3.rotation.set(0.85, -0.7, 0.2);
-    rootGroup.add(ring3);
-
-    // 4. Orbiting job-node satellites
-    const nodeGeo = new THREE.OctahedronGeometry(0.11, 0);
-    const nodeColors = [0x22d3ee, 0x34d399, 0xa5b4fc, 0xc084fc, 0xfbbf24];
-    const satellites = [];
-    for (let i = 0; i < 10; i += 1) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: nodeColors[i % nodeColors.length],
-        emissive: nodeColors[i % nodeColors.length],
-        emissiveIntensity: 0.75,
-        metalness: 0.4,
-        roughness: 0.2,
+    // 2. Concentric Radar Range Rings
+    const ringRadii = [1.5, 2.75, 4.0, 5.2];
+    ringRadii.forEach((r, idx) => {
+      const rGeo = new THREE.RingGeometry(r - 0.018, r + 0.018, 96);
+      rGeo.rotateX(-Math.PI / 2);
+      const rMat = new THREE.MeshBasicMaterial({
+        color: idx % 2 === 0 ? 0xc8ff3d : 0xff9f1c,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: idx === 1 ? 0.42 : 0.22,
       });
-      const mesh = new THREE.Mesh(nodeGeo, mat);
-      const radius = 2.35 + (i % 3) * 0.42;
-      const angle = (i / 10) * Math.PI * 2;
-      const inclination = (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 4) * 0.16);
-      satellites.push({ mesh, radius, angle, speed: 0.22 + (i % 4) * 0.07, inclination });
-      rootGroup.add(mesh);
+      const ring = new THREE.Mesh(rGeo, rMat);
+      ring.position.y = -0.52;
+      rig.add(ring);
+    });
+
+    // Crosshair axis lines on radar floor
+    const axisMat = new THREE.LineBasicMaterial({
+      color: 0xf4f4ee,
+      transparent: true,
+      opacity: 0.12,
+    });
+    for (const angle of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
+      const pts = [
+        new THREE.Vector3(Math.cos(angle) * -5.4, -0.51, Math.sin(angle) * -5.4),
+        new THREE.Vector3(Math.cos(angle) * 5.4, -0.51, Math.sin(angle) * 5.4),
+      ];
+      rig.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), axisMat));
     }
 
-    // 5. Starfield / neural dust particles
-    const particleCount = 420;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const palette = [
-      new THREE.Color(0x6366f1),
-      new THREE.Color(0x22d3ee),
-      new THREE.Color(0xc084fc),
-      new THREE.Color(0xe2e8f0),
-    ];
-
-    for (let i = 0; i < particleCount; i += 1) {
-      const r = 3.2 + Math.random() * 5.2;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-
-      const c = palette[i % palette.length];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
+    // 3. Rotating 360° Phosphor Radar Sweep Wedge
+    const sweepGeo = new THREE.CircleGeometry(5.18, 48, 0, Math.PI / 3.4);
+    sweepGeo.rotateX(-Math.PI / 2);
+    const sweepColors = [];
+    const sPos = sweepGeo.attributes.position;
+    for (let i = 0; i < sPos.count; i += 1) {
+      const x = sPos.getX(i);
+      const z = sPos.getZ(i);
+      const ang = Math.atan2(-z, x);
+      const intensity = Math.max(0, Math.min(1, ang / (Math.PI / 3.4)));
+      const col = new THREE.Color(0xc8ff3d).multiplyScalar(0.08 + intensity * 0.65);
+      sweepColors.push(col.r, col.g, col.b);
     }
-
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    starGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    const starMat = new THREE.PointsMaterial({
-      size: 0.045,
+    sweepGeo.setAttribute("color", new THREE.Float32BufferAttribute(sweepColors, 3));
+    const sweepMat = new THREE.MeshBasicMaterial({
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    const stars = new THREE.Points(starGeo, starMat);
-    scene.add(stars);
+    const sweepMesh = new THREE.Mesh(sweepGeo, sweepMat);
+    sweepMesh.position.y = -0.49;
+    rig.add(sweepMesh);
 
-    // Smooth pointer parallax
+    // Leading sharp edge of radar beam
+    const leadLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, -0.47, 0),
+      new THREE.Vector3(5.2, -0.47, 0),
+    ]);
+    const leadLineMat = new THREE.LineBasicMaterial({ color: 0xc8ff3d, transparent: true, opacity: 0.9 });
+    const leadLine = new THREE.Line(leadLineGeo, leadLineMat);
+    sweepMesh.add(leadLine);
+
+    // 4. Central Resume Core Hub Beacon
+    const hubGeo = new THREE.OctahedronGeometry(0.46, 0);
+    const hubMat = new THREE.MeshBasicMaterial({ color: 0xc8ff3d, wireframe: false });
+    const hubMesh = new THREE.Mesh(hubGeo, hubMat);
+    hubMesh.position.set(0, 0.45, 0);
+    rig.add(hubMesh);
+
+    const hubShellGeo = new THREE.OctahedronGeometry(0.72, 0);
+    const hubShellMat = new THREE.MeshBasicMaterial({
+      color: 0xff9f1c,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.72,
+    });
+    const hubShell = new THREE.Mesh(hubShellGeo, hubShellMat);
+    hubShell.position.set(0, 0.45, 0);
+    rig.add(hubShell);
+
+    // 5. Global Target Lock Pillars + Animated Flight Trajectory Arcs
+    const targets = [
+      { pos: [3.2, -0.5, -1.6], h: 1.5, color: 0xc8ff3d },   // India / APAC lock
+      { pos: [-3.4, -0.5, -1.1], h: 1.9, color: 0xff9f1c },  // USA lock
+      { pos: [-1.4, -0.5, -3.5], h: 1.3, color: 0x22e58b },  // Europe / UK lock
+      { pos: [2.4, -0.5, 2.3], h: 1.2, color: 0xff9f1c },    // Singapore lock
+      { pos: [-2.6, -0.5, 2.5], h: 1.65, color: 0xc8ff3d },  // Remote global lock
+      { pos: [0.6, -0.5, 3.6], h: 1.1, color: 0x22e58b },    // Fresh ATS role
+      { pos: [4.2, -0.5, 0.6], h: 1.35, color: 0xff9f1c },   // Fresh RSS role
+    ];
+
+    const arcs = [];
+    const diamondGeo = new THREE.OctahedronGeometry(0.16, 0);
+    const ringPingGeo = new THREE.RingGeometry(0.22, 0.28, 32);
+    ringPingGeo.rotateX(-Math.PI / 2);
+
+    targets.forEach((tgt, i) => {
+      const [tx, ty, tz] = tgt.pos;
+      const top = new THREE.Vector3(tx, ty + tgt.h, tz);
+
+      // Vertical signal stem
+      const stemGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(tx, ty, tz),
+        top,
+      ]);
+      const stemMat = new THREE.LineBasicMaterial({ color: tgt.color, transparent: true, opacity: 0.72 });
+      rig.add(new THREE.Line(stemGeo, stemMat));
+
+      // Floating target diamond
+      const dMesh = new THREE.Mesh(diamondGeo, new THREE.MeshBasicMaterial({ color: tgt.color }));
+      dMesh.position.copy(top);
+      rig.add(dMesh);
+
+      // Base pulse ring
+      const ping = new THREE.Mesh(
+        ringPingGeo,
+        new THREE.MeshBasicMaterial({
+          color: tgt.color,
+          transparent: true,
+          opacity: 0.7,
+          side: THREE.DoubleSide,
+        })
+      );
+      ping.position.set(tx, ty + 0.03, tz);
+      rig.add(ping);
+
+      // Great-circle Bezier trajectory arc from hub to target
+      const start = new THREE.Vector3(0, 0.45, 0);
+      const mid = new THREE.Vector3(tx * 0.5, Math.max(tgt.h + 1.55, 2.2), tz * 0.5);
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, top);
+      const curvePts = curve.getPoints(44);
+      const arcGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
+      const arcMat = new THREE.LineBasicMaterial({
+        color: tgt.color,
+        transparent: true,
+        opacity: 0.26,
+      });
+      rig.add(new THREE.Line(arcGeo, arcMat));
+
+      // Traveling luminous pulse bead along the arc
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(0.085, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xf4f4ee })
+      );
+      rig.add(pulse);
+
+      arcs.push({ curve, pulse, ping, diamond: dMesh, offset: i * 0.145, speed: 0.22 + (i % 3) * 0.06, baseH: ty + tgt.h });
+    });
+
+    // 6. Floating Tactical Telemetry Particles
+    const starCount = 260;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    const palette = [new THREE.Color(0xc8ff3d), new THREE.Color(0xff9f1c), new THREE.Color(0xf4f4ee)];
+    for (let i = 0; i < starCount; i += 1) {
+      starPos[i * 3] = (Math.random() - 0.5) * 16;
+      starPos[i * 3 + 1] = Math.random() * 6 - 0.5;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 16;
+      const c = palette[i % palette.length];
+      starCol[i * 3] = c.r;
+      starCol[i * 3 + 1] = c.g;
+      starCol[i * 3 + 2] = c.b;
+    }
+    const starsGeo = new THREE.BufferGeometry();
+    starsGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    starsGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
+    const stars = new THREE.Points(
+      starsGeo,
+      new THREE.PointsMaterial({
+        size: 0.06,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    rig.add(stars);
+
+    // Smooth gimbal parallax
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (e) => {
       const rect = container.getBoundingClientRect();
@@ -185,26 +267,19 @@ export default function HeroScene3D({ className = "" }) {
     container.addEventListener("pointermove", onPointerMove, { passive: true });
     container.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
-    // Resize observer
-    const onResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || 560;
-      const h = container.clientHeight || 460;
+    const ro = new ResizeObserver(() => {
+      const w = container.clientWidth || 620;
+      const h = container.clientHeight || 500;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    };
-    const ro = new ResizeObserver(onResize);
+    });
     ro.observe(container);
 
-    // Pause when offscreen or tab hidden
     let isVisible = true;
-    const io = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 }
-    );
+    const io = new IntersectionObserver((entries) => {
+      isVisible = entries[0]?.isIntersecting ?? true;
+    }, { threshold: 0.05 });
     io.observe(container);
 
     const onVisibility = () => {
@@ -212,7 +287,6 @@ export default function HeroScene3D({ className = "" }) {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Animation loop
     let rafId = 0;
     const clock = new THREE.Clock();
 
@@ -223,30 +297,39 @@ export default function HeroScene3D({ className = "" }) {
         pointer.x += (pointer.tx - pointer.x) * 0.05;
         pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-        rootGroup.rotation.y = t * 0.16 + pointer.x * 0.45;
-        rootGroup.rotation.x = Math.sin(t * 0.25) * 0.1 + pointer.y * 0.35;
+        rig.rotation.y = Math.sin(t * 0.14) * 0.18 + pointer.x * 0.32;
+        rig.rotation.x = pointer.y * 0.12;
 
-        coreMesh.rotation.z = t * 0.14;
-        wireMesh.rotation.y = -t * 0.22;
-        wireMesh.rotation.x = t * 0.12;
+        // Sweep radar beam 360°
+        sweepMesh.rotation.y = -t * 0.9;
 
-        ring1.rotation.z = t * 0.35;
-        ring2.rotation.z = -t * 0.26;
-        ring3.rotation.y = t * 0.4;
+        // Subtle breathing terrain
+        for (let i = 0; i < posAttr.count; i += 1) {
+          const x = posAttr.getX(i);
+          const z = posAttr.getZ(i);
+          posAttr.setY(i, baseY[i] + Math.sin(t * 1.1 + x * 0.55 + z * 0.45) * 0.08);
+        }
+        posAttr.needsUpdate = true;
 
-        for (const sat of satellites) {
-          const a = sat.angle + t * sat.speed;
-          sat.mesh.position.set(
-            Math.cos(a) * sat.radius,
-            Math.sin(a * 1.1) * Math.sin(sat.inclination) * sat.radius * 0.65,
-            Math.sin(a) * sat.radius
-          );
-          sat.mesh.rotation.x = t * 1.1;
-          sat.mesh.rotation.y = t * 0.9;
+        // Hub rotation
+        hubMesh.rotation.y = t * 0.9;
+        hubMesh.rotation.x = t * 0.45;
+        hubShell.rotation.y = -t * 0.55;
+        hubShell.rotation.z = t * 0.35;
+
+        // Update traveling arc pulses & base pings
+        for (const a of arcs) {
+          const u = (t * a.speed + a.offset) % 1;
+          a.curve.getPoint(u, a.pulse.position);
+          a.diamond.rotation.y = t * 1.8;
+          a.diamond.position.y = a.baseH + Math.sin(t * 2.4 + a.offset * 10) * 0.08;
+
+          const pScale = 1 + ((t * 0.8 + a.offset * 4) % 1) * 1.8;
+          a.ping.scale.set(pScale, pScale, 1);
+          a.ping.material.opacity = Math.max(0, 0.72 * (1 - ((t * 0.8 + a.offset * 4) % 1)));
         }
 
-        stars.rotation.y = -t * 0.03 + pointer.x * 0.08;
-        stars.rotation.x = pointer.y * 0.06;
+        stars.rotation.y = t * 0.025;
       }
 
       renderer.render(scene, camera);
@@ -267,7 +350,6 @@ export default function HeroScene3D({ className = "" }) {
       document.removeEventListener("visibilitychange", onVisibility);
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerleave", onPointerLeave);
-
       scene.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
@@ -276,17 +358,15 @@ export default function HeroScene3D({ className = "" }) {
         }
       });
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     };
   }, []);
 
   if (fallback) {
     return (
       <div className={`relative flex items-center justify-center ${className}`}>
-        <div className="h-64 w-64 rounded-full bg-gradient-to-br from-indigo-500/35 via-cyan-400/20 to-purple-500/35 blur-2xl" />
-        <div className="absolute h-52 w-52 rounded-full border border-indigo-400/40 shadow-[0_0_80px_rgba(99,102,241,0.35)]" />
+        <div className="h-64 w-64 rounded-full border border-[#c8ff3d]/40 shadow-[0_0_90px_rgba(200,255,61,0.2)]" />
+        <div className="absolute h-40 w-40 rounded-full border border-[#ff9f1c]/45" />
       </div>
     );
   }
@@ -294,8 +374,8 @@ export default function HeroScene3D({ className = "" }) {
   return (
     <div
       ref={containerRef}
-      className={`relative cursor-grab active:cursor-grabbing ${className}`}
-      aria-label="Interactive 3D JobPilot AI orbital visualization"
+      className={`relative cursor-crosshair ${className}`}
+      aria-label="Interactive 3D JobPilot tactical radar deck"
     />
   );
 }

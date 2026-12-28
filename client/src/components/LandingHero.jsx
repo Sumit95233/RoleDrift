@@ -1,14 +1,14 @@
 import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Bot,
-  Briefcase,
-  CheckCircle2,
-  ClipboardList,
-  FileText,
-  Globe,
+  Crosshair,
+  FileCheck2,
+  Globe2,
+  Radar,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Zap,
 } from "lucide-react";
@@ -17,256 +17,263 @@ import AnimatedCounter from "./AnimatedCounter.jsx";
 
 const HeroScene3D = lazy(() => import("./HeroScene3D.jsx"));
 
-const MARQUEE_ITEMS = [
-  "REMOTIVE • ZERO KEY",
-  "ARBEITNOW • LIVE ATS",
-  "JOBICY • REMOTE GLOBAL",
-  "HIMALAYAS • SALARY TAGS",
-  "PLAYWRIGHT PDF EXPORT",
-  "AI ATS DIFF ENGINE",
-  "MONGODB TRACKER",
-  "100% RESPONSIVE UI",
+const DEPARTURE_TICKER = [
+  { code: "BLR", label: "RAZORPAY · GREENHOUSE ATS", status: "LIVE" },
+  { code: "IND", label: "DATABRICKS · DATA & AI", status: "SYNCED" },
+  { code: "BLR", label: "MEESHO · LEVER BOARD", status: "LIVE" },
+  { code: "USA", label: "HIMALAYAS · REMOTE FEED", status: "ZERO-KEY" },
+  { code: "GLB", label: "REMOTEOK · JSON STREAM", status: "REAL-TIME" },
+  { code: "GLB", label: "WEWORKREMOTELY · RSS", status: "LIVE" },
+  { code: "EU", label: "ARBEITNOW · ATS FEED", status: "FREE" },
+  { code: "APAC", label: "JOBICY · GEO API", status: "LIVE" },
 ];
 
-const FEATURES = [
+const BENTO_FEATURES = [
   {
+    tag: "MOD_01 // PARSER",
     icon: Sparkles,
-    title: "AI ATS Resume Booster",
-    desc: "Upload PDF or DOCX, inspect missing keywords, and view crisp before-vs-after rewrite diffs with projected ATS lift.",
-    accent: "from-indigo-500 to-violet-500",
-    glow: "rgba(99, 102, 241, 0.25)",
-    badge: "Zero Hallucination",
+    title: "Role-Aware ATS Telemetry",
+    desc: "Extracts real sections via pdfjs-dist, benchmarks against curated Data, AI/ML, Full-Stack & DevOps keyword banks, and reveals honest before/after diffs.",
+    accent: "text-[#c8ff3d] border-[#c8ff3d]/35 bg-[#c8ff3d]/10",
+    glow: "rgba(200, 255, 61, 0.16)",
+    span: "md:col-span-7",
   },
   {
-    icon: Globe,
-    title: "7x Free Real-Time Feeds",
-    desc: "Aggregates Direct Greenhouse/Lever ATS, RemoteOK, WWR RSS, Remotive, Jobicy, Himalayas & Arbeitnow with country, region & freshness filters.",
-    accent: "from-cyan-500 to-blue-500",
-    glow: "rgba(34, 211, 238, 0.22)",
-    badge: "No API Key",
+    tag: "MOD_02 // PDF",
+    icon: FileCheck2,
+    title: "Single-Column A4 Export",
+    desc: "Clean executive PDF exported via Chrome/Edge headless—zero table traps, zero extra downloads.",
+    accent: "text-[#ff9f1c] border-[#ff9f1c]/35 bg-[#ff9f1c]/10",
+    glow: "rgba(255, 159, 28, 0.16)",
+    span: "md:col-span-5",
   },
   {
-    icon: FileText,
-    title: "Clean ATS PDF Generator",
-    desc: "Exports tailored, single-column recruiter-ready PDFs directly through headless Chromium for every target role.",
-    accent: "from-emerald-500 to-teal-500",
-    glow: "rgba(16, 185, 129, 0.22)",
-    badge: "Instant Export",
+    tag: "MOD_03 // RADAR",
+    icon: Globe2,
+    title: "Country, Region & Freshness Radar",
+    desc: "Filter live releases across India, USA, UK, Canada, Germany, Europe, APAC, UAE & Remote Worldwide down to the last 1 hour.",
+    accent: "text-[#22e58b] border-[#22e58b]/35 bg-[#22e58b]/10",
+    glow: "rgba(34, 229, 139, 0.15)",
+    span: "md:col-span-5",
   },
   {
-    icon: ClipboardList,
-    title: "Smart Apply Tracker",
-    desc: "Track statuses from queued to offer, inspect expandable Playwright run logs, and download role-matched resumes anytime.",
-    accent: "from-fuchsia-500 to-pink-500",
-    glow: "rgba(217, 70, 239, 0.22)",
-    badge: "Full History",
+    tag: "MOD_04 // LOGS",
+    icon: Bot,
+    title: "Assisted Flight Apply & Tracker",
+    desc: "Launches Chromium/Chrome to fill standard fields, pauses cleanly at login/CAPTCHA gates, and records every ATS score & PDF inside MongoDB.",
+    accent: "text-[#f4f4ee] border-[#f4f4ee]/25 bg-[#f4f4ee]/10",
+    glow: "rgba(200, 255, 61, 0.12)",
+    span: "md:col-span-7",
   },
 ];
 
-const STEPS = [
+const PHASES = [
   {
-    num: "01",
-    title: "Upload & Analyze",
-    desc: "Drop your resume PDF/DOCX and target role. Get an instant baseline ATS score and keyword gap breakdown.",
-    icon: FileText,
+    phase: "PHASE 01",
+    title: "Scan Cargo (Resume)",
+    desc: "Drop your PDF/DOCX onto the scan pad. Extract structured experience, skills & contact metadata instantly.",
+    icon: Crosshair,
   },
   {
-    num: "02",
-    title: "Boost & Match Free Jobs",
-    desc: "Tailor bullets with AI diffs, export a clean PDF, and pull live jobs from 4 zero-key public APIs ranked by fit.",
+    phase: "PHASE 02",
+    title: "Lock Free Targets",
+    desc: "Sweep 7 live feeds simultaneously, dial in country + freshness filters, and rank by exact resume match.",
+    icon: Radar,
+  },
+  {
+    phase: "PHASE 03",
+    title: "Boost, Export & Track",
+    desc: "Generate a clean tailored A4 PDF, export CSV shortlists, and track every stage from Queued to Offer.",
     icon: Zap,
   },
-  {
-    num: "03",
-    title: "Assist & Track Progress",
-    desc: "Trigger assisted Playwright form fills (pausing cleanly for login/CAPTCHA) and track every application status.",
-    icon: Bot,
-  },
 ];
 
-const containerVariants = {
+const stagger = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.08 } },
 };
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
+const rise = {
+  hidden: { opacity: 0, y: 22 },
   show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export default function LandingHero({ onLaunchWorkspace, onOpenSettings }) {
   return (
-    <div className="space-y-20 pb-10">
-      {/* HERO SECTION */}
-      <section className="relative grid min-h-[78vh] items-center gap-10 pt-4 lg:grid-cols-12 lg:gap-8">
+    <div className="space-y-20 pb-12">
+      {/* TACTICAL HERO */}
+      <section className="relative grid min-h-[79vh] items-center gap-10 pt-4 lg:grid-cols-12 lg:gap-6">
         <motion.div
-          variants={containerVariants}
+          variants={stagger}
           initial="hidden"
           animate="show"
           className="relative z-10 space-y-6 lg:col-span-6"
         >
-          <motion.div variants={itemVariants}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-medium text-indigo-200 shadow-[0_0_24px_rgba(99,102,241,0.2)]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              7 Free Live Feeds • Direct ATS • Zero Key
-            </span>
+          <motion.div variants={rise} className="inline-flex items-center gap-2.5 rounded-full border border-[#c8ff3d]/30 bg-[#c8ff3d]/[0.07] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c8ff3d]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c8ff3d]" />
+            SYS.ONLINE // 7 LIVE FEEDS • ₹0 KEY
           </motion.div>
 
           <motion.h1
-            variants={itemVariants}
-            className="text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-5xl xl:text-6xl"
+            variants={rise}
+            className="text-4xl font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-[#f4f4ee] sm:text-6xl xl:text-[4.25rem]"
           >
-            Land Faster With{" "}
-            <span className="text-gradient">3D AI Career Precision</span>
+            Pilot Your <br />
+            <span className="text-acid">Next Offer</span>
           </motion.h1>
 
           <motion.p
-            variants={itemVariants}
-            className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
+            variants={rise}
+            className="max-w-lg text-sm leading-relaxed text-[#a8b0a2] sm:text-base"
           >
-            Upload your resume, boost ATS scores with honest before-vs-after diffs, discover live jobs
-            from free public boards, and track every application in one ultra-smooth workspace.
+            A tactical ATS command center built for speed. Scan your resume, lock onto newly
+            released roles across 7 free public feeds &amp; direct company ATS boards, export clean
+            A4 PDFs, and log every mission.
           </motion.p>
 
-          <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-3 pt-1">
+          <motion.div variants={rise} className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={onLaunchWorkspace}
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_36px_-10px_rgba(99,102,241,0.7)] transition hover:scale-[1.02] hover:shadow-[0_16px_44px_-10px_rgba(34,211,238,0.65)] active:scale-[0.98]"
+              className="group inline-flex items-center gap-2 rounded-xl bg-[#c8ff3d] px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] shadow-[0_14px_40px_-10px_rgba(200,255,61,0.55)] transition hover:scale-[1.03] hover:bg-[#d8ff70] active:scale-[0.98]"
             >
-              Launch Workspace
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Launch Cockpit
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </button>
 
             <button
               type="button"
               onClick={onOpenSettings}
-              className="glass-panel inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:text-white"
+              className="cockpit-panel inline-flex items-center gap-2 rounded-xl px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#f4f4ee] transition hover:border-[#ff9f1c]/50 hover:text-[#ff9f1c]"
             >
-              <ShieldCheck className="h-4 w-4 text-cyan-300" />
-              Configure Rules
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              Flight Rules
             </button>
           </motion.div>
 
-          {/* Compact stats bar */}
+          {/* Telemetry Readout Strip */}
           <motion.div
-            variants={itemVariants}
-            className="grid max-w-lg grid-cols-3 gap-4 border-t border-white/[0.08] pt-6"
+            variants={rise}
+            className="grid max-w-lg grid-cols-3 gap-4 border-t border-[#f4f4ee]/[0.09] pt-6"
           >
             <div>
-              <div className="font-display text-2xl font-bold text-white sm:text-3xl">
-                <AnimatedCounter value={7} suffix="+" />
+              <div className="font-mono text-2xl font-bold text-[#c8ff3d] sm:text-3xl">
+                0<AnimatedCounter value={7} />
               </div>
-              <p className="text-xs text-slate-400">Free Job Feeds</p>
+              <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8a9285]">
+                Live Feeds
+              </div>
             </div>
             <div>
-              <div className="font-display text-2xl font-bold text-emerald-300 sm:text-3xl">
+              <div className="font-mono text-2xl font-bold text-[#ff9f1c] sm:text-3xl">
                 ₹<AnimatedCounter value={0} />
               </div>
-              <p className="text-xs text-slate-400">API Key Cost</p>
+              <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8a9285]">
+                API Cost
+              </div>
             </div>
             <div>
-              <div className="font-display text-2xl font-bold text-cyan-300 sm:text-3xl">
-                <AnimatedCounter value={60} suffix="fps" />
+              <div className="font-mono text-2xl font-bold text-[#f4f4ee] sm:text-3xl">
+                <AnimatedCounter value={360} suffix="°" />
               </div>
-              <p className="text-xs text-slate-400">3D WebGL Motion</p>
+              <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8a9285]">
+                3D Radar
+              </div>
             </div>
           </motion.div>
         </motion.div>
 
-        {/* Right Column: Live 3D Orbital Canvas + Floating HUD Cards */}
+        {/* Right: 3D Radar Terrain Deck */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
+          initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex min-h-[380px] items-center justify-center sm:min-h-[450px] lg:col-span-6 lg:min-h-[520px]"
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="hud-corners relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-3xl border border-[#f4f4ee]/[0.08] bg-[#0b0d09]/65 sm:min-h-[460px] lg:col-span-6 lg:min-h-[520px]"
         >
-          {/* Ambient radial glow behind canvas */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-indigo-600/25 via-cyan-500/15 to-purple-600/25 blur-3xl"
-          />
-
           <Suspense
             fallback={
-              <div className="flex h-[380px] w-full items-center justify-center">
-                <div className="h-44 w-44 animate-pulse rounded-full bg-indigo-500/20 blur-2xl" />
+              <div className="flex h-[420px] w-full items-center justify-center">
+                <div className="h-36 w-36 animate-pulse rounded-full border border-[#c8ff3d]/30" />
               </div>
             }
           >
-            <HeroScene3D className="h-[380px] w-full sm:h-[450px] lg:h-[520px]" />
+            <HeroScene3D className="h-[380px] w-full sm:h-[460px] lg:h-[520px]" />
           </Suspense>
 
-          {/* Floating HUD Card 1 — ATS Score Lift */}
+          {/* Top-left coordinate stamp */}
+          <div className="pointer-events-none absolute left-4 top-4 rounded-lg border border-[#f4f4ee]/10 bg-[#070806]/75 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-[#8a9285] backdrop-blur-md">
+            <span className="text-[#c8ff3d]">RADAR</span> · SWEEP 360° · ACTIVE
+          </div>
+
+          {/* Floating telemetry card — bottom-left */}
           <motion.div
-            animate={{ y: [0, -10, 0] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            className="glass-panel pointer-events-none absolute left-1 top-6 hidden rounded-2xl px-4 py-3 sm:block"
+            animate={{ y: [0, -7, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            className="cockpit-panel pointer-events-none absolute bottom-4 left-4 hidden rounded-xl px-3.5 py-2.5 sm:block"
           >
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-300">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-              ATS Score Lift
+            <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#8a9285]">
+              ATS LIFT TELEMETRY
             </div>
             <div className="mt-1 flex items-baseline gap-2 font-mono">
-              <span className="text-sm text-amber-300 line-through">68%</span>
-              <ArrowRight className="h-3 w-3 text-slate-500" />
-              <span className="text-lg font-bold text-emerald-300">92%</span>
+              <span className="text-xs text-[#ff9f1c] line-through">56%</span>
+              <span className="text-[#8a9285]">→</span>
+              <span className="text-base font-bold text-[#c8ff3d]">74%+</span>
             </div>
           </motion.div>
 
-          {/* Floating HUD Card 2 — Live Free Job Match */}
+          {/* Floating telemetry card — bottom-right */}
           <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 6.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            className="glass-panel pointer-events-none absolute bottom-6 right-1 hidden rounded-2xl px-4 py-3 sm:block"
+            animate={{ y: [0, 7, 0] }}
+            transition={{ duration: 5.8, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+            className="cockpit-panel pointer-events-none absolute bottom-4 right-4 hidden rounded-xl px-3.5 py-2.5 sm:block"
           >
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-300">
-              <Briefcase className="h-3.5 w-3.5 text-cyan-300" />
-              Live Match Found
+            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-[#22e58b]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#22e58b]" />
+              TARGET LOCKED
             </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-white">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Full Stack • Remote</span>
-              <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
-                94%
-              </span>
+            <div className="mt-1 font-mono text-xs text-[#f4f4ee]">
+              RAZORPAY · BLR · <span className="text-[#ff9f1c]">36m</span>
             </div>
           </motion.div>
         </motion.div>
       </section>
 
-      {/* MARQUEE STRIP */}
-      <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.02] py-3.5">
-        <div className="marquee-track gap-8 text-xs font-semibold tracking-[0.2em] text-slate-400">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <span key={idx} className="inline-flex items-center gap-8 whitespace-nowrap">
-              <span className="hover:text-cyan-300 transition-colors">{item}</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500/60" />
-            </span>
+      {/* AIRPORT DEPARTURE BOARD TICKER */}
+      <div className="overflow-hidden rounded-xl border border-[#f4f4ee]/[0.08] bg-[#0e110c]/90 py-3">
+        <div className="ticker-track gap-8 font-mono text-[11px] tracking-[0.14em]">
+          {[...DEPARTURE_TICKER, ...DEPARTURE_TICKER].map((item, idx) => (
+            <div key={idx} className="inline-flex items-center gap-3 whitespace-nowrap">
+              <span className="rounded bg-[#ff9f1c]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#ff9f1c]">
+                {item.code}
+              </span>
+              <span className="text-[#f4f4ee]/85">{item.label}</span>
+              <span className="rounded border border-[#c8ff3d]/35 bg-[#c8ff3d]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#c8ff3d]">
+                {item.status}
+              </span>
+              <span className="ml-4 text-[#f4f4ee]/20">//</span>
+            </div>
           ))}
         </div>
       </div>
 
-      {/* 3D BENTO FEATURES */}
+      {/* ASYMMETRIC HUD BENTO GRID */}
       <section className="space-y-8">
-        <div className="text-center">
-          <span className="font-mono text-xs uppercase tracking-[0.22em] text-cyan-300">
-            Platform Architecture
-          </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Everything Built For Speed &amp; Signal
-          </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-            Hover any card for interactive 3D depth. Every module connects seamlessly to your Express +
-            MongoDB backend.
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#ff9f1c]">
+              AVIONICS SUITE
+            </span>
+            <h2 className="mt-1.5 text-3xl font-extrabold uppercase tracking-tight text-[#f4f4ee] sm:text-4xl">
+              Engineered For Signal
+            </h2>
+          </div>
+          <p className="max-w-md text-xs leading-relaxed text-[#8a9285] sm:text-sm">
+            Every subsystem runs cleanly against your local Express + MongoDB stack with zero paid
+            job APIs required.
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {FEATURES.map((feat, i) => {
+        <div className="grid gap-5 md:grid-cols-12">
+          {BENTO_FEATURES.map((feat, i) => {
             const Icon = feat.icon;
             return (
               <motion.div
@@ -275,20 +282,21 @@ export default function LandingHero({ onLaunchWorkspace, onOpenSettings }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
+                className={feat.span}
               >
-                <TiltCard glowColor={feat.glow} className="h-full p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${feat.accent} text-white shadow-lg`}
-                    >
-                      <Icon className="h-6 w-6" />
+                <TiltCard corners glowColor={feat.glow} className="h-full p-6 sm:p-7">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${feat.accent}`}>
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-300">
-                      {feat.badge}
+                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8a9285]">
+                      {feat.tag}
                     </span>
                   </div>
-                  <h3 className="mt-5 text-xl font-semibold text-white">{feat.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-400">{feat.desc}</p>
+                  <h3 className="mt-5 font-display text-xl font-bold text-[#f4f4ee] sm:text-2xl">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#a8b0a2]">{feat.desc}</p>
                 </TiltCard>
               </motion.div>
             );
@@ -296,37 +304,37 @@ export default function LandingHero({ onLaunchWorkspace, onOpenSettings }) {
         </div>
       </section>
 
-      {/* 3-STEP PIPELINE */}
+      {/* 3-PHASE FLIGHT PLAN */}
       <section className="space-y-8">
-        <div className="text-center">
-          <span className="font-mono text-xs uppercase tracking-[0.22em] text-indigo-300">
-            Workflow
+        <div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#c8ff3d]">
+            MISSION SEQUENCE
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            From Resume To Tracked Application
+          <h2 className="mt-1.5 text-3xl font-extrabold uppercase tracking-tight text-[#f4f4ee] sm:text-4xl">
+            Three Steps To Takeoff
           </h2>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-3">
-          {STEPS.map((step, i) => {
+          {PHASES.map((step, i) => {
             const Icon = step.icon;
             return (
               <motion.div
-                key={step.num}
-                initial={{ opacity: 0, y: 24 }}
+                key={step.phase}
+                initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
+                transition={{ duration: 0.45, delay: i * 0.1 }}
               >
-                <TiltCard maxTilt={4} className="h-full p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-3xl font-bold text-indigo-400/70">
-                      {step.num}
+                <TiltCard maxTilt={4} corners className="h-full p-6">
+                  <div className="flex items-center justify-between border-b border-[#f4f4ee]/[0.08] pb-4">
+                    <span className="font-mono text-xs font-bold tracking-[0.2em] text-[#c8ff3d]">
+                      {step.phase}
                     </span>
-                    <Icon className="h-5 w-5 text-cyan-300" />
+                    <Icon className="h-4 w-4 text-[#ff9f1c]" />
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-400">{step.desc}</p>
+                  <h3 className="mt-5 font-display text-lg font-bold text-[#f4f4ee]">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#a8b0a2]">{step.desc}</p>
                 </TiltCard>
               </motion.div>
             );
@@ -334,36 +342,40 @@ export default function LandingHero({ onLaunchWorkspace, onOpenSettings }) {
         </div>
       </section>
 
-      {/* BOTTOM CTA */}
+      {/* FINAL LAUNCH CTA */}
       <motion.section
-        initial={{ opacity: 0, scale: 0.97 }}
+        initial={{ opacity: 0, scale: 0.98 }}
         whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55 }}
-        className="glass-panel relative overflow-hidden rounded-3xl p-8 text-center sm:p-12"
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.5 }}
+        className="cockpit-panel hud-corners relative overflow-hidden rounded-3xl p-8 sm:p-12"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[60%] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-500/30 via-cyan-400/25 to-purple-500/30 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8ff3d]/15 blur-[100px]"
         />
-        <div className="relative z-10 mx-auto max-w-2xl space-y-4">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Ready To Pilot Your Next Role?
-          </h2>
-          <p className="text-sm text-slate-300 sm:text-base">
-            Open the live workspace to upload your resume, boost your ATS score, and pull real jobs
-            with zero API keys.
-          </p>
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={onLaunchWorkspace}
-              className="group inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-950 shadow-xl transition hover:scale-[1.03] hover:bg-indigo-50 active:scale-[0.98]"
-            >
-              Open Live Workspace
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
+          <div className="max-w-xl space-y-2">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#ff9f1c]">
+              <ShieldCheck className="h-4 w-4" />
+              No API Key • Zero Cost • Full Local Control
+            </div>
+            <h2 className="text-3xl font-extrabold uppercase tracking-tight text-[#f4f4ee] sm:text-4xl">
+              Cleared For Takeoff
+            </h2>
+            <p className="text-sm text-[#a8b0a2]">
+              Jump into the Workspace to inspect your boosted Data Analyst ATS score, download your
+              tailored A4 PDF, and scan fresh live jobs across India &amp; Worldwide.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={onLaunchWorkspace}
+            className="group inline-flex items-center gap-2 rounded-xl bg-[#c8ff3d] px-7 py-4 font-mono text-xs font-bold uppercase tracking-wider text-[#070806] shadow-[0_14px_40px_-10px_rgba(200,255,61,0.5)] transition hover:scale-[1.03] hover:bg-[#d8ff70] active:scale-[0.98]"
+          >
+            Enter Workspace
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </button>
         </div>
       </motion.section>
     </div>

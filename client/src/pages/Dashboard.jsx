@@ -75,7 +75,7 @@ export default function Dashboard() {
           type: "warning",
           text:
             err.response?.data?.error ||
-            "Backend API offline — run `npm run dev` inside `server/` with MongoDB connected for full persistence.",
+            "Backend API offline — run `npm run dev` inside `server/` with MongoDB connected.",
         });
       }
       await loadJobs({ sort: "newest" });
@@ -154,28 +154,28 @@ export default function Dashboard() {
     <div className="space-y-6 pb-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-300">
-            Command Center
+          <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#c8ff3d]">
+            COMMAND CENTER // LIVE
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Live Career Workspace
+          <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#f4f4ee] sm:text-3xl">
+            Mission Workspace
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 uppercase ${
               health?.dbState === "connected"
-                ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
-                : "border-white/10 bg-white/[0.04] text-slate-400"
+                ? "border-[#c8ff3d]/35 bg-[#c8ff3d]/10 text-[#c8ff3d]"
+                : "border-[#f4f4ee]/10 bg-[#0e110c] text-[#8a9285]"
             }`}
           >
             <Database className="h-3.5 w-3.5" />
-            MongoDB: {health?.dbState || "connecting..."}
+            DB: {health?.dbState || "CONNECTING"}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-medium text-cyan-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff9f1c]/35 bg-[#ff9f1c]/10 px-3 py-1 uppercase text-[#ff9f1c]">
             <Globe className="h-3.5 w-3.5" />
-            7 Free Live Feeds Active
+            7 FEEDS LIVE
           </span>
         </div>
       </div>
@@ -188,17 +188,17 @@ export default function Dashboard() {
             exit={{ opacity: 0, y: -8 }}
             className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm backdrop-blur-md ${
               banner.type === "error"
-                ? "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                ? "border-[#ff4d4d]/40 bg-[#ff4d4d]/10 text-[#ff9d9d]"
                 : banner.type === "warning"
-                  ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
-                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                  ? "border-[#ff9f1c]/40 bg-[#ff9f1c]/10 text-[#ffcb7d]"
+                  : "border-[#c8ff3d]/40 bg-[#c8ff3d]/10 text-[#dcfca1]"
             }`}
           >
             <span>{banner.text}</span>
             {banner.pdfUrl && (
               <a
                 href={banner.pdfUrl}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#c8ff3d] px-3 py-1 font-mono text-[11px] font-bold uppercase text-[#070806] transition hover:bg-[#d8ff70]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Download PDF
