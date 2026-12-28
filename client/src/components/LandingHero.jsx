@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  Crosshair,
   Database,
   FileCode2,
   FileSignature,
@@ -21,6 +20,7 @@ import ResumeDiffScrubber from "./ResumeDiffScrubber.jsx";
 import LivePulsePreview from "./LivePulsePreview.jsx";
 import QuickJdChecker from "./QuickJdChecker.jsx";
 import TiltCard from "./TiltCard.jsx";
+import AnimatedCounter from "./AnimatedCounter.jsx";
 import { fetchJobs, getProfile } from "../services/api.js";
 
 const QUICK_ROLES = ["Data Analyst", "Full Stack", "AI Engineer", "DevOps"];
@@ -119,15 +119,12 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
         {/* Top hairline metadata bar */}
         <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 pt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#c4a2a8] sm:px-7 lg:px-10">
-          <span className="inline-flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/25 bg-[#0e0306]/70 px-3 py-1 backdrop-blur-md">
             <span className="plasma-pulse-dot h-1.5 w-1.5 rounded-full bg-[#ff1738]" />
             {aiArmed ? "NEURAL REWRITE · ARMED" : "SMART AUDIT · READY"}
           </span>
-          <span className="hidden items-center gap-2 text-[#ff937d] md:inline-flex">
-            <Crosshair className="h-3 w-3" />
-            CLICK ANYWHERE TO RIPPLE THE WAVE FIELD
-          </span>
-          <span className="text-[#10f5a0]">7 / 7 FEEDS &middot; LIVE</span>
+
+          <span className="rounded-full border border-[#10f5a0]/30 bg-[#07140f]/75 px-3 py-1 text-[#10f5a0] backdrop-blur-md">7 / 7 FEEDS &middot; LIVE</span>
         </div>
 
         {/* 3-COLUMN FULL-WIDTH HERO FILL (Left Glass Deck + Center Poster + Right Live Deck) */}
@@ -137,9 +134,9 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.55, delay: 0.12 }}
-            className="hidden flex-col gap-4 xl:col-span-3 xl:flex"
+            style={{ transform: "perspective(1100px) rotateY(7deg)" }} className="hidden flex-col gap-4 transition-transform duration-500 hover:![transform:perspective(1100px)_rotateY(0deg)] xl:col-span-3 xl:flex"
           >
-            <div className="plasma-panel rounded-2xl p-4">
+            <div className="plasma-panel plasma-corners rounded-2xl p-4">
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
                 <span className="text-[#ff8a75]">ATS Score Lift</span>
                 <span className="rounded bg-[#10f5a0]/15 px-1.5 py-0.5 font-bold text-[#10f5a0]">+37 PTS</span>
@@ -147,24 +144,24 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
               <div className="mt-3 space-y-2.5">
                 <div>
                   <div className="mb-1 flex justify-between font-mono text-[10px] text-[#c4a2a8]">
-                    <span>Raw Draft</span><span className="text-[#ff9d2e]">54%</span>
+                    <span>Raw Draft</span><span className="text-[#ff9d2e]"><AnimatedCounter value={54} suffix="%" /></span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                    <div className="h-full w-[54%] rounded-full bg-[#ff9d2e]" />
+                    <motion.div initial={{ width: 0 }} animate={{ width: "54%" }} transition={{ duration: 0.9, ease: "easeOut" }} className="h-full rounded-full bg-gradient-to-r from-[#d97706] to-[#ff9d2e] shadow-[0_0_10px_rgba(255,157,46,0.5)]" />
                   </div>
                 </div>
                 <div>
                   <div className="mb-1 flex justify-between font-mono text-[10px] text-white">
-                    <span>Tailored PDF</span><span className="font-bold text-[#10f5a0]">91%</span>
+                    <span>Tailored PDF</span><span className="font-bold text-[#10f5a0]"><AnimatedCounter value={91} suffix="%" /></span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                    <div className="h-full w-[91%] rounded-full bg-gradient-to-r from-[#ff1738] via-[#ff622e] to-[#10f5a0] shadow-[0_0_12px_rgba(16,245,160,0.6)]" />
+                    <motion.div initial={{ width: 0 }} animate={{ width: "91%" }} transition={{ duration: 1.15, ease: [0.22,1,0.36,1] }} className="h-full rounded-full bg-gradient-to-r from-[#ff1738] via-[#ff622e] to-[#10f5a0] shadow-[0_0_16px_rgba(16,245,160,0.7)]" />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="plasma-panel rounded-2xl p-4">
+            <div className="plasma-panel plasma-corners rounded-2xl p-4">
               <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
                 <span className="inline-flex items-center gap-1.5 text-[#10f5a0]">
                   <Radar className="h-3.5 w-3.5" />
@@ -246,7 +243,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.55, delay: 0.16 }}
-            className="hidden flex-col gap-4 xl:col-span-3 xl:flex"
+            style={{ transform: "perspective(1100px) rotateY(-7deg)" }} className="hidden flex-col gap-4 transition-transform duration-500 hover:![transform:perspective(1100px)_rotateY(0deg)] xl:col-span-3 xl:flex"
           >
             <button
               type="button"
@@ -278,7 +275,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
               </div>
             </button>
 
-            <div className="plasma-panel space-y-2 rounded-2xl p-4">
+            <div className="plasma-panel plasma-corners space-y-2 rounded-2xl p-4">
               <div className="font-mono text-[10px] uppercase tracking-wider text-[#ff8a75]">
                 Studio Output Kit
               </div>
