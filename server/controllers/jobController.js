@@ -1,9 +1,18 @@
 import { getOrCreateDefaultUser } from "./resumeController.js";
 import { REGION_CONFIG, computeJobMatchDetails, fetchMatchedJobs } from "../services/jobFetcher.js";
 
+const getSafeUser = async () => {
+  if (!process.env.MONGO_URI) return { targetRole: "", skills: [], originalResume: {}, preferences: {} };
+  try {
+    return await getSafeUser();
+  } catch {
+    return { targetRole: "", skills: [], originalResume: {}, preferences: {} };
+  }
+};
+
 export const getMatchedJobs = async (req, res, next) => {
   try {
-    const user = await getOrCreateDefaultUser();
+    const user = await getSafeUser();
     const query =
       req.query.query !== undefined
         ? String(req.query.query).trim()
@@ -46,7 +55,7 @@ export const getMatchedJobs = async (req, res, next) => {
 
 export const matchSingleJob = async (req, res, next) => {
   try {
-    const user = await getOrCreateDefaultUser();
+    const user = await getSafeUser();
     const { title = "", description = "", tags = [], query = "" } = req.body || {};
 
     if (!title && !description) {

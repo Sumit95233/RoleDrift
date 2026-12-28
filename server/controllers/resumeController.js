@@ -1,15 +1,13 @@
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
+import { uploadsDir } from "../config/paths.js";
 import User from "../models/User.js";
 import { extractTextFromFile } from "../services/pdfParser.js";
 import { analyzeAndBoostResume, computeAtsCacheKey } from "../services/atsEngine.js";
 import { buildResumeHtml, generateBoostedPdf } from "../services/pdfGenerator.js";
 import { generateCoverLetter, generateInterviewPrep } from "../services/careerCopilot.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, "..", "uploads");
+
 
 export const getOrCreateDefaultUser = async () => {
   let user = await User.findOne({ workspaceKey: "default" });

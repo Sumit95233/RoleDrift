@@ -6,6 +6,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
+import { ensureUploadsDir } from "./config/paths.js";
 import { detectBrowser } from "./services/pdfGenerator.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
@@ -13,11 +14,9 @@ import applyRoutes from "./routes/applyRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = path.join(__dirname, "uploads");
+const IS_VERCEL = Boolean(process.env.VERCEL);
 
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+ensureUploadsDir();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -25,6 +24,7 @@ const PORT = Number(process.env.PORT) || 5000;
 const allowedOrigins = new Set(
   [
     ...(process.env.CLIENT_URL || "").split(",").map((u) => u.trim()),
+    "https://roledrift.vercel.app",
     "http://localhost:5173",
     "http://localhost:5174",
     "http://127.0.0.1:5173",
@@ -35,7 +35,13 @@ const allowedOrigins = new Set(
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      if (
+        !origin ||
+        allowedOrigins.has(origin) ||
+        /^https:\/\/roledrift(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin)
+      ) {
+        return callback(null, true);
+      }
       return callback(new Error(`Origin ${origin} not allowed by CORS`));
     },
     credentials: true,
@@ -44,6 +50,10 @@ app.use(
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+app.get("/", (_req, res) => {
+  res.json({ name: "RoleDrift API", status: "ok", health: "/api/health" });
+});
+
 app.get("/api/health", (_req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   const geminiReady = Boolean(apiKey && apiKey !== "your_gemini_api_key_here");
@@ -51,7 +61,7 @@ app.get("/api/health", (_req, res) => {
 
   res.json({
     status: "ok",
-    dbState: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    dbState: mongoose.connection.readyState === 1 ? "connected" : (process.env.MONGO_URI ? "connecting" : "unconfigured"),
     aiMode: geminiReady ? "gemini" : "heuristic",
     geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
     pdfReady: browser.available,
@@ -62,16 +72,33 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-app.use("/api/resume", resumeRoutes);
-app.use("/api/jobs", jobRoutes);
-app.use("/api/apply", applyRoutes);
+// Lazy DB connection on serverless routes requiring MongoDB
+const requireDb = async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+const optionalDb = async (_req, _res, next) => {
+  if (process.env.MONGO_URI) {
+    await connectDB().catch(() => {});
+  }
+  next();
+};
+
+app.use("/api/resume", requireDb, resumeRoutes);
+app.use("/api/jobs", optionalDb, jobRoutes);
+app.use("/api/apply", requireDb, applyRoutes);
 
 app.use("/api/*", (_req, res) => {
   res.status(404).json({ error: "API route not found." });
 });
 
 const clientDist = path.resolve(__dirname, "..", "client", "dist");
-if (process.env.NODE_ENV === "production" && fs.existsSync(clientDist)) {
+if (!IS_VERCEL && process.env.NODE_ENV === "production" && fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));
   app.get("*", (_req, res) => {
     res.sendFile(path.join(clientDist, "index.html"));
@@ -110,4 +137,8 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (!IS_VERCEL) {
+  startServer();
+}
+
+export default app;

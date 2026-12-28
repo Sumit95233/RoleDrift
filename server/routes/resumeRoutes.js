@@ -1,7 +1,7 @@
 import path from "path";
-import { fileURLToPath } from "url";
 import { Router } from "express";
 import multer from "multer";
+import { ensureUploadsDir } from "../config/paths.js";
 import {
   boostResume,
   createCoverLetter,
@@ -13,14 +13,12 @@ import {
   uploadResume,
 } from "../controllers/resumeController.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, "..", "uploads");
+
 
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".docx", ".txt"]);
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadsDir),
+  destination: (_req, _file, cb) => cb(null, ensureUploadsDir()),
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     const base = path

@@ -1,12 +1,10 @@
 import fsSync from "fs";
 import fs from "fs/promises";
 import path from "path";
-import { fileURLToPath } from "url";
+import { uploadsDir } from "../config/paths.js";
 import { chromium } from "playwright";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, "..", "uploads");
+
 
 let cachedBrowserInfo = null;
 

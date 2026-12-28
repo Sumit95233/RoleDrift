@@ -1,9 +1,0 @@
-node_modules
-client/node_modules
-server/node_modules
-.git
-server/.env
-server/uploads/*.pdf
-server/uploads/*.docx
-server/uploads/*.txt
-*.log
