@@ -88,10 +88,10 @@ const FEATURES = [
 ];
 
 const SOURCE_MATRIX = [
-  { name: "Greenhouse ATS", kind: "Direct Boards", live: "9 Cos" },
-  { name: "Lever Boards", kind: "Direct ATS", live: "Meesho+" },
+  { name: "Greenhouse", kind: "Direct ATS", live: "9 Boards" },
+  { name: "Lever", kind: "Direct ATS", live: "Meesho+" },
   { name: "RemoteOK", kind: "JSON API", live: "Global" },
-  { name: "WeWorkRemotely", kind: "RSS Feed", live: "Fresh" },
+  { name: "WWR", kind: "RSS Feed", live: "Fresh" },
   { name: "Remotive", kind: "Public API", live: "Remote" },
   { name: "Jobicy", kind: "Geo API", live: "Regional" },
   { name: "Himalayas", kind: "Public API", live: "Verified" },
@@ -107,12 +107,12 @@ const STEPS = [
   {
     num: "02",
     title: "Boost & Forge PDF",
-    desc: "Gemini 2.5 Flash sharpens wording without fabricating skills, shows diffs, and exports an A4 PDF.",
+    desc: "Gemini 2.5 Flash sharpens wording without fabricating skills, shows diffs, and exports a clean A4 PDF.",
   },
   {
     num: "03",
     title: "Lock Targets & Track",
-    desc: "Filter India/Global openings, bookmark in 1 click, launch assisted apply, and track every stage.",
+    desc: "Filter India/Global openings, bookmark in 1 click, launch assisted apply, and track every stage in MongoDB.",
   },
 ];
 
@@ -123,43 +123,39 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
   return (
     <div className="space-y-14 pb-8 sm:space-y-20">
-      {/* EDGE-TO-EDGE 3D HYPER-REACTOR HERO */}
-      <section className="grid items-center gap-8 pt-1 lg:grid-cols-12 lg:gap-6">
+      {/* BALANCED SYMMETRIC COMMAND HERO */}
+      <section className="grid items-center gap-8 pt-2 lg:grid-cols-12 lg:gap-10">
+        {/* LEFT COLUMN — Tight geometric copy + 2x2 glass KPI deck */}
         <motion.div
-          initial={{ opacity: 0, x: -24 }}
+          initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-6 lg:col-span-6 xl:col-span-5"
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-6 lg:col-span-6"
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/45 bg-[#ff1e3c]/14 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ff937d] shadow-[0_0_24px_-6px_rgba(255,30,60,0.6)]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/40 bg-[#ff1e3c]/12 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ff937d]">
               <span className="plasma-pulse-dot h-2 w-2 rounded-full bg-[#ff2a4a]" />
-              {geminiLive ? "Gemini 2.5 Flash · Armed & Live" : "Plasma Core · 7 Free Feeds Live"}
+              {geminiLive ? "Gemini 2.5 Flash · Live" : "Plasma Core · 7 Feeds Live"}
             </div>
             <span className="rounded-full border border-[#10f5a0]/35 bg-[#10f5a0]/10 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#10f5a0]">
-              PDF Ready
+              Chrome PDF Ready
             </span>
           </div>
 
-          <h1 className="font-hero text-[2.45rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-[#fff5f5] sm:text-5xl xl:text-[3.75rem]">
-            Forge Your
-            <br />
-            Resume.{" "}
-            <span className="text-plasma-gradient block">
-              Dominate
-              <br />
-              Live Jobs.
+          <h1 className="font-display text-[2.75rem] font-bold leading-[1.06] tracking-[-0.04em] text-white sm:text-[3.6rem] xl:text-[4.25rem]">
+            Forge Your Resume.
+            <span className="text-plasma-gradient mt-1 block">
+              Dominate Live Jobs.
             </span>
           </h1>
 
-          <p className="max-w-xl text-[15px] leading-relaxed text-[#d4b8bc] sm:text-base">
-            A 3D-accelerated AI career reactor powered by{" "}
-            <span className="font-semibold text-white">Gemini 2.5 Flash</span>, honest ATS gap
-            telemetry, single-column A4 PDF export, and{" "}
-            <span className="font-semibold text-white">7 real-time global job feeds</span>.
+          <p className="max-w-lg text-[15px] leading-relaxed text-[#d4b8bc] sm:text-[17px]">
+            Tailor your resume with <span className="font-semibold text-white">Gemini 2.5 Flash</span>,
+            inspect honest 4-part ATS telemetry, export clean single-column A4 PDFs, and scan{" "}
+            <span className="font-semibold text-white">7 zero-key real-time job feeds</span> from one cockpit.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={onLaunchWorkspace}
@@ -178,94 +174,86 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             </button>
           </div>
 
-          {/* Glass KPI Telemetry Deck */}
-          <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+          {/* Crisp symmetric 2x2 / 4-col glass KPI deck */}
+          <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
             {[
-              { label: "Live Feeds", val: "7 / 7", col: "text-[#ff5e3a]" },
-              { label: "Active Roles", val: "550+", col: "text-[#10f5a0]" },
-              { label: "AI Engine", val: geminiLive ? "GEM-2.5" : "HEUR", col: "text-white" },
-              { label: "PDF Forge", val: "A4", col: "text-[#ff9d2e]" },
+              { label: "Live Feeds", val: "7 / 7", col: "text-[#ff6a45]", sub: "Zero API keys" },
+              { label: "Open Roles", val: "550+", col: "text-[#10f5a0]", sub: "Real-time sync" },
+              { label: "AI Engine", val: geminiLive ? "GEM 2.5" : "HEUR", col: "text-white", sub: "Flash rewrites" },
+              { label: "Export", val: "A4 PDF", col: "text-[#ff9d2e]", sub: "ATS single-col" },
             ].map((k) => (
               <div
                 key={k.label}
-                className="plasma-panel rounded-xl px-3.5 py-3 transition hover:border-[#ff5e3a]/55"
+                className="plasma-panel rounded-xl px-3.5 py-3 transition hover:border-[#ff5e3a]/50"
               >
-                <div className={`font-mono text-lg font-bold leading-none ${k.col}`}>{k.val}</div>
-                <div className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#9a7c82]">
+                <div className={`font-mono text-base font-bold leading-none sm:text-lg ${k.col}`}>
+                  {k.val}
+                </div>
+                <div className="mt-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d4b8bc]">
                   {k.label}
                 </div>
+                <div className="mt-0.5 text-[10px] text-[#9a7c82]">{k.sub}</div>
               </div>
             ))}
           </div>
         </motion.div>
 
-        {/* MASSIVE FULL-WIDTH 3D HYPER-REACTOR STAGE */}
+        {/* RIGHT COLUMN — Framed 3D Crimson Plasma Reactor Chamber */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="relative lg:col-span-6 xl:col-span-7"
+          initial={{ opacity: 0, scale: 0.94, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6"
         >
-          <div className="relative mx-auto h-[420px] w-full max-w-[740px] sm:h-[520px] xl:h-[590px]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,26,56,0.44)_0%,rgba(255,84,32,0.19)_36%,transparent_70%)] blur-3xl"
-            />
-            <PlasmaCore3D className="absolute inset-0 h-full w-full" />
-
-            {/* 4 Corner Floating 3D Telemetry HUD Badges */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4.1, repeat: Infinity, ease: "easeInOut" }}
-              className="plasma-panel pointer-events-none absolute left-2 top-4 z-20 rounded-xl px-3.5 py-2.5 sm:left-4 sm:top-6"
-            >
-              <div className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#ff8570]">
-                ATS BOOST
-              </div>
-              <div className="font-mono text-base font-bold text-[#10f5a0]">72% → 91%</div>
-            </motion.div>
-
-            <motion.div
-              animate={{ y: [0, 9, 0] }}
-              transition={{ duration: 4.7, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-              className="plasma-panel pointer-events-none absolute right-2 top-4 z-20 rounded-xl px-3.5 py-2.5 sm:right-4 sm:top-8"
-            >
-              <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#ff8570]">
-                <Cpu className="h-3 w-3 text-[#ff2a4a]" />
-                {geminiLive ? "GEMINI 2.5" : "HEURISTIC"}
-              </div>
-              <div className="font-mono text-xs font-bold text-white">CORE ONLINE</div>
-            </motion.div>
-
-            <motion.div
-              animate={{ y: [0, 7, 0] }}
-              transition={{ duration: 5.1, repeat: Infinity, ease: "easeInOut", delay: 0.9 }}
-              className="plasma-panel pointer-events-none absolute bottom-14 left-2 z-20 hidden rounded-xl px-3.5 py-2 sm:block sm:left-4"
-            >
-              <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#38d9ff]">
-                <Radar className="h-3 w-3" />
-                RADAR LOCK
-              </div>
-              <div className="font-mono text-xs font-bold text-white">7/7 FEEDS SYNCED</div>
-            </motion.div>
-
-            <motion.div
-              animate={{ y: [0, -7, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1.3 }}
-              className="plasma-panel pointer-events-none absolute bottom-14 right-2 z-20 hidden rounded-xl px-3.5 py-2 sm:block sm:right-4"
-            >
-              <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#ff9d2e]">
-                <Activity className="h-3 w-3" />
-                ACCRETION
-              </div>
-              <div className="font-mono text-xs font-bold text-white">GLSL 60 FPS</div>
-            </motion.div>
-
-            <div className="plasma-panel pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ffd1c9]">
-              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ff2a4a]" />
-              Move to orbit &middot; Click core for dual shockwave
+          <TiltCard
+            animatedBorder
+            corners
+            maxTilt={2.2}
+            className="flex flex-col rounded-3xl bg-[radial-gradient(circle_at_50%_46%,rgba(255,24,56,0.16)_0%,rgba(12,3,6,0.92)_68%)]"
+          >
+            {/* Chamber Top Telemetry Bar */}
+            <div className="flex items-center justify-between gap-3 border-b border-[#ff2a4a]/20 bg-[#0d0306]/70 px-5 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">
+              <span className="inline-flex items-center gap-2 text-[#ff937d]">
+                <span className="plasma-pulse-dot h-2 w-2 rounded-full bg-[#ff2a4a]" />
+                REACTOR_01 &middot; GLSL 60 FPS
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[#10f5a0]">
+                <Cpu className="h-3.5 w-3.5" />
+                {geminiLive ? "GEMINI 2.5 ONLINE" : "HEURISTIC READY"}
+              </span>
             </div>
-          </div>
+
+            {/* 3D WebGL Reactor Core Stage */}
+            <div className="relative h-[360px] w-full sm:h-[420px] xl:h-[450px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-10 rounded-full bg-[radial-gradient(circle,rgba(255,24,56,0.34)_0%,rgba(255,80,32,0.12)_40%,transparent_70%)] blur-3xl"
+              />
+              <PlasmaCore3D className="absolute inset-0 h-full w-full" />
+            </div>
+
+            {/* Chamber Bottom Integrated Telemetry Strip */}
+            <div className="grid grid-cols-3 divide-x divide-[#ff2a4a]/20 border-t border-[#ff2a4a]/20 bg-[#0d0306]/80 font-mono">
+              <div className="px-4 py-3 text-center">
+                <div className="text-[9px] uppercase tracking-[0.16em] text-[#9a7c82]">ATS Boost</div>
+                <div className="mt-0.5 text-xs font-bold text-[#10f5a0] sm:text-sm">72% → 91%</div>
+              </div>
+              <div className="px-4 py-3 text-center">
+                <div className="flex items-center justify-center gap-1 text-[9px] uppercase tracking-[0.16em] text-[#9a7c82]">
+                  <Radar className="h-3 w-3 text-[#38d9ff]" />
+                  Radar
+                </div>
+                <div className="mt-0.5 text-xs font-bold text-white sm:text-sm">7/7 Synced</div>
+              </div>
+              <div className="px-4 py-3 text-center">
+                <div className="flex items-center justify-center gap-1 text-[9px] uppercase tracking-[0.16em] text-[#9a7c82]">
+                  <Activity className="h-3 w-3 text-[#ff5e3a]" />
+                  Interact
+                </div>
+                <div className="mt-0.5 text-xs font-bold text-[#ff937d] sm:text-sm">Click to Pulse</div>
+              </div>
+            </div>
+          </TiltCard>
         </motion.div>
       </section>
 
@@ -274,7 +262,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
       {/* INTERACTIVE 3D TELEMETRY SNAPSHOT */}
       <section>
-        <TiltCard animatedBorder corners maxTilt={1.8} className="p-6 sm:p-8">
+        <TiltCard animatedBorder corners maxTilt={1.6} className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ff2a4a]/20 pb-5">
             <div>
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
@@ -291,7 +279,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
                   key={role}
                   type="button"
                   onClick={() => setSelectedRole(role)}
-                  className={`rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold transition ${
+                  className={`rounded-lg px-3.5 py-1.5 font-mono text-[11px] font-semibold transition ${
                     selectedRole === role
                       ? "bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] text-white shadow-[0_0_16px_rgba(255,30,60,0.55)]"
                       : "text-[#c4a2a8] hover:text-white"
@@ -387,18 +375,18 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         </TiltCard>
       </section>
 
-      {/* 4-COLUMN EDGE-TO-EDGE REACTOR MODULES */}
+      {/* 4-COLUMN REACTOR MODULES */}
       <section className="space-y-6">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#ff5e3a]">
             Reactor Modules
           </p>
-          <h2 className="mt-1.5 font-hero text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Full-stack power across every stage.
           </h2>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {FEATURES.map((feat, idx) => {
             const Icon = feat.icon;
             return (
@@ -409,7 +397,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.4, delay: idx * 0.06 }}
               >
-                <TiltCard corners maxTilt={4.8} className="h-full p-5">
+                <TiltCard corners maxTilt={4.5} className="h-full p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#ff2a4a]/40 bg-[#ff1e3c]/15 text-[#ff5e3a] shadow-[0_0_24px_-6px_rgba(255,30,60,0.65)]">
                       <Icon className="h-5 w-5" />
@@ -441,13 +429,13 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
           <span className="font-mono text-[11px] text-[#9a7c82]">Cached · Deduplicated · Region-aware</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+        <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4 xl:grid-cols-8">
           {SOURCE_MATRIX.map((src) => (
-            <TiltCard key={src.name} maxTilt={6} className="p-3.5 text-center">
+            <TiltCard key={src.name} maxTilt={5.5} className="p-4 text-center">
               <div className="mx-auto mb-2 h-2 w-2 rounded-full bg-[#10f5a0] shadow-[0_0_10px_#10f5a0]" />
               <div className="truncate font-display text-xs font-bold text-white">{src.name}</div>
               <div className="mt-0.5 font-mono text-[9px] uppercase text-[#9a7c82]">{src.kind}</div>
-              <div className="mt-1.5 rounded bg-[#ff1e3c]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#ff8570]">
+              <div className="mt-2 rounded bg-[#ff1e3c]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#ff8570]">
                 {src.live}
               </div>
             </TiltCard>
@@ -458,7 +446,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
       {/* 3-STEP PIPELINE */}
       <section className="space-y-6 border-t border-[#ff2a4a]/20 pt-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-hero text-3xl font-extrabold tracking-tight text-white">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-white">
             Execution Protocol
           </h2>
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#c4a2a8]">
@@ -469,7 +457,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
         <div className="grid gap-5 md:grid-cols-3">
           {STEPS.map((step) => (
-            <div key={step.num} className="plasma-panel rounded-2xl border-t-2 border-t-[#ff2a4a] p-5">
+            <div key={step.num} className="plasma-panel rounded-2xl border-t-2 border-t-[#ff2a4a] p-6">
               <span className="font-mono text-xs font-bold text-[#ff5e3a]">STEP_{step.num}</span>
               <h3 className="mt-2 font-display text-lg font-bold text-white">{step.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#c4a2a8]">{step.desc}</p>
@@ -485,7 +473,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
             <Flame className="h-3.5 w-3.5 text-[#ff2a4a]" />
             Reactor Ready
           </div>
-          <h2 className="font-hero text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
             Ignite your next offer.
           </h2>
           <p className="text-sm text-[#d4b8bc]">
