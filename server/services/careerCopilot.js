@@ -24,26 +24,42 @@ const callGemini = async (prompt, { temperature = 0.35, json = true } = {}) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === "your_gemini_api_key_here") return null;
 
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const primary = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const models = Array.from(new Set([primary, "gemini-2.5-flash-lite", "gemini-2.0-flash"]));
+  let lastErr;
 
-  const { data } = await axios.post(
-    endpoint,
-    {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature,
-        ...(json ? { responseMimeType: "application/json" } : {}),
-      },
-    },
-    { timeout: 45000 }
-  );
+  for (const model of models) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Gemini returned an empty response.");
-  return json ? safeParseJson(text) : text.trim();
+      const { data } = await axios.post(
+        endpoint,
+        {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature,
+            ...(json ? { responseMimeType: "application/json" } : {}),
+          },
+        },
+        { timeout: 35000 }
+      );
+
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Gemini returned an empty response.");
+      return json ? safeParseJson(text) : text.trim();
+    } catch (err) {
+      lastErr = err;
+      const code = err.response?.status;
+      if (code === 503 || code === 429 || code === 404) {
+        console.warn(`Gemini model "${model}" returned ${code}, trying fallback model...`);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr || new Error("All Gemini models unavailable.");
 };
 
 const fallbackCoverLetter = ({ targetRole, company, userProfile = {} }) => {
