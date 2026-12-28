@@ -1,7 +1,7 @@
 import { Flame, Globe, ShieldCheck, Sparkles, Zap } from "lucide-react";
 
 const ITEMS = [
-  { icon: Sparkles, label: "GEMINI 2.5 FLASH ENGINE", tone: "text-[#ff8570]" },
+  { icon: Sparkles, label: "ADAPTIVE AI REWRITE ENGINE", tone: "text-[#ff8570]" },
   { icon: Globe, label: "GREENHOUSE ATS", tone: "text-[#fff5f5]" },
   { icon: Globe, label: "LEVER BOARDS", tone: "text-[#fff5f5]" },
   { icon: Zap, label: "REMOTEOK LIVE JSON", tone: "text-[#10f5a0]" },
@@ -19,7 +19,7 @@ export default function PlasmaTicker() {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-[#ff2a4a]/25 bg-gradient-to-r from-[#120408]/90 via-[#1d060c]/88 to-[#120408]/90 py-3 backdrop-blur-xl shadow-[0_0_36px_-18px_rgba(255,30,60,0.65)]"
+      className="relative overflow-hidden border-y border-[#ff2a4a]/25 bg-gradient-to-r from-[#120408]/90 via-[#1d060c]/88 to-[#120408]/90 py-3 backdrop-blur-xl shadow-[0_0_36px_-18px_rgba(255,30,60,0.65)]"
       aria-label="Live JobPilot feed sources ticker"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-[#0a0204] to-transparent" />

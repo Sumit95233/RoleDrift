@@ -78,7 +78,7 @@ export default function App() {
         <PlasmaAmbientCanvas />
 
         <header className="sticky top-0 z-40 border-b border-[#ff2a4a]/20 bg-[#070204]/82 backdrop-blur-xl">
-          <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <div className="mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10">
             <button
               type="button"
               onClick={() => goTo("home")}
@@ -142,7 +142,7 @@ export default function App() {
                 />
                 {apiOnline
                   ? health?.aiMode === "gemini"
-                    ? "GEMINI · LIVE"
+                    ? "ENGINE · LIVE"
                     : "API · 7 FEEDS"
                   : healthError
                     ? "API OFFLINE"
@@ -168,7 +168,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
+        <main className="relative z-10 mx-auto w-full max-w-[1800px] flex-1 px-4 py-7 sm:px-7 lg:px-10 lg:py-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
@@ -193,9 +193,9 @@ export default function App() {
         </main>
 
         <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#070204]/80 py-7 backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 font-mono text-[11px] text-[#9a7c82] sm:px-8 lg:px-12">
+          <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-7 lg:px-10">
             <span className="font-semibold text-[#e6cbd0]">
-              JobPilot &mdash; Signal Engine &middot; Gemini 2.5 Flash
+              JobPilot &mdash; AI Career &amp; Live Job Engine
             </span>
             <span>
               Greenhouse/Lever ATS &middot; RemoteOK &middot; WWR &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow
