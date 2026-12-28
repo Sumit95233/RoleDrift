@@ -74,7 +74,7 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
               </button>
             </div>
 
-            <div className="space-y-4 overflow-y-auto p-5 text-sm">
+            <div data-lenis-prevent className="space-y-4 overflow-y-auto p-5 text-sm">
               {(job.matchedSkills?.length > 0 || job.missingSkills?.length > 0) && (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-[#10f5a0]/25 bg-[#10f5a0]/[0.06] p-3">

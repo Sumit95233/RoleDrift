@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowUpRight, Flame } from "lucide-react";
+import Lenis from "lenis";
 import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
@@ -24,8 +25,9 @@ export default function App() {
   const [activePage, setActivePage] = useState(pageFromHash);
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(false);
-  const [scrollPct, setScrollPct] = useState(0);
   const [launchRole, setLaunchRole] = useState("");
+  const progressRef = useRef(null);
+  const lenisRef = useRef(null);
 
   const checkHealth = useCallback(async () => {
     try {
@@ -45,16 +47,53 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [checkHealth]);
 
+  // Butter-smooth inertia wheel scrolling via Lenis (auto-disabled for reduced motion)
   useEffect(() => {
-    const onScroll = () => {
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
+
+    const lenis = new Lenis({
+      lerp: 0.095,
+      smoothWheel: true,
+      syncTouch: false,
+      wheelMultiplier: 1.0,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Zero-rerender GPU scroll-progress beam (pure transform: scaleX, zero React setState!)
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const bar = progressRef.current;
+      if (!bar) return;
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
+      const ratio = Math.min(1, Math.max(0, (window.scrollY || 0) / max));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -67,7 +106,11 @@ export default function App() {
     if (window.location.hash !== target) {
       window.history.pushState(null, "", target);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 0.75 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const apiOnline = Boolean(health?.status === "ok");
@@ -77,7 +120,10 @@ export default function App() {
       <div className="relative flex min-h-screen flex-col bg-[#060204] text-[#fff5f5]">
         <PlasmaAmbientCanvas />
 
-        <header className="sticky top-0 z-40 border-b border-[#ff2a4a]/20 bg-[#070204]/82 backdrop-blur-xl">
+        <header
+          style={{ transform: "translateZ(0)" }}
+          className="sticky top-0 z-40 border-b border-[#ff2a4a]/26 bg-[#070204]/97 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.94)] will-change-transform"
+        >
           <div className="mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10">
             <button
               type="button"
@@ -97,7 +143,7 @@ export default function App() {
 
             <nav
               aria-label="Primary navigation"
-              className="flex items-center gap-1 rounded-full border border-[#ff2a4a]/22 bg-[#110408]/85 p-1 backdrop-blur-md"
+              className="flex items-center gap-1 rounded-full border border-[#ff2a4a]/22 bg-[#110408]/95 p-1"
             >
               {NAV_ITEMS.map((item) => {
                 const active = activePage === item.id;
@@ -115,7 +161,7 @@ export default function App() {
                       <motion.span
                         layoutId="primary-nav-pill"
                         transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_22px_rgba(255,30,60,0.65)]"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_20px_rgba(255,30,60,0.58)]"
                       />
                     )}
                     <span className="relative z-10">{item.label}</span>
@@ -129,7 +175,7 @@ export default function App() {
                 type="button"
                 onClick={checkHealth}
                 title={apiOnline ? "Backend healthy — click to refresh" : "Backend offline — click to retry"}
-                className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/22 bg-[#120408]/85 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/55 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/22 bg-[#120408]/95 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/55 hover:text-white"
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -159,11 +205,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Razor-thin glowing horizontal plasma scroll progress beam */}
-          <div className="pointer-events-none relative h-[2px] w-full bg-transparent">
+          {/* Pure GPU scaleX plasma scroll progress beam (zero React re-renders, zero reflow) */}
+          <div className="pointer-events-none relative h-[2px] w-full overflow-hidden bg-transparent">
             <div
-              style={{ width: `${scrollPct}%` }}
-              className="h-full bg-gradient-to-r from-[#ff1e3c] via-[#ff5e3a] to-[#ffd2b8] shadow-[0_0_12px_rgba(255,30,60,0.9)] transition-[width] duration-150"
+              ref={progressRef}
+              style={{ transform: "scaleX(0)" }}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#ff1e3c] via-[#ff5e3a] to-[#ffd2b8] shadow-[0_0_10px_rgba(255,30,60,0.85)] will-change-transform"
             />
           </div>
         </header>
@@ -172,10 +219,10 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
-              initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
               {activePage === "home" ? (
                 <LandingHero
@@ -192,7 +239,7 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#070204]/80 py-7 backdrop-blur-md">
+        <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#070204]/95 py-7">
           <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-7 lg:px-10">
             <span className="font-semibold text-[#e6cbd0]">
               JobPilot &mdash; AI Career &amp; Live Job Engine
