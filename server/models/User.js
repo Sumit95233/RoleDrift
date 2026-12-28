@@ -17,6 +17,7 @@ const atsReportSchema = new mongoose.Schema(
     originalScore: { type: Number, default: 0, min: 0, max: 100 },
     boostedScore: { type: Number, default: 0, min: 0, max: 100 },
     scoreBreakdown: { type: [scoreBreakdownItemSchema], default: [] },
+    boostedScoreBreakdown: { type: [scoreBreakdownItemSchema], default: [] },
     matchedKeywords: { type: [String], default: [] },
     missingKeywords: { type: [String], default: [] },
     addedKeywords: { type: [String], default: [] },

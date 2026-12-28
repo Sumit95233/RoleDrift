@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import ResumeUpload from "../components/ResumeUpload.jsx";
 import AtsScoreCard, { AtsDetailsBento } from "../components/AtsScoreCard.jsx";
+import PathToNinety from "../components/PathToNinety.jsx";
 import ResumePreviewModal from "../components/ResumePreviewModal.jsx";
 import JobFeed from "../components/JobFeed.jsx";
 import CareerCopilot from "../components/CareerCopilot.jsx";
@@ -119,6 +120,32 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
       setBanner({ type: "error", text: err.response?.data?.error || err.message });
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleApplyUpgrades = async ({ linkedinUrl, portfolioUrl, verifiedSkills, verifiedAchievements }) => {
+    setBoosting(true);
+    setBanner(null);
+    try {
+      const data = await boostResume({
+        targetRole: user?.targetRole || "",
+        linkedinUrl,
+        portfolioUrl,
+        verifiedSkills,
+        verifiedAchievements,
+      });
+      setUser(data.user);
+      setPreviewVersion(Date.now());
+      setBanner({
+        type: data.pdfWarning ? "warning" : "success",
+        text: `Re-boosted with your verified updates — real ATS score: ${data.atsReport?.originalScore}% → ${data.atsReport?.boostedScore}%.`,
+        pdfUrl: data.boostedPdfUrl ? getBoostedDownloadUrl(data.atsReport?.boostedPdfFilename) : "",
+      });
+      onRefreshHealth?.();
+    } catch (err) {
+      setBanner({ type: "error", text: err.response?.data?.error || err.message || "Re-boost failed." });
+    } finally {
+      setBoosting(false);
     }
   };
 
@@ -359,6 +386,8 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         </div>
         <div className="lg:col-span-7"><AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} /></div>
       </div>
+
+      <PathToNinety report={atsReport} user={user} boosting={boosting} onApplyUpgrades={handleApplyUpgrades} />
 
       <AtsDetailsBento report={atsReport} />
 

@@ -732,19 +732,77 @@ const callGemini = async (prompt) => {
   throw lastErr || new Error("All Gemini models unavailable.");
 };
 
+const enrichContact = (rewritten = {}, userProfile = {}) => {
+  if (!rewritten || typeof rewritten !== "object") return rewritten;
+  const parts = String(rewritten.contact || "")
+    .split(/\s*[·•|]\s*/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const hay = parts.join(" ").toLowerCase();
+  const addIfMissing = (val, token) => {
+    const clean = String(val || "").trim();
+    if (!clean) return;
+    if (!hay.includes(clean.toLowerCase()) && !(token && hay.includes(token))) {
+      parts.push(clean);
+    }
+  };
+  addIfMissing(userProfile.email, "@");
+  addIfMissing(userProfile.phone, "");
+  addIfMissing(userProfile.location, "");
+  addIfMissing(userProfile.linkedinUrl, "linkedin.com");
+  addIfMissing(userProfile.portfolioUrl, "github.com");
+  return { ...rewritten, contact: parts.join(" · ") };
+};
+
+const flattenRewrittenText = (r = {}) => {
+  if (!r || typeof r !== "object") return "";
+  const chunks = [
+    r.fullName || "",
+    r.targetTitle || "",
+    r.contact || "",
+    r.summary ? `SUMMARY\n${r.summary}` : "",
+    Array.isArray(r.skills) && r.skills.length ? `SKILLS\n${r.skills.join(", ")}` : "",
+    Array.isArray(r.experience) && r.experience.length
+      ? `EXPERIENCE\n${r.experience.flatMap((e) => [e.role, e.company, e.period, ...(e.bullets || [])]).filter(Boolean).join("\n")}`
+      : "",
+    Array.isArray(r.projects) && r.projects.length
+      ? `PROJECTS\n${r.projects.flatMap((pr) => [pr.name, pr.tech, ...(pr.bullets || [])]).filter(Boolean).join("\n")}`
+      : "",
+    Array.isArray(r.education) && r.education.length
+      ? `EDUCATION\n${r.education.flatMap((ed) => [ed.degree, ed.school, ed.period]).filter(Boolean).join("\n")}`
+      : "",
+    Array.isArray(r.certifications) && r.certifications.length
+      ? `CERTIFICATIONS\n${r.certifications.join("\n")}`
+      : "",
+  ];
+  return chunks.filter(Boolean).join("\n");
+};
+
 export const analyzeAndBoostResume = async ({
   resumeText,
   targetRole = "",
   jobDescription = "",
   userProfile = {},
+  verifiedSkills = [],
+  verifiedAchievements = [],
   mode = "boost",
 }) => {
   if (!resumeText?.trim()) {
     throw new Error("Resume text is empty. Please upload a valid resume first.");
   }
 
+  const cleanVerifiedSkills = Array.isArray(verifiedSkills) ? verifiedSkills.map((v) => String(v).trim()).filter(Boolean) : [];
+  const cleanAchievements = Array.isArray(verifiedAchievements) ? verifiedAchievements.map((v) => String(v).trim()).filter(Boolean) : [];
+  const profileExtras = [
+    userProfile?.linkedinUrl ? `LinkedIn: ${userProfile.linkedinUrl}` : "",
+    userProfile?.portfolioUrl ? `Portfolio: ${userProfile.portfolioUrl}` : "",
+    cleanVerifiedSkills.length ? `Candidate-verified additional skills: ${cleanVerifiedSkills.join(", ")}` : "",
+    cleanAchievements.length ? `Candidate-verified project outcomes / metrics:\n${cleanAchievements.map((a) => "- " + a).join("\n")}` : "",
+  ].filter(Boolean).join("\n");
+  const augmentedResumeText = profileExtras ? `${resumeText}\n\nADDITIONAL VERIFIED PROFILE INFO:\n${profileExtras}` : resumeText;
+
   const resolvedRole = detectTargetRole(targetRole, resumeText);
-  const candidateKeywords = extractCandidateKeywords(resolvedRole, jobDescription, resumeText);
+  const candidateKeywords = extractCandidateKeywords(resolvedRole, jobDescription, augmentedResumeText);
   const localMatched = candidateKeywords.filter((kw) => matchesKeyword(resumeText, kw));
   const localBreakdown = computeBreakdown({
     resumeText,
@@ -763,7 +821,7 @@ Job Description:
 ${jobDescription || "Not provided — evaluate against strong industry standards for the Target Role."}
 
 Original Resume:
-${resumeText}
+${augmentedResumeText}
 
 Return ONLY valid JSON with this exact shape:
 {
@@ -801,31 +859,94 @@ Return ONLY valid JSON with this exact shape:
   try {
     const parsed = await callGemini(prompt);
     if (!parsed) {
-      return buildFallbackReport({ resumeText, targetRole: resolvedRole, jobDescription, userProfile });
+      {
+        const fb = buildFallbackReport({ resumeText: augmentedResumeText, targetRole: resolvedRole, jobDescription, userProfile });
+        if (fb.rewrittenResume) {
+          fb.rewrittenResume = enrichContact(fb.rewrittenResume, userProfile);
+          if (cleanVerifiedSkills.length) {
+            const existingLower = new Set((fb.rewrittenResume.skills || []).map((x) => String(x).toLowerCase()));
+            const add = cleanVerifiedSkills.filter((sk) => !existingLower.has(sk.toLowerCase()));
+            fb.rewrittenResume.skills = [...(fb.rewrittenResume.skills || []), ...add];
+          }
+          if (cleanAchievements.length) {
+            const existingProjs = Array.isArray(fb.rewrittenResume.projects) ? [...fb.rewrittenResume.projects] : [];
+            if (existingProjs.length > 0) {
+              existingProjs[0] = { ...existingProjs[0], bullets: [...(existingProjs[0].bullets || []), ...cleanAchievements] };
+            } else {
+              existingProjs.push({ name: "Verified Key Outcomes", tech: "", bullets: cleanAchievements });
+            }
+            fb.rewrittenResume.projects = existingProjs;
+          }
+          const rwText = flattenRewrittenText(fb.rewrittenResume);
+          const rwMatched = candidateKeywords.filter((kw) => matchesKeyword(rwText, kw));
+          const rwCalc = computeBreakdown({ resumeText: rwText, keywords: candidateKeywords, matchedKeywords: rwMatched });
+          fb.boostedScoreBreakdown = rwCalc.scoreBreakdown;
+          fb.boostedScore = Math.max(fb.originalScore, rwCalc.total);
+        }
+        return fb;
+      }
     }
+
+    const enrichedRewritten = parsed.rewrittenResume ? enrichContact(parsed.rewrittenResume, userProfile) : null;
+    if (enrichedRewritten && cleanVerifiedSkills.length) {
+      const existingLower = new Set((enrichedRewritten.skills || []).map((x) => String(x).toLowerCase()));
+      enrichedRewritten.skills = [
+        ...(enrichedRewritten.skills || []),
+        ...cleanVerifiedSkills.filter((sk) => !existingLower.has(sk.toLowerCase())),
+      ];
+    }
+    const rwText = enrichedRewritten ? flattenRewrittenText(enrichedRewritten) : augmentedResumeText;
+    const rwMatched = candidateKeywords.filter((kw) => matchesKeyword(rwText, kw));
+    const rwMissing = candidateKeywords.filter((kw) => !matchesKeyword(rwText, kw));
+    const origCalc = computeBreakdown({ resumeText, keywords: candidateKeywords, matchedKeywords: localMatched });
+    const rwCalc = computeBreakdown({ resumeText: rwText, keywords: candidateKeywords, matchedKeywords: rwMatched });
+    const realOrig = Math.max(0, Math.min(100, origCalc.total));
+    const realBoost = Math.max(realOrig, Math.min(98, rwCalc.total));
 
     return {
       targetRole: resolvedRole,
-      originalScore: Math.max(0, Math.min(100, Number(parsed.originalScore) || 0)),
-      boostedScore: Math.max(0, Math.min(100, Number(parsed.boostedScore) || 0)),
-      scoreBreakdown: localBreakdown,
-      matchedKeywords: Array.isArray(parsed.matchedKeywords) ? parsed.matchedKeywords : [],
-      missingKeywords: Array.isArray(parsed.missingKeywords) ? parsed.missingKeywords : [],
-      addedKeywords: Array.isArray(parsed.addedKeywords) ? parsed.addedKeywords : [],
-      recommendedKeywords: Array.isArray(parsed.recommendedKeywords)
-        ? parsed.recommendedKeywords
-        : Array.isArray(parsed.missingKeywords)
-          ? parsed.missingKeywords.slice(0, 8)
-          : [],
+      originalScore: realOrig,
+      boostedScore: realBoost,
+      scoreBreakdown: origCalc.scoreBreakdown,
+      boostedScoreBreakdown: rwCalc.scoreBreakdown,
+      matchedKeywords: rwMatched.length ? rwMatched : (Array.isArray(parsed.matchedKeywords) ? parsed.matchedKeywords : []),
+      missingKeywords: rwMissing,
+      addedKeywords: cleanVerifiedSkills,
+      recommendedKeywords: rwMissing.slice(0, 10),
       suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
       summaryChanges: parsed.summaryChanges || "",
       diffs: Array.isArray(parsed.diffs) ? parsed.diffs : [],
-      rewrittenResume: parsed.rewrittenResume || null,
+      rewrittenResume: enrichedRewritten,
       usedFallback: false,
       updatedAt: new Date(),
     };
   } catch (err) {
     console.warn("Gemini ATS engine failed, using fallback scoring:", err.message);
-    return buildFallbackReport({ resumeText, targetRole: resolvedRole, jobDescription, userProfile });
+    {
+        const fb = buildFallbackReport({ resumeText: augmentedResumeText, targetRole: resolvedRole, jobDescription, userProfile });
+        if (fb.rewrittenResume) {
+          fb.rewrittenResume = enrichContact(fb.rewrittenResume, userProfile);
+          if (cleanVerifiedSkills.length) {
+            const existingLower = new Set((fb.rewrittenResume.skills || []).map((x) => String(x).toLowerCase()));
+            const add = cleanVerifiedSkills.filter((sk) => !existingLower.has(sk.toLowerCase()));
+            fb.rewrittenResume.skills = [...(fb.rewrittenResume.skills || []), ...add];
+          }
+          if (cleanAchievements.length) {
+            const existingProjs = Array.isArray(fb.rewrittenResume.projects) ? [...fb.rewrittenResume.projects] : [];
+            if (existingProjs.length > 0) {
+              existingProjs[0] = { ...existingProjs[0], bullets: [...(existingProjs[0].bullets || []), ...cleanAchievements] };
+            } else {
+              existingProjs.push({ name: "Verified Key Outcomes", tech: "", bullets: cleanAchievements });
+            }
+            fb.rewrittenResume.projects = existingProjs;
+          }
+          const rwText = flattenRewrittenText(fb.rewrittenResume);
+          const rwMatched = candidateKeywords.filter((kw) => matchesKeyword(rwText, kw));
+          const rwCalc = computeBreakdown({ resumeText: rwText, keywords: candidateKeywords, matchedKeywords: rwMatched });
+          fb.boostedScoreBreakdown = rwCalc.scoreBreakdown;
+          fb.boostedScore = Math.max(fb.originalScore, rwCalc.total);
+        }
+        return fb;
+      }
   }
 };

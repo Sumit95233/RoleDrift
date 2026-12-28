@@ -220,12 +220,30 @@ export const boostResume = async (req, res, next) => {
     if (targetRole && req.body?.targetRole) {
       user.targetRole = targetRole;
     }
+    if (typeof req.body?.linkedinUrl === "string" && req.body.linkedinUrl.trim()) {
+      user.linkedinUrl = req.body.linkedinUrl.trim();
+    }
+    if (typeof req.body?.portfolioUrl === "string" && req.body.portfolioUrl.trim()) {
+      user.portfolioUrl = req.body.portfolioUrl.trim();
+    }
+    const verifiedSkills = Array.isArray(req.body?.verifiedSkills)
+      ? req.body.verifiedSkills.map((v) => String(v).trim()).filter(Boolean)
+      : [];
+    const verifiedAchievements = Array.isArray(req.body?.verifiedAchievements)
+      ? req.body.verifiedAchievements.map((v) => String(v).trim()).filter(Boolean)
+      : [];
+    if (verifiedSkills.length > 0) {
+      const merged = Array.from(new Set([...(user.skills || []), ...verifiedSkills]));
+      user.skills = merged;
+    }
 
     const atsReport = await analyzeAndBoostResume({
       resumeText: rawText,
       targetRole,
       jobDescription,
       userProfile: user,
+      verifiedSkills,
+      verifiedAchievements,
       mode: "boost",
     });
 

@@ -86,6 +86,7 @@ function PlasmaGauge({ label, score = 0, tone = "original" }) {
  * ROW 1 RIGHT: Compact equal-height ATS Telemetry card matching MOD_01 edge-to-edge.
  */
 export default function AtsScoreCard({ report, onPreview }) {
+  const [viewAfter, setViewAfter] = useState(true);
   if (!report || (!report.originalScore && !report.boostedScore)) {
     return (
       <TiltCard corners maxTilt={2.2} className="flex h-full flex-col justify-center p-5 sm:p-6">
@@ -111,7 +112,11 @@ export default function AtsScoreCard({ report, onPreview }) {
 
   const delta = (report.boostedScore || 0) - (report.originalScore || 0);
   const downloadUrl = getBoostedDownloadUrl(report.boostedPdfFilename);
-  const breakdown = Array.isArray(report.scoreBreakdown) ? report.scoreBreakdown : [];
+  const origBreakdown = Array.isArray(report.scoreBreakdown) ? report.scoreBreakdown : [];
+  const boostBreakdown = Array.isArray(report.boostedScoreBreakdown) ? report.boostedScoreBreakdown : [];
+  const hasBoostBreakdown = boostBreakdown.length > 0;
+  const breakdown = hasBoostBreakdown && viewAfter ? boostBreakdown : origBreakdown;
+  const origMap = Object.fromEntries(origBreakdown.map((b) => [b.key, b.score]));
   const hasPreview = Boolean(report.rewrittenResume);
 
   return (
@@ -176,9 +181,17 @@ export default function AtsScoreCard({ report, onPreview }) {
 
       {breakdown.length > 0 && (
         <div className="mt-4 flex flex-1 flex-col justify-center space-y-2.5 rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-4">
-          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#9a7c82]">
-            Score components (original resume)
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#9a7c82]">
+              Score components ({hasBoostBreakdown && viewAfter ? "after boost" : "original resume"})
+            </p>
+            {hasBoostBreakdown && (
+              <div className="inline-flex rounded-md border border-[#ff2a4a]/22 bg-[#0e0306] p-0.5 font-mono text-[9px] uppercase">
+                <button type="button" onClick={() => setViewAfter(false)} className={`rounded px-2 py-0.5 font-bold ${!viewAfter ? "bg-[#ff9d2e]/24 text-[#ffd08a]" : "text-[#9a7c82] hover:text-white"}`}>Original</button>
+                <button type="button" onClick={() => setViewAfter(true)} className={`rounded px-2 py-0.5 font-bold ${viewAfter ? "bg-[#10f5a0]/20 text-[#10f5a0]" : "text-[#9a7c82] hover:text-white"}`}>After</button>
+              </div>
+            )}
+          </div>
           <div className="space-y-3">
             {breakdown.map((item) => {
               const pct = item.max > 0 ? Math.min(100, Math.round((item.score / item.max) * 100)) : 0;
@@ -193,7 +206,9 @@ export default function AtsScoreCard({ report, onPreview }) {
                   <div className="flex items-baseline justify-between gap-2 text-xs">
                     <span className="font-medium text-[#fff5f5]">{item.label}</span>
                     <span className="font-mono text-[11px] text-[#9a7c82]">
-                      <strong className="text-white">{item.score}</strong>/{item.max}
+                      {hasBoostBreakdown && viewAfter && item.score > (origMap[item.key] ?? item.score) && (
+                        <span className="mr-1.5 rounded bg-[#10f5a0]/15 px-1 py-0.5 text-[9px] font-bold text-[#10f5a0]">+{item.score - (origMap[item.key] ?? 0)}</span>
+                      )}<strong className="text-white">{item.score}</strong>/{item.max}
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
