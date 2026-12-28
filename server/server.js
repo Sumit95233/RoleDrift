@@ -24,7 +24,7 @@ const PORT = Number(process.env.PORT) || 5000;
 
 const allowedOrigins = new Set(
   [
-    process.env.CLIENT_URL,
+    ...(process.env.CLIENT_URL || "").split(",").map((u) => u.trim()),
     "http://localhost:5173",
     "http://localhost:5174",
     "http://127.0.0.1:5173",
@@ -70,6 +70,14 @@ app.use("/api/*", (_req, res) => {
   res.status(404).json({ error: "API route not found." });
 });
 
+const clientDist = path.resolve(__dirname, "..", "client", "dist");
+if (process.env.NODE_ENV === "production" && fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get("*", (_req, res) => {
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
+
 app.use((err, _req, res, _next) => {
   console.error("Server error:", err.message || err);
   const status = err.status || (err.code === "LIMIT_FILE_SIZE" ? 413 : err.name === "ValidationError" ? 400 : 500);
@@ -81,7 +89,7 @@ app.use((err, _req, res, _next) => {
 const startServer = async () => {
   try {
     await connectDB();
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, "0.0.0.0", () => {
       const browser = detectBrowser();
       console.log(`RoleDrift server running on http://localhost:${PORT} (PDF browser: ${browser.label})`);
     });

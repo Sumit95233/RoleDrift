@@ -62,6 +62,7 @@ export const detectBrowser = () => {
  */
 export const launchBrowser = async ({ headless = true } = {}) => {
   const attempts = [
+    ...(process.env.CHROME_PATH ? [{ label: "System Chromium", opts: { headless, executablePath: process.env.CHROME_PATH, args: ["--no-sandbox", "--disable-setuid-sandbox"] } }] : []),
     { label: "Playwright Chromium", opts: { headless } },
     { label: "Google Chrome", opts: { headless, channel: "chrome" } },
     { label: "Microsoft Edge", opts: { headless, channel: "msedge" } },

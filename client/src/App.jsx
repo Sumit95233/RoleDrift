@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowUpRight, Flame } from "lucide-react";
+import { Flame } from "lucide-react";
 import Lenis from "lenis";
 import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -208,14 +208,7 @@ export default function App() {
                     ? "API OFFLINE"
                     : "SYNCING…"}
               </button>
-              <button
-                type="button"
-                onClick={() => goTo("dashboard")}
-                className="plasma-btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide"
-              >
-                Launch
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
+
             </div>
           </div>
 
