@@ -1,5 +1,14 @@
 import mongoose from "mongoose";
 
+const stageEventSchema = new mongoose.Schema(
+  {
+    status: { type: String, required: true },
+    note: { type: String, default: "" },
+    at: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const applicationSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
@@ -20,6 +29,7 @@ const applicationSchema = new mongoose.Schema(
       enum: [
         "queued",
         "applied",
+        "screening",
         "requires_manual_action",
         "interview",
         "offer",
@@ -29,6 +39,9 @@ const applicationSchema = new mongoose.Schema(
       ],
       default: "queued",
     },
+    recruiterContact: { type: String, default: "" },
+    followUpDate: { type: Date, default: null },
+    stageHistory: { type: [stageEventSchema], default: [] },
     logs: { type: [String], default: [] },
     notes: { type: String, default: "" },
     appliedAt: { type: Date, default: null },

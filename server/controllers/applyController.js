@@ -5,10 +5,42 @@ import { analyzeAndBoostResume } from "../services/atsEngine.js";
 import { generateBoostedPdf } from "../services/pdfGenerator.js";
 import { runAutoApply } from "../services/autoApplier.js";
 
+const ALLOWED_STATUSES = [
+  "queued",
+  "applied",
+  "screening",
+  "requires_manual_action",
+  "interview",
+  "offer",
+  "rejected",
+  "skipped",
+  "failed",
+];
+
+const APPLIED_PROGRESS_STATUSES = new Set(["applied", "screening", "interview", "offer", "rejected"]);
+
+const parseSafeDate = (val) => {
+  if (!val) return null;
+  const d = new Date(val);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+const safeHttp = (url = "") => {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : "";
+  } catch {
+    return "";
+  }
+};
+
 const buildStats = (applications) => {
   const stats = {
     total: applications.length,
     applied: 0,
+    screening: 0,
     queued: 0,
     requires_manual_action: 0,
     interview: 0,
@@ -16,10 +48,36 @@ const buildStats = (applications) => {
     rejected: 0,
     skipped: 0,
     failed: 0,
+    activePipeline: 0,
+    totalSubmitted: 0,
+    responseRate: 0,
+    interviewRate: 0,
+    dueFollowUps: 0,
   };
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+
   for (const app of applications) {
     if (stats[app.status] !== undefined) stats[app.status] += 1;
+    if (["queued", "requires_manual_action", "applied", "screening", "interview"].includes(app.status)) {
+      stats.activePipeline += 1;
+    }
+    if (APPLIED_PROGRESS_STATUSES.has(app.status)) {
+      stats.totalSubmitted += 1;
+    }
+    if (
+      app.followUpDate &&
+      !["rejected", "skipped", "offer"].includes(app.status) &&
+      new Date(app.followUpDate) <= endOfToday
+    ) {
+      stats.dueFollowUps += 1;
+    }
   }
+
+  const responded = stats.screening + stats.interview + stats.offer + stats.rejected;
+  stats.responseRate = stats.totalSubmitted > 0 ? Math.round((responded / stats.totalSubmitted) * 100) : 0;
+  stats.interviewRate =
+    stats.totalSubmitted > 0 ? Math.round(((stats.interview + stats.offer) / stats.totalSubmitted) * 100) : 0;
   return stats;
 };
 
@@ -31,6 +89,12 @@ const upsertApplicationRecord = async ({ userId, externalJobId, fields }) => {
         ...fields,
         logs: [...(existing.logs || []), ...(fields.logs || [])].slice(-40),
         notes: existing.notes || fields.notes || "",
+        stageHistory: [
+          ...(existing.stageHistory || []),
+          ...(fields.status && fields.status !== existing.status
+            ? [{ status: fields.status, note: "Status updated via JobPilot", at: new Date() }]
+            : []),
+        ].slice(-25),
       });
       await existing.save();
       return { record: existing, updated: true };
@@ -172,22 +236,38 @@ export const saveTrackedJob = async (req, res, next) => {
       });
     }
 
+    const requestedStatus = ALLOWED_STATUSES.includes(job.status) ? job.status : "queued";
+    const now = new Date();
+    const isSubmitted = APPLIED_PROGRESS_STATUSES.has(requestedStatus);
+    const sourceLabel = String(job.source || "manual").trim().slice(0, 40) || "manual";
+
     const application = await Application.create({
       userId: user._id,
       externalJobId: job.externalJobId || "",
-      title: job.title.trim(),
-      company: job.company.trim(),
-      location: job.location || "Remote",
-      source: job.source || "manual",
-      applyUrl: job.applyUrl || "",
-      salary: job.salary || "",
-      jobDescription: job.description || "",
-      originalAtsScore: Number(job.matchScore) || 0,
+      title: String(job.title).trim().slice(0, 140),
+      company: String(job.company).trim().slice(0, 120),
+      location: String(job.location || "Remote").trim().slice(0, 100),
+      source: sourceLabel,
+      applyUrl: safeHttp(job.applyUrl),
+      salary: String(job.salary || "").trim().slice(0, 80),
+      jobDescription: String(job.description || "").slice(0, 6000),
+      originalAtsScore: Number(job.matchScore) || user.latestAtsReport?.originalScore || 0,
       boostedAtsScore: user.latestAtsReport?.boostedScore || Number(job.matchScore) || 0,
       boostedPdfPath: user.latestAtsReport?.boostedPdfPath || "",
       boostedPdfFilename: user.latestAtsReport?.boostedPdfFilename || "",
-      status: "queued",
-      logs: [`[${new Date().toISOString()}] Saved to tracker from Job Radar.`],
+      status: requestedStatus,
+      recruiterContact: String(job.recruiterContact || "").trim().slice(0, 200),
+      followUpDate: parseSafeDate(job.followUpDate),
+      appliedAt: isSubmitted ? (parseSafeDate(job.appliedAt) || now) : null,
+      notes: String(job.notes || "").slice(0, 2000),
+      stageHistory: [
+        {
+          status: requestedStatus,
+          note: sourceLabel === "manual" ? "Added manually to tracker" : `Tracked from ${sourceLabel}`,
+          at: now,
+        },
+      ],
+      logs: [`[${now.toISOString()}] Logged as "${requestedStatus.replaceAll("_", " ")}" (${sourceLabel}).`],
     });
 
     res.status(201).json({
@@ -257,13 +337,44 @@ export const updateApplication = async (req, res, next) => {
     }
 
     if (typeof req.body?.status === "string") {
-      existing.status = req.body.status;
-      if (req.body.status === "applied" && !existing.appliedAt) {
+      const nextStatus = req.body.status.trim();
+      if (!ALLOWED_STATUSES.includes(nextStatus)) {
+        return res.status(400).json({ error: "Invalid application status." });
+      }
+      if (existing.status !== nextStatus) {
+        const now = new Date();
+        const noteText = typeof req.body?.stageNote === "string" ? req.body.stageNote.trim().slice(0, 240) : "";
+        existing.stageHistory = [
+          ...(existing.stageHistory || []),
+          { status: nextStatus, note: noteText || `Moved to ${nextStatus.replaceAll("_", " ")}`, at: now },
+        ].slice(-25);
+        existing.logs = [
+          ...(existing.logs || []),
+          `[${now.toISOString()}] Stage: ${existing.status.replaceAll("_", " ")} -> ${nextStatus.replaceAll("_", " ")}`,
+        ].slice(-40);
+      }
+      existing.status = nextStatus;
+      if (APPLIED_PROGRESS_STATUSES.has(nextStatus) && !existing.appliedAt) {
         existing.appliedAt = new Date();
       }
     }
     if (typeof req.body?.notes === "string") {
       existing.notes = req.body.notes.slice(0, 2000);
+    }
+    if (typeof req.body?.recruiterContact === "string") {
+      existing.recruiterContact = req.body.recruiterContact.trim().slice(0, 200);
+    }
+    if (typeof req.body?.salary === "string") {
+      existing.salary = req.body.salary.trim().slice(0, 80);
+    }
+    if (typeof req.body?.location === "string") {
+      existing.location = req.body.location.trim().slice(0, 100) || "Remote";
+    }
+    if (typeof req.body?.applyUrl === "string") {
+      existing.applyUrl = safeHttp(req.body.applyUrl);
+    }
+    if (req.body?.followUpDate !== undefined) {
+      existing.followUpDate = req.body.followUpDate ? parseSafeDate(req.body.followUpDate) : null;
     }
 
     await existing.save();
