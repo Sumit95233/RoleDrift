@@ -59,6 +59,7 @@ export default function App() {
       wheelMultiplier: 1.0,
     });
     lenisRef.current = lenis;
+    window.__jobpilotLenis = lenis;
 
     let rafId = 0;
     const raf = (time) => {
@@ -71,6 +72,7 @@ export default function App() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
+      if (window.__jobpilotLenis === lenis) delete window.__jobpilotLenis;
     };
   }, []);
 
@@ -122,7 +124,7 @@ export default function App() {
 
         <header
           style={{ transform: "translateZ(0)" }}
-          className="sticky top-0 z-40 border-b border-[#ff2a4a]/26 bg-[#070204]/97 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.94)] will-change-transform"
+          className="sticky top-0 z-40 border-b border-[#ff2a4a]/26 bg-[#070204] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.95)] will-change-transform"
         >
           <div className="mx-auto flex h-[68px] max-w-[1800px] items-center justify-between gap-4 px-4 sm:px-7 lg:px-10">
             <button

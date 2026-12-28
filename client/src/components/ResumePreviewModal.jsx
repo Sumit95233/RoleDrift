@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, ExternalLink, FileText, X } from "lucide-react";
 import { getBoostedDownloadUrl, getResumePreviewUrl } from "../services/api.js";
@@ -12,9 +13,11 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.__jobpilotLenis?.stop?.();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      window.__jobpilotLenis?.start?.();
     };
   }, [open, onClose]);
 
@@ -22,30 +25,35 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
   const downloadUrl = getBoostedDownloadUrl(pdfFilename);
   const inlinePdfUrl = getBoostedDownloadUrl(pdfFilename, { inline: true });
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6"
+          transition={{ duration: 0.18 }}
+          data-lenis-prevent
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-3 backdrop-blur-sm sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-label="Tailored resume preview"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="plasma-panel plasma-corners flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl"
+            data-lenis-prevent
+            className="plasma-panel plasma-corners flex h-[min(90vh,920px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ff2a4a]/25 bg-[#0c0306]/95 px-4 py-3 sm:px-5">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#ff2a4a]/25 bg-[#0c0306] px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#ff2a4a]/40 bg-[#ff1e3c]/15 text-[#ff5e3a]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#ff2a4a]/40 bg-[#ff1e3c]/15 text-[#ff5e3a]">
                   <FileText className="h-4 w-4" />
                 </span>
                 <div>
@@ -81,7 +89,7 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
                   type="button"
                   onClick={onClose}
                   aria-label="Close preview"
-                  className="rounded-lg p-1.5 text-[#c4a2a8] transition hover:bg-[#ff2a4a]/20 hover:text-white"
+                  className="rounded-lg border border-[#ff2a4a]/30 bg-[#1a070d] p-1.5 text-[#f0d8dc] transition hover:border-[#ff5e3a] hover:bg-[#ff2a4a]/25 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -97,6 +105,7 @@ export default function ResumePreviewModal({ open, onClose, pdfFilename = "", ve
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

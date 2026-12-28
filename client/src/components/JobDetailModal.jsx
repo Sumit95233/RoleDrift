@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ExternalLink, Sparkles, X } from "lucide-react";
 import { safeExternalUrl } from "../services/api.js";
@@ -18,22 +19,27 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.__jobpilotLenis?.stop?.();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      window.__jobpilotLenis?.start?.();
     };
   }, [job, onClose]);
 
   const applyHref = job ? safeExternalUrl(job.applyUrl) : "";
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <AnimatePresence>
       {job && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6"
+          data-lenis-prevent
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/82 p-3 backdrop-blur-sm sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -45,9 +51,10 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="plasma-panel plasma-corners flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl"
+            data-lenis-prevent
+            className="plasma-panel plasma-corners flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#ff2a4a]/25 bg-[#0c0306]/95 p-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#ff2a4a]/25 bg-[#0c0306] p-5">
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                   <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${matchTone(job.matchScore)}`}>
@@ -149,6 +156,7 @@ export default function JobDetailModal({ job, onClose, onTailor }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

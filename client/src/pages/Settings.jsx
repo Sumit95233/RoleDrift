@@ -307,7 +307,7 @@ export default function Settings({ health, onRefreshHealth }) {
         </div>
       </TiltCard>
 
-      <div className="sticky bottom-4 flex justify-end">
+      <div className="sticky bottom-4 z-20 flex justify-end">
         <button type="submit" disabled={saving} className="plasma-btn-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider disabled:opacity-50">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {saving ? "SAVING…" : "SAVE CONFIG"}

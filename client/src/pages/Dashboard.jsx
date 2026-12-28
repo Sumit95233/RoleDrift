@@ -189,7 +189,10 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
       text: `Loaded "${job.title}" at ${job.company} into MOD_01. Click Boost & Export PDF to tailor.`,
     });
     const el = document.getElementById("resume-upload-panel");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      if (window.__jobpilotLenis) window.__jobpilotLenis.scrollTo(el, { offset: -110, duration: 0.7 });
+      else el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const handleUpdateStatus = async (id, status) => {
@@ -340,7 +343,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
       </AnimatePresence>
 
       <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="lg:sticky lg:top-24 lg:col-span-5">
+        <div className="scroll-mt-24 lg:col-span-5">
           <ResumeUpload
             currentResume={user?.originalResume}
             defaultTargetRole={user?.targetRole || ""}
