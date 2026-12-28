@@ -114,7 +114,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         {/* Readability vignette centered behind copy while flanks stay luminous */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_55%_55%_at_50%_46%,rgba(5,1,3,0.74)_0%,rgba(5,1,3,0.22)_58%,rgba(5,1,3,0.62)_100%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_48%_44%_at_50%_49%,rgba(4,1,2,0.84)_0%,rgba(5,1,3,0.44)_48%,rgba(5,1,3,0.16)_72%,rgba(5,1,3,0.58)_100%)]"
         />
 
         {/* Top hairline metadata bar */}
@@ -131,11 +131,12 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
         <div className="relative z-10 my-auto grid w-full items-center gap-6 px-4 py-8 sm:px-7 lg:px-10 xl:grid-cols-12 xl:gap-7">
           {/* LEFT FLANK — ATS Lift + Feed Pulse */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: -22 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.55, delay: 0.12 }}
-            style={{ transform: "perspective(1100px) rotateY(7deg)" }} className="hidden flex-col gap-4 transition-transform duration-500 hover:![transform:perspective(1100px)_rotateY(0deg)] xl:col-span-3 xl:flex"
+            className="hidden xl:col-span-3 xl:block"
           >
+            <div className="cockpit-wing-left flex flex-col gap-4">
             <div className="plasma-panel plasma-corners rounded-2xl p-4">
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
                 <span className="text-[#ff8a75]">ATS Score Lift</span>
@@ -180,6 +181,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
                   </div>
                 ))}
               </div>
+            </div>
             </div>
           </motion.div>
 
@@ -240,11 +242,12 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
 
           {/* RIGHT FLANK — Live Intercept Job + Output Arsenal */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 22 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.55, delay: 0.16 }}
-            style={{ transform: "perspective(1100px) rotateY(-7deg)" }} className="hidden flex-col gap-4 transition-transform duration-500 hover:![transform:perspective(1100px)_rotateY(0deg)] xl:col-span-3 xl:flex"
+            className="hidden xl:col-span-3 xl:block"
           >
+            <div className="cockpit-wing-right flex flex-col gap-4">
             <button
               type="button"
               onClick={() => onLaunchWorkspace(topLiveJob.title)}
@@ -300,6 +303,7 @@ export default function LandingHero({ health, onLaunchWorkspace, onOpenSettings 
                   </div>
                 );
               })}
+            </div>
             </div>
           </motion.div>
         </div>
