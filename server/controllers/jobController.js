@@ -4,7 +4,7 @@ import { REGION_CONFIG, computeJobMatchDetails, fetchMatchedJobs } from "../serv
 const getSafeUser = async () => {
   if (!process.env.MONGO_URI) return { targetRole: "", skills: [], originalResume: {}, preferences: {} };
   try {
-    return await getSafeUser();
+    return await getOrCreateDefaultUser();
   } catch {
     return { targetRole: "", skills: [], originalResume: {}, preferences: {} };
   }
