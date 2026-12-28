@@ -7,10 +7,10 @@ export const ROLE_BANKS = [
     label: "Data Analyst",
     match: /(data analyst|business analyst|bi analyst|analytics|power bi|tableau|sql analyst)/i,
     keywords: [
-      "SQL", "Python", "Excel", "Power BI", "Tableau", "Pandas", "NumPy",
+      "SQL", "Python", "Excel", "Power BI", "Pandas", "NumPy",
       "Data Visualization", "Dashboard", "KPI", "Statistics", "ETL",
-      "Data Cleaning", "A/B Testing", "BigQuery", "Snowflake", "DAX",
-      "Looker", "Forecasting", "Google Analytics", "Matplotlib", "Seaborn",
+      "Data Cleaning", "EDA", "Data Modeling", "Power Query", "DAX",
+      "Forecasting", "Business Intelligence", "Matplotlib", "Seaborn",
     ],
   },
   {
@@ -135,12 +135,17 @@ const KEYWORD_ALIASES = {
   "node.js": ["node.js", "nodejs", "node js"],
   "next.js": ["next.js", "nextjs", "next js"],
   "tailwind css": ["tailwind css", "tailwindcss", "tailwind"],
-  "power bi": ["power bi", "powerbi"],
   "rest api": ["rest api", "restful api", "rest apis", "restful"],
   "ci/cd": ["ci/cd", "cicd", "ci-cd", "continuous integration"],
   "a/b testing": ["a/b testing", "ab testing", "a/b test", "split testing"],
-  "data visualization": ["data visualization", "data visualisation", "visualizations", "charts"],
-  "data cleaning": ["data cleaning", "data wrangling", "data preprocessing"],
+  "data visualization": ["data visualization", "data visualisation", "visualization", "visualizations", "visualized", "charts", "heatmaps", "matplotlib", "seaborn"],
+  "data cleaning": ["data cleaning", "data wrangling", "data preprocessing", "cleaned data", "pre-processed"],
+  etl: ["etl", "data extraction", "data transformation", "extract transform", "data pipeline", "data pipelines", "power query", "data integration"],
+  eda: ["eda", "exploratory data analysis"],
+  statistics: ["statistics", "statistical", "descriptive statistics", "hypothesis testing", "regression"],
+  "business intelligence": ["business intelligence", "power bi", "tableau", "looker"],
+  "power bi": ["power bi", "powerbi"],
+  "data modeling": ["data modeling", "data modelling", "data model", "data models", "star schema"],
   "vector database": ["vector database", "vector db", "pinecone", "chromadb", "chroma", "weaviate", "qdrant", "faiss"],
   "scikit-learn": ["scikit-learn", "sklearn"],
   go: ["golang"],
@@ -502,7 +507,7 @@ const computeBreakdown = ({ resumeText, keywords, matchedKeywords }) => {
 
   const metricsMatches =
     resumeText.match(
-      /\b\d+(?:\.\d+)?%|\$\d[\d,.]*|₹\d[\d,.]*|\b\d+x\b|\b\d[\d,.]*\+?\s*(?:[a-z]{2,14}\s+)?(?:users|rows|records|orders|titles|datasets|queries|clients|hours|days|months|years|projects|models|reports|requests|customers|teams|tickets|dashboards|sales|k|m)\b/gi
+      /\b\d+(?:\.\d+)?%|\$\d[\d,.]*|₹\d[\d,.]*|\b\d+x\b|\b(?!20[1-3]\d\b|19\d{2}\b)\d[\d,.]*\+?\s*(?:[a-z&-]+\s+){0,3}(?:users|rows|records|orders|titles|datasets|problems|queries|clients|hours|days|months|years|projects|models|reports|requests|customers|teams|tickets|dashboards|apis|endpoints|features|metrics|sales|kpis?|k|m)\b/gi
     ) || [];
   const metricsCount = metricsMatches.length;
   const metricScore = Math.min(20, Math.round(metricsCount * 3.5));
@@ -524,7 +529,7 @@ const computeBreakdown = ({ resumeText, keywords, matchedKeywords }) => {
   const missingStructure = structureChecks.filter((c) => !c.ok).map((c) => c.label);
   const structureScore = Math.round((passedChecks / structureChecks.length) * 20);
 
-  const total = Math.max(18, Math.min(94, keywordScore + metricScore + verbScore + structureScore));
+  const total = Math.max(18, Math.min(98, keywordScore + metricScore + verbScore + structureScore));
 
   return {
     total,
@@ -732,6 +737,53 @@ const callGemini = async (prompt) => {
   throw lastErr || new Error("All Gemini models unavailable.");
 };
 
+const BULLET_VERB_UPGRADES = [
+  [/^responsible for\s+(?:making|creating|building)\s+/i, "Engineered and delivered "],
+  [/^responsible for\s+/i, "Led and delivered "],
+  [/^worked on\s+/i, "Developed "],
+  [/^helped (?:with|to)\s+/i, "Collaborated to deliver "],
+  [/^assisted (?:in|with)\s+/i, "Supported delivery of "],
+  [/^made\s+/i, "Built "],
+  [/^used\s+(.+?)\s+to\s+/i, "Applied $1 to "],
+  [/^performed\s+/i, "Executed and analyzed "],
+  [/^cleaned data\b/i, "Automated data cleaning"],
+  [/^cleaned\s+/i, "Streamlined and cleaned "],
+  [/^visualized\s+/i, "Designed and visualized "],
+  [/^modeled\s+/i, "Architected and modeled "],
+  [/^created\s+/i, "Engineered "],
+  [/^built\s+/i, "Designed and built "],
+  [/^analyzed\s+/i, "Analyzed and synthesized "],
+];
+
+const polishBulletVerbs = (rewritten = {}) => {
+  if (!rewritten || typeof rewritten !== "object") return rewritten;
+  const upgrade = (b = "") => {
+    let out = String(b).trim();
+    for (const [rx, rep] of BULLET_VERB_UPGRADES) {
+      if (rx.test(out)) {
+        out = out.replace(rx, rep);
+        break;
+      }
+    }
+    return out;
+  };
+  const upgradeEntries = (arr) =>
+    Array.isArray(arr)
+      ? arr.map((e) => ({ ...e, bullets: Array.isArray(e.bullets) ? e.bullets.map(upgrade) : [] }))
+      : [];
+
+  // Ensure summary uses crisp ownership verbs while keeping every fact intact
+  let summary = String(rewritten.summary || "").trim();
+  summary = summary.replace(/\bSeeking a\b/gi, "Targeting a").replace(/\bwith hands-on experience in\b/gi, "delivering data solutions with");
+
+  return {
+    ...rewritten,
+    summary,
+    experience: upgradeEntries(rewritten.experience),
+    projects: upgradeEntries(rewritten.projects),
+  };
+};
+
 const enrichContact = (rewritten = {}, userProfile = {}) => {
   if (!rewritten || typeof rewritten !== "object") return rewritten;
   const parts = String(rewritten.contact || "")
@@ -813,7 +865,7 @@ export const analyzeAndBoostResume = async ({
   const prompt = `
 You are an expert ATS (Applicant Tracking System) evaluator and technical resume editor.
 Analyze the candidate's resume honestly against the target role and job description.
-STRICT RULE: Never fabricate employers, degrees, certifications, metrics, or skills not supported by the original resume. Merge any wrapped PDF line fragments into single crisp bullets, fix duplicate words in the summary, start every bullet with a strong power action verb (Engineered, Delivered, Automated, Architected, Analyzed, Built, Optimized), keep EVERY real number/metric from the original resume (e.g., 15,000+ records, 7,000+ titles), and score both originalScore and boostedScore honestly based on real ATS strength.
+STRICT RULE: Never fabricate employers, degrees, certifications, metrics, or skills not supported by the original resume. Merge any wrapped PDF line fragments into single crisp bullets, fix duplicate words in the summary, start every bullet with a strong power action verb (Engineered, Delivered, Automated, Architected, Analyzed, Built, Optimized), keep EVERY real number/metric from the original resume (e.g., 15,000+ records, 7,000+ titles), NEVER drop, shorten, or omit any exact skill or phrase that already appears in the original resume (for example, keep exact 'Data Visualization' rather than shortening to 'Visualization'). Rewrite every bullet using strong ownership verbs while preserving EVERY single real number, count, dataset size, and coding-problem stat (e.g., 3 projects, 7,000+ titles, 15,000+ records, 400+ problems).
 
 Target Role: ${resolvedRole}
 Mode: ${mode}
@@ -888,14 +940,23 @@ Return ONLY valid JSON with this exact shape:
     }
 
     const enrichedRewritten = parsed.rewrittenResume ? enrichContact(parsed.rewrittenResume, userProfile) : null;
-    if (enrichedRewritten && cleanVerifiedSkills.length) {
-      const existingLower = new Set((enrichedRewritten.skills || []).map((x) => String(x).toLowerCase()));
-      enrichedRewritten.skills = [
-        ...(enrichedRewritten.skills || []),
+    const polishedRewritten = enrichedRewritten ? polishBulletVerbs(enrichedRewritten) : null;
+    // Never allow AI rewriting to accidentally DROP a real keyword the candidate already had!
+    if (polishedRewritten && localMatched.length) {
+      const rwPreviewText = flattenRewrittenText(polishedRewritten);
+      const dropped = localMatched.filter((kw) => !matchesKeyword(rwPreviewText, kw));
+      if (dropped.length) {
+        polishedRewritten.skills = Array.from(new Set([...(polishedRewritten.skills || []), ...dropped]));
+      }
+    }
+    if (polishedRewritten && cleanVerifiedSkills.length) {
+      const existingLower = new Set((polishedRewritten.skills || []).map((x) => String(x).toLowerCase()));
+      polishedRewritten.skills = [
+        ...(polishedRewritten.skills || []),
         ...cleanVerifiedSkills.filter((sk) => !existingLower.has(sk.toLowerCase())),
       ];
     }
-    const rwText = enrichedRewritten ? flattenRewrittenText(enrichedRewritten) : augmentedResumeText;
+    const rwText = polishedRewritten ? flattenRewrittenText(polishedRewritten) : augmentedResumeText;
     const rwMatched = candidateKeywords.filter((kw) => matchesKeyword(rwText, kw));
     const rwMissing = candidateKeywords.filter((kw) => !matchesKeyword(rwText, kw));
     const origCalc = computeBreakdown({ resumeText, keywords: candidateKeywords, matchedKeywords: localMatched });
@@ -916,7 +977,7 @@ Return ONLY valid JSON with this exact shape:
       suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
       summaryChanges: parsed.summaryChanges || "",
       diffs: Array.isArray(parsed.diffs) ? parsed.diffs : [],
-      rewrittenResume: enrichedRewritten,
+      rewrittenResume: polishedRewritten,
       usedFallback: false,
       updatedAt: new Date(),
     };
