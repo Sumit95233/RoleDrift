@@ -135,7 +135,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
             Live Rewrite Scrubber
           </p>
           <h3 className="mt-0.5 text-base font-bold text-white sm:text-lg">
-            Slide 0% &ndash; 100% to compare raw draft vs Gemini 2.5
+            Slide 0% &ndash; 100% to compare raw draft vs AI rewrite
           </h3>
         </div>
 
@@ -175,7 +175,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
 
         <div className="flex items-center gap-1 font-mono text-[10px]">
           {[
-            { label: "Gemini", val: 0 },
+            { label: "AI Rewrite", val: 0 },
             { label: "50/50", val: 50 },
             { label: "Raw", val: 100 },
           ].map((snap) => (
@@ -215,7 +215,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
         }}
         tabIndex={0}
         role="slider"
-        aria-label="Compare raw resume against Gemini rewrite"
+        aria-label="Compare raw resume against AI rewrite"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pctLabel}
@@ -226,7 +226,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
           <div className="flex items-center justify-end">
             <span className="inline-flex items-center gap-1.5 rounded border border-[#10f5a0]/45 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#10f5a0]">
               <Sparkles className="h-3 w-3" />
-              {useReal ? "Your Boosted Summary" : `Gemini 2.5 · ${current.newScore}`}
+              {useReal ? "Your Boosted Summary" : `AI Rewrite · ${current.newScore}`}
             </span>
           </div>
 
@@ -322,7 +322,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
 
       {/* Native accessible full-width range bar synced directly below for effortless 0-100% scrubbing */}
       <div className="mt-3 flex items-center gap-3 font-mono text-[10px] uppercase text-[#9a7c82]">
-        <span className="text-[#10f5a0]">Gemini</span>
+        <span className="text-[#10f5a0]">AI Rewrite</span>
         <input
           type="range"
           min={0}

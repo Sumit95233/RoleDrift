@@ -106,7 +106,7 @@ export default function CareerCopilot({ hasResume, defaultRole = "", prefill }) 
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff622e]">
-            MOD_05 // GEMINI 2.5 COPILOT
+            MOD_05 // SIGNAL COPILOT
           </p>
           <h2 className="mt-0.5 flex items-center gap-2 text-xl font-bold text-white">
             <Sparkles className="h-5 w-5 text-[#ff2444]" />
@@ -208,7 +208,7 @@ export default function CareerCopilot({ hasResume, defaultRole = "", prefill }) 
 
       {!hasResume && (
         <div className="rounded-xl border border-dashed border-[#ff2a4a]/25 bg-[#090305]/60 py-6 text-center font-mono text-xs text-[#9a7c82]">
-          Upload your resume in MOD_01 first to unlock Gemini-tailored cover letters &amp; interview prep.
+          Upload your resume in MOD_01 first to unlock AI-tailored cover letters &amp; interview prep.
         </div>
       )}
 
@@ -231,7 +231,7 @@ export default function CareerCopilot({ hasResume, defaultRole = "", prefill }) 
                 {letterResult.usedFallback ? (
                   <span className="rounded-full border border-[#ff9d2e]/40 bg-[#ff9d2e]/12 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#ffbd6b]">Fallback</span>
                 ) : (
-                  <span className="rounded-full border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#10f5a0]">Gemini 2.5</span>
+                  <span className="rounded-full border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#10f5a0]">AI Tailored</span>
                 )}
                 <button type="button" onClick={copyLetter} className="plasma-btn-secondary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-mono text-[10px] font-bold uppercase">
                   {copiedLetter ? <Check className="h-3 w-3 text-[#10f5a0]" /> : <Copy className="h-3 w-3" />}

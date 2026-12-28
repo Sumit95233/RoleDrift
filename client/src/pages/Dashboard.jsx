@@ -262,7 +262,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
             }`}
           >
             <Cpu className="h-3.5 w-3.5" />
-            {health?.aiMode === "gemini" ? "GEMINI 2.5" : "HEURISTIC"}
+            {health?.aiMode === "gemini" ? "AI ENGINE" : "HEURISTIC"}
           </span>
 
           <span

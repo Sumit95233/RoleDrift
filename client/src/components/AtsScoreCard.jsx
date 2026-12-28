@@ -101,7 +101,7 @@ export default function AtsScoreCard({ report, onPreview }) {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#c4a2a8]">
           Upload your resume to ignite dual plasma ATS gauges, 4-part score telemetry, gap
-          keywords, and Gemini-powered before-and-after diffs.
+          keywords, and AI-powered before-and-after diffs.
         </p>
         <div className="mt-6 flex items-center gap-3 opacity-65">
           <PlasmaGauge label="BASE" score={0} tone="original" />
@@ -135,7 +135,7 @@ export default function AtsScoreCard({ report, onPreview }) {
               </span>
             ) : (
               <span className="rounded-full border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#10f5a0] shadow-[0_0_12px_-4px_#10f5a0]">
-                Gemini AI
+                AI Rewrite
               </span>
             )}
           </p>

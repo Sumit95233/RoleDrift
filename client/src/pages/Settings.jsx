@@ -227,7 +227,7 @@ export default function Settings({ health, onRefreshHealth }) {
               <Cpu className="h-3.5 w-3.5" />ATS Engine
             </div>
             <p className="mt-1 text-[#c4a2a8]">
-              {health?.aiMode === "gemini" ? `Gemini AI live (${health.geminiModel}).` : "Heuristic mode (add GEMINI_API_KEY in server/.env)."}
+              {health?.aiMode === "gemini" ? `Neural rewrite engine live & connected.` : "Heuristic mode (configure API key in server/.env)."}
             </p>
           </div>
           <div className="rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-3.5 text-xs">
