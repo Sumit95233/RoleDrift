@@ -342,9 +342,18 @@ const groupProjectEntries = (lines = []) => {
     }
 
     const cleaned = cleanBullet(line);
-    if (cleaned.length <= 6) continue;
+    if (cleaned.length <= 3) continue;
     if (!current) current = { name: "Selected Projects", tech: "", bullets: [] };
-    current.bullets.push(cleaned);
+    const prev = current.bullets[current.bullets.length - 1];
+    const isContinuation =
+      !isBullet(line) &&
+      prev &&
+      (!/[.!?]$/.test(prev) || /^[a-z(,;:]/.test(cleaned));
+    if (isContinuation) {
+      current.bullets[current.bullets.length - 1] = `${prev} ${cleaned}`.replace(/\s+/g, " ").trim();
+    } else {
+      current.bullets.push(cleaned);
+    }
   }
 
   if (current) entries.push(current);
@@ -684,7 +693,7 @@ const callGemini = async (prompt) => {
 
   const primary = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const models = Array.from(
-    new Set([primary, "gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"])
+    new Set(["gemini-flash-latest", "gemini-3-flash-preview", primary, "gemini-3.1-flash-lite", "gemini-flash-lite-latest"])
   );
   let lastErr;
 
@@ -703,7 +712,7 @@ const callGemini = async (prompt) => {
             responseMimeType: "application/json",
           },
         },
-        { timeout: 40000 }
+        { timeout: 20000 }
       );
 
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -712,7 +721,8 @@ const callGemini = async (prompt) => {
     } catch (err) {
       lastErr = err;
       const code = err.response?.status;
-      if (code === 503 || code === 429 || code === 404) {
+      const isTimeoutOrNet = err.code === "ECONNABORTED" || err.code === "ETIMEDOUT" || /timeout/i.test(err.message || "");
+      if (isTimeoutOrNet || [404, 429, 500, 502, 503, 504].includes(code)) {
         console.warn(`Gemini ATS model "${model}" returned ${code}, trying fallback...`);
         continue;
       }
@@ -745,7 +755,7 @@ export const analyzeAndBoostResume = async ({
   const prompt = `
 You are an expert ATS (Applicant Tracking System) evaluator and technical resume editor.
 Analyze the candidate's resume honestly against the target role and job description.
-STRICT RULE: Never fabricate employers, degrees, certifications, metrics, or skills not supported by the original resume. Only improve wording, structure, clarity, action verbs, and natural keyword alignment.
+STRICT RULE: Never fabricate employers, degrees, certifications, metrics, or skills not supported by the original resume. Merge any wrapped PDF line fragments into single crisp bullets, fix duplicate words in the summary, start every bullet with a strong power action verb (Engineered, Delivered, Automated, Architected, Analyzed, Built, Optimized), keep EVERY real number/metric from the original resume (e.g., 15,000+ records, 7,000+ titles), and score both originalScore and boostedScore honestly based on real ATS strength.
 
 Target Role: ${resolvedRole}
 Mode: ${mode}
