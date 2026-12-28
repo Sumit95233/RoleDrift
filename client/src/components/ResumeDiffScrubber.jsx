@@ -157,9 +157,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
     (target) => {
       paintSplit(target, 0, target < splitRef.current ? -1 : 1, true);
       setSnapState(target);
-      if (containerRef.current) {
-        containerRef.current.setAttribute("aria-valuenow", String(Math.round(target)));
-      }
+      // snapState updates aria-valuenow on the arrow handle button
     },
     [paintSplit]
   );
@@ -172,7 +170,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
       const pct = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
       const dir = pct < splitRef.current ? -1 : 1;
       paintSplit(pct, 0.55, dir, false);
-      if (el) el.setAttribute("aria-valuenow", String(Math.round(splitRef.current)));
+      // aria-valuenow updates cleanly on pointerup via snapState
     },
     [paintSplit]
   );
@@ -181,6 +179,10 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
   useEffect(() => {
     if (!dragging) return undefined;
     draggingRef.current = true;
+    const prevUserSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "grabbing";
     const onMove = (e) => updateFromClientX(e.clientX);
     const onUp = () => {
       draggingRef.current = false;
@@ -193,6 +195,8 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
     window.addEventListener("pointercancel", onUp, { passive: true });
     return () => {
       draggingRef.current = false;
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
@@ -383,25 +387,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
       {/* Full-range 0-100% scrubber viewport (outer wrapper lets glowing handle stay unclipped at exact 0% and 100%) */}
       <div
         ref={containerRef}
-        onPointerDown={(e) => {
-          stopAuto();
-          setDragging(true);
-          updateFromClientX(e.clientX);
-        }}
-        onKeyDown={(e) => {
-          stopAuto();
-          if (e.key === "ArrowLeft") setSplitSmooth(Math.max(0, splitRef.current - 5));
-          if (e.key === "ArrowRight") setSplitSmooth(Math.min(100, splitRef.current + 5));
-          if (e.key === "Home") setSplitSmooth(0);
-          if (e.key === "End") setSplitSmooth(100);
-        }}
-        tabIndex={0}
-        role="slider"
-        aria-label="Compare raw resume against AI rewrite"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={48}
-        className="relative min-h-[348px] flex-1 cursor-ew-resize sm:min-h-[268px] touch-none select-none rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff2a4a]/55"
+        className="relative min-h-[348px] flex-1 rounded-xl sm:min-h-[268px]"
       >
         <div className="relative h-full min-h-[348px] overflow-hidden rounded-xl sm:min-h-[268px] border border-[#ff2a4a]/28 bg-[#07110d]">
         {/* RIGHT/BASE LAYER — AI REWRITE */}
@@ -503,17 +489,37 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
                 : "bg-gradient-to-b from-[#ff1738] via-[#fff2ea] to-[#ff622e] shadow-[0_0_16px_#ff1738,0_0_6px_#ff7a3d]"
             }`}
           />
-          <div
-            className={`absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-white transition-transform ${
+          <button
+            type="button"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              stopAuto();
+              setDragging(true);
+            }}
+            onKeyDown={(e) => {
+              stopAuto();
+              if (e.key === "ArrowLeft") setSplitSmooth(Math.max(0, splitRef.current - 5));
+              if (e.key === "ArrowRight") setSplitSmooth(Math.min(100, splitRef.current + 5));
+              if (e.key === "Home") setSplitSmooth(0);
+              if (e.key === "End") setSplitSmooth(100);
+            }}
+            role="slider"
+            aria-label="Drag arrows to compare raw resume against AI rewrite"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={snapState}
+            title="Drag to compare"
+            className={`pointer-events-auto absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 touch-none select-none items-center justify-center rounded-full border text-white transition-transform focus:outline-none focus:ring-2 focus:ring-white/80 ${
               autoPlay
-                ? "scale-105 border-[#aaffde] bg-gradient-to-br from-[#0ea572] via-[#ff3a4a] to-[#ff622e] shadow-[0_0_30px_rgba(16,245,160,0.65),0_0_22px_rgba(255,23,56,0.75)]"
+                ? "cursor-grab scale-105 border-[#aaffde] bg-gradient-to-br from-[#0ea572] via-[#ff3a4a] to-[#ff622e] shadow-[0_0_30px_rgba(16,245,160,0.65),0_0_22px_rgba(255,23,56,0.75)]"
                 : dragging
-                  ? "scale-110 border-white bg-gradient-to-br from-[#ff1738] to-[#ff622e] shadow-[0_0_32px_rgba(255,23,56,0.98)]"
-                  : "scale-100 border-white/75 bg-gradient-to-br from-[#ff1738] to-[#ff622e] shadow-[0_0_26px_rgba(255,23,56,0.9)]"
+                  ? "cursor-grabbing scale-110 border-white bg-gradient-to-br from-[#ff1738] to-[#ff622e] shadow-[0_0_32px_rgba(255,23,56,0.98)]"
+                  : "cursor-grab scale-100 border-white/75 bg-gradient-to-br from-[#ff1738] to-[#ff622e] shadow-[0_0_26px_rgba(255,23,56,0.9)] hover:scale-105"
             }`}
           >
-            <ArrowLeftRight className="h-4 w-4" />
-          </div>
+            <ArrowLeftRight className="h-4 w-4 pointer-events-none" />
+          </button>
         </div>
       </div>
 
@@ -532,7 +538,7 @@ export default function ResumeDiffScrubber({ className = "", customDiff = null }
             const val = Number(e.target.value);
             paintSplit(val, 0, val < splitRef.current ? -1 : 1, false);
             setSnapState(val);
-            if (containerRef.current) containerRef.current.setAttribute("aria-valuenow", String(val));
+            // snapState keeps slider ARIA value in sync
           }}
           aria-label="Scrubber position percentage"
           className="h-1.5 min-w-0 flex-1 cursor-pointer accent-[#ff1738]"
