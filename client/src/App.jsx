@@ -5,7 +5,6 @@ import LandingHero from "./components/LandingHero.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Settings from "./pages/Settings.jsx";
 import PlasmaAmbientCanvas from "./components/PlasmaAmbientCanvas.jsx";
-import PlasmaSideRails from "./components/PlasmaSideRails.jsx";
 import { getHealth } from "./services/api.js";
 
 const NAV_ITEMS = [
@@ -25,6 +24,7 @@ export default function App() {
   const [activePage, setActivePage] = useState(pageFromHash);
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
 
   const checkHealth = useCallback(async () => {
     try {
@@ -44,6 +44,21 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [checkHealth]);
 
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [activePage]);
+
   const goTo = (page) => {
     setActivePage(page);
     const target = NAV_ITEMS.find((n) => n.id === page)?.hash || "#overview";
@@ -57,31 +72,30 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative flex min-h-screen flex-col bg-[#050203] text-[#fff5f5]">
+      <div className="relative flex min-h-screen flex-col bg-[#060204] text-[#fff5f5]">
         <PlasmaAmbientCanvas />
-        <PlasmaSideRails health={health} activePage={activePage} />
 
-        <header className="sticky top-0 z-40 border-b border-[#ff2a4a]/20 bg-[#080204]/78 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 xl:px-14">
+        <header className="sticky top-0 z-40 border-b border-[#ff2a4a]/20 bg-[#070204]/82 backdrop-blur-xl">
+          <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
             <button
               type="button"
               onClick={() => goTo("home")}
               className="group flex shrink-0 items-center gap-2.5 text-left"
             >
-              <span className="plasma-pulse-dot relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff1e3c] via-[#d90429] to-[#ff6a2a] text-white transition-transform duration-200 group-hover:scale-105">
-                <Flame className="h-4.5 w-4.5" />
+              <span className="plasma-pulse-dot flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff1e3c] via-[#d90429] to-[#ff6a2a] text-white transition-transform duration-200 group-hover:scale-105">
+                <Flame className="h-4 w-4" />
               </span>
-              <span className="font-hero text-[16px] font-extrabold tracking-tight text-[#fff5f5]">
+              <span className="font-display text-[17px] font-bold tracking-tight text-white">
                 JobPilot
               </span>
-              <span className="hidden rounded-full border border-[#ff2a4a]/40 bg-[#ff1e3c]/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8570] sm:inline-block">
+              <span className="hidden rounded-md border border-[#ff2a4a]/35 bg-[#ff1e3c]/14 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff8a75] sm:inline-block">
                 AI
               </span>
             </button>
 
             <nav
               aria-label="Primary navigation"
-              className="flex items-center gap-0.5 rounded-full border border-[#ff2a4a]/25 bg-[#120509]/80 p-1 backdrop-blur-md"
+              className="flex items-center gap-1 rounded-full border border-[#ff2a4a]/22 bg-[#110408]/85 p-1 backdrop-blur-md"
             >
               {NAV_ITEMS.map((item) => {
                 const active = activePage === item.id;
@@ -91,7 +105,7 @@ export default function App() {
                     type="button"
                     onClick={() => goTo(item.id)}
                     aria-current={active ? "page" : undefined}
-                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:text-[13px] ${
+                    className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors sm:px-5 sm:text-[13px] ${
                       active ? "text-white" : "text-[#c4a2a8] hover:text-white"
                     }`}
                   >
@@ -99,7 +113,7 @@ export default function App() {
                       <motion.span
                         layoutId="primary-nav-pill"
                         transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_20px_rgba(255,30,60,0.65)]"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff1e3c] to-[#ff5e3a] shadow-[0_0_22px_rgba(255,30,60,0.65)]"
                       />
                     )}
                     <span className="relative z-10">{item.label}</span>
@@ -113,7 +127,7 @@ export default function App() {
                 type="button"
                 onClick={checkHealth}
                 title={apiOnline ? "Backend healthy — click to refresh" : "Backend offline — click to retry"}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#ff2a4a]/25 bg-[#140509]/80 px-3 py-1 font-mono text-[11px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/60 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-[#ff2a4a]/22 bg-[#120408]/85 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#d4b8bc] transition hover:border-[#ff2a4a]/55 hover:text-white"
               >
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -135,23 +149,31 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => goTo("dashboard")}
-                className="plasma-btn-primary inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide"
+                className="plasma-btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold tracking-wide"
               >
                 Launch
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
+
+          {/* Razor-thin glowing horizontal plasma scroll progress beam */}
+          <div className="pointer-events-none relative h-[2px] w-full bg-transparent">
+            <div
+              style={{ width: `${scrollPct}%` }}
+              className="h-full bg-gradient-to-r from-[#ff1e3c] via-[#ff5e3a] to-[#ffd2b8] shadow-[0_0_12px_rgba(255,30,60,0.9)] transition-[width] duration-150"
+            />
+          </div>
         </header>
 
-        <main className="relative z-10 mx-auto w-full max-w-[1520px] flex-1 px-4 py-7 sm:px-6 lg:px-8 xl:px-14">
+        <main className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={activePage}
-              initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+              initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             >
               {activePage === "home" ? (
                 <LandingHero
@@ -168,10 +190,10 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#080204]/75 py-7 backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#9a7c82] sm:px-6 lg:px-8 xl:px-14">
-            <span className="font-semibold text-[#d4b8bc]">
-              JOBPILOT AI // CRIMSON PLASMA ENGINE
+        <footer className="relative z-10 mt-14 border-t border-[#ff2a4a]/20 bg-[#070204]/80 py-7 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 font-mono text-[11px] text-[#9a7c82] sm:px-8 lg:px-12">
+            <span className="font-semibold text-[#e6cbd0]">
+              JobPilot AI &mdash; Crimson Plasma Resume &amp; Live Job Engine
             </span>
             <span>
               Greenhouse/Lever ATS &middot; RemoteOK &middot; WWR &middot; Remotive &middot; Jobicy &middot; Himalayas &middot; Arbeitnow
