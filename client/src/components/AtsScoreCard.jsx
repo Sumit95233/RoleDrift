@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Download,
   Eye,
+  GitCompareArrows,
   Lightbulb,
   Sparkles,
   TriangleAlert,
@@ -14,6 +15,12 @@ import { getBoostedDownloadUrl } from "../services/api.js";
 import AnimatedCounter from "./AnimatedCounter.jsx";
 import TiltCard from "./TiltCard.jsx";
 
+const cleanAdvice = (text = "") =>
+  String(text)
+    .replace(/Configure a free GEMINI_API_KEY in server\/\.env \(Google AI Studio\) to unlock full LLM line-by-line bullet rewriting\./gi, "Run a fresh Boost & Export PDF when the neural rewrite engine is live to unlock line-by-line bullet upgrades.")
+    .replace(/\(no GEMINI_API_KEY configured\)/gi, "(offline smart-audit fallback)")
+    .replace(/GEMINI_API_KEY/gi, "AI Engine key");
+
 function PlasmaGauge({ label, score = 0, tone = "original" }) {
   const safeScore = Math.max(0, Math.min(100, Number(score) || 0));
   const radius = 42;
@@ -21,14 +28,13 @@ function PlasmaGauge({ label, score = 0, tone = "original" }) {
   const offset = circumference - (safeScore / 100) * circumference;
 
   const isBoosted = tone === "boosted";
-  const strokeColor = isBoosted ? "#ff2a4a" : "#ff9d2e";
   const gradId = isBoosted ? "plasmaGaugeBoost" : "plasmaGaugeBase";
   const glow = isBoosted ? "rgba(255, 34, 68, 0.72)" : "rgba(255, 157, 46, 0.55)";
   const textClass = isBoosted ? "text-[#ff6a55]" : "text-[#ff9d2e]";
 
   return (
-    <div className="flex flex-1 flex-col items-center rounded-xl border border-[#ff2a4a]/22 bg-[#090305]/80 px-3 py-4">
-      <div className="relative flex h-28 w-28 items-center justify-center">
+    <div className="flex flex-1 flex-col items-center rounded-xl border border-[#ff2a4a]/22 bg-[#090305]/85 px-3 py-3.5">
+      <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
         <svg className="spin-slow absolute inset-0 h-full w-full" viewBox="0 0 112 112">
           <circle
             cx="56"
@@ -64,7 +70,7 @@ function PlasmaGauge({ label, score = 0, tone = "original" }) {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`font-mono text-2xl font-bold ${textClass}`}>
+          <span className={`font-mono text-xl font-bold sm:text-2xl ${textClass}`}>
             <AnimatedCounter value={safeScore} suffix="%" />
           </span>
           <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9a7c82]">
@@ -76,32 +82,23 @@ function PlasmaGauge({ label, score = 0, tone = "original" }) {
   );
 }
 
+/**
+ * ROW 1 RIGHT: Compact equal-height ATS Telemetry card matching MOD_01 edge-to-edge.
+ */
 export default function AtsScoreCard({ report, onPreview }) {
-  const [copiedKw, setCopiedKw] = useState("");
-
-  const copyKeyword = async (kw) => {
-    try {
-      await navigator.clipboard.writeText(kw);
-      setCopiedKw(kw);
-      setTimeout(() => setCopiedKw(""), 1200);
-    } catch {
-      // Clipboard may be unavailable.
-    }
-  };
-
   if (!report || (!report.originalScore && !report.boostedScore)) {
     return (
-      <TiltCard corners maxTilt={2.2} className="flex flex-col justify-center p-5 sm:p-6">
+      <TiltCard corners maxTilt={2.2} className="flex h-full flex-col justify-center p-5 sm:p-6">
         <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
           MOD_02 // ATS TELEMETRY
         </p>
         <h2 className="mt-0.5 flex items-center gap-2 font-display text-lg font-bold text-white">
           <Sparkles className="h-4 w-4 text-[#ff2a4a]" />
-          Score Report &amp; Rewrite Diffs
+          Score Report &amp; Breakdown
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#c4a2a8]">
-          Upload your resume to ignite dual plasma ATS gauges, 4-part score telemetry, gap
-          keywords, and AI-powered before-and-after diffs.
+          Upload your resume to ignite dual plasma ATS gauges, 4-part score telemetry, matched
+          skills, gap keywords, and before-and-after rewrite diffs.
         </p>
         <div className="mt-6 flex items-center gap-3 opacity-65">
           <PlasmaGauge label="BASE" score={0} tone="original" />
@@ -118,20 +115,20 @@ export default function AtsScoreCard({ report, onPreview }) {
   const hasPreview = Boolean(report.rewrittenResume);
 
   return (
-    <TiltCard animatedBorder corners maxTilt={2.2} className="flex flex-col p-5 sm:p-6">
+    <TiltCard animatedBorder corners maxTilt={2.2} className="flex h-full flex-col p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
             MOD_02 // ATS TELEMETRY
           </p>
-          <h2 className="mt-0.5 font-display text-lg font-bold text-white">Score Report &amp; Diffs</h2>
+          <h2 className="mt-0.5 font-display text-lg font-bold text-white">Score Report &amp; Breakdown</h2>
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#c4a2a8]">
             <span>
               ROLE: <span className="font-semibold text-white">{report.targetRole || "General"}</span>
             </span>
             {report.usedFallback ? (
               <span className="rounded-full border border-[#ff9d2e]/35 bg-[#ff9d2e]/12 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#ffbd6b]">
-                Heuristic
+                Smart Audit
               </span>
             ) : (
               <span className="rounded-full border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#10f5a0] shadow-[0_0_12px_-4px_#10f5a0]">
@@ -166,32 +163,31 @@ export default function AtsScoreCard({ report, onPreview }) {
 
       <div className="flex items-center gap-3">
         <PlasmaGauge label="BASE" score={report.originalScore} tone="original" />
-        <ArrowRight className="h-4 w-4 shrink-0 text-[#ff5e3a]" />
+        <div className="flex flex-col items-center gap-1.5">
+          <ArrowRight className="h-4 w-4 shrink-0 text-[#ff5e3a]" />
+          {delta > 0 && (
+            <span className="whitespace-nowrap rounded-full border border-[#10f5a0]/40 bg-[#10f5a0]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#10f5a0]">
+              +{delta}
+            </span>
+          )}
+        </div>
         <PlasmaGauge label="BOOST" score={report.boostedScore} tone="boosted" />
       </div>
 
-      {delta > 0 && (
-        <div className="mt-3 flex justify-center">
-          <span className="rounded-full border border-[#10f5a0]/40 bg-[#10f5a0]/10 px-3.5 py-1 font-mono text-[11px] font-bold text-[#10f5a0] shadow-[0_0_18px_-6px_rgba(16,245,160,0.65)]">
-            +{delta} PTS PLASMA LIFT
-          </span>
-        </div>
-      )}
-
       {breakdown.length > 0 && (
-        <div className="mt-4 space-y-2.5 rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/75 p-3.5">
+        <div className="mt-4 flex flex-1 flex-col justify-center space-y-2.5 rounded-xl border border-[#ff2a4a]/20 bg-[#080204]/80 p-4">
           <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#9a7c82]">
             Score components (original resume)
           </p>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {breakdown.map((item) => {
               const pct = item.max > 0 ? Math.min(100, Math.round((item.score / item.max) * 100)) : 0;
               const barStyle =
                 pct >= 70
-                  ? "from-[#059669] to-[#10f5a0] shadow-[0_0_10px_rgba(16,245,160,0.45)]"
+                  ? "from-[#059669] to-[#10f5a0]"
                   : pct >= 45
-                    ? "from-[#d97706] to-[#ff9d2e] shadow-[0_0_10px_rgba(255,157,46,0.45)]"
-                    : "from-[#a60828] to-[#ff2a4a] shadow-[0_0_10px_rgba(255,42,74,0.5)]";
+                    ? "from-[#d97706] to-[#ff9d2e]"
+                    : "from-[#a60828] to-[#ff2a4a]";
               return (
                 <div key={item.key || item.label} className="space-y-1">
                   <div className="flex items-baseline justify-between gap-2 text-xs">
@@ -200,7 +196,7 @@ export default function AtsScoreCard({ report, onPreview }) {
                       <strong className="text-white">{item.score}</strong>/{item.max}
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
@@ -215,103 +211,154 @@ export default function AtsScoreCard({ report, onPreview }) {
           </div>
         </div>
       )}
+    </TiltCard>
+  );
+}
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#10f5a0]/25 bg-[#10f5a0]/[0.05] p-3.5">
-          <h3 className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#10f5a0]">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Matched ({report.matchedKeywords?.length || 0})
-          </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {(report.matchedKeywords || []).length > 0 ? (
-              report.matchedKeywords.map((kw) => (
-                <span key={kw} className="rounded-md border border-[#10f5a0]/30 bg-[#071913]/80 px-2 py-0.5 font-mono text-[10px] text-[#b4ffe3]">
-                  {kw}
+/**
+ * ROW 2 & ROW 3: Full-width symmetrical bento underneath Row 1 so zero dark void exists under MOD_01.
+ */
+export function AtsDetailsBento({ report }) {
+  const [copiedKw, setCopiedKw] = useState("");
+
+  if (!report || (!report.originalScore && !report.boostedScore)) return null;
+
+  const copyKeyword = async (kw) => {
+    try {
+      await navigator.clipboard.writeText(kw);
+      setCopiedKw(kw);
+      setTimeout(() => setCopiedKw(""), 1200);
+    } catch {
+      // Clipboard may be unavailable.
+    }
+  };
+
+  const matched = report.matchedKeywords || [];
+  const missing = report.missingKeywords || [];
+  const tips = (report.suggestions || []).map(cleanAdvice).filter(Boolean);
+  const summaryNote = cleanAdvice(report.summaryChanges || "");
+  const diffs = report.diffs || [];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid items-stretch gap-6 lg:grid-cols-12">
+        {/* LEFT HALF: Matched Skills & Missing Gaps */}
+        <TiltCard maxTilt={2} className="flex h-full flex-col p-5 sm:p-6 lg:col-span-6">
+          <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">
+            Keyword Intelligence
+          </p>
+          <div className="grid flex-1 gap-3.5 sm:grid-cols-2">
+            <div className="flex flex-col rounded-xl border border-[#10f5a0]/25 bg-[#10f5a0]/[0.05] p-3.5">
+              <h3 className="mb-2.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#10f5a0]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Matched ({matched.length})
+              </h3>
+              <div className="flex flex-wrap gap-1.5">
+                {matched.length > 0 ? (
+                  matched.map((kw) => (
+                    <span key={kw} className="rounded-md border border-[#10f5a0]/30 bg-[#071913]/90 px-2 py-0.5 font-mono text-[10px] text-[#b4ffe3]">
+                      {kw}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-xs text-[#9a7c82]">No matches yet.</span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col rounded-xl border border-[#ff9d2e]/30 bg-[#ff9d2e]/[0.05] p-3.5">
+              <h3 className="mb-2.5 flex items-center justify-between gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ff9d2e]">
+                <span className="inline-flex items-center gap-1.5">
+                  <TriangleAlert className="h-3.5 w-3.5" />
+                  Gaps ({missing.length})
                 </span>
-              ))
-            ) : (
-              <span className="text-xs text-[#9a7c82]">No matches yet.</span>
-            )}
+                {missing.length > 0 && (
+                  <span className="text-[9px] font-normal text-[#ffbd6b]/80">click copy</span>
+                )}
+              </h3>
+              <div className="flex flex-wrap gap-1.5">
+                {missing.length > 0 ? (
+                  missing.map((kw) => (
+                    <button
+                      key={kw}
+                      type="button"
+                      onClick={() => copyKeyword(kw)}
+                      title={`Copy "${kw}"`}
+                      className="inline-flex items-center gap-1 rounded-md border border-[#ff9d2e]/35 bg-[#201005]/90 px-2 py-0.5 font-mono text-[10px] text-[#ffd8a8] transition hover:border-[#ff9d2e] hover:bg-[#ff9d2e]/20"
+                    >
+                      {copiedKw === kw && <Check className="h-3 w-3 text-[#10f5a0]" />}
+                      {kw}
+                    </button>
+                  ))
+                ) : (
+                  <span className="text-xs text-[#9a7c82]">Strong role coverage!</span>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
+        </TiltCard>
 
-        <div className="rounded-xl border border-[#ff9d2e]/30 bg-[#ff9d2e]/[0.05] p-3.5">
-          <h3 className="mb-2 flex items-center justify-between gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ff9d2e]">
-            <span className="inline-flex items-center gap-1.5">
-              <TriangleAlert className="h-3.5 w-3.5" />
-              Gaps ({report.missingKeywords?.length || 0})
-            </span>
-            {(report.missingKeywords || []).length > 0 && (
-              <span className="text-[9px] font-normal text-[#ffbd6b]/80">click copy</span>
-            )}
-          </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {(report.missingKeywords || []).length > 0 ? (
-              report.missingKeywords.map((kw) => (
-                <button
-                  key={kw}
-                  type="button"
-                  onClick={() => copyKeyword(kw)}
-                  title={`Copy "${kw}"`}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#ff9d2e]/35 bg-[#201005]/80 px-2 py-0.5 font-mono text-[10px] text-[#ffd8a8] transition hover:border-[#ff9d2e] hover:bg-[#ff9d2e]/20"
-                >
-                  {copiedKw === kw && <Check className="h-3 w-3 text-[#10f5a0]" />}
-                  {kw}
-                </button>
-              ))
+        {/* RIGHT HALF: Actionable Recommendations */}
+        <TiltCard maxTilt={2} className="flex h-full flex-col justify-between p-5 sm:p-6 lg:col-span-6">
+          <div>
+            <p className="mb-3 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff8570]">
+              <Lightbulb className="h-3.5 w-3.5 text-[#ff9d2e]" />
+              Actionable Recommendations
+            </p>
+            {tips.length > 0 ? (
+              <ul className="space-y-2.5 text-xs leading-relaxed text-[#e0c8cc] sm:text-[13px]">
+                {tips.map((tip, i) => (
+                  <li key={i} className="flex gap-2.5 rounded-lg border border-[#ff2a4a]/14 bg-[#0a0305]/80 px-3 py-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff2a4a] shadow-[0_0_6px_#ff2a4a]" />
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <span className="text-xs text-[#9a7c82]">Strong role coverage!</span>
+              <p className="text-xs text-[#9a7c82]">Strong draft — paste a specific JD to unlock deeper targeted tips.</p>
             )}
           </div>
-        </div>
+          {summaryNote && (
+            <p className="mt-3 border-t border-[#ff2a4a]/16 pt-2.5 text-[11px] leading-relaxed text-[#9a7c82]">
+              {summaryNote}
+            </p>
+          )}
+        </TiltCard>
       </div>
 
-      {report.suggestions?.length > 0 && (
-        <div className="mt-4 rounded-xl border border-[#ff2a4a]/20 bg-[#090305]/70 p-3.5">
-          <h3 className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ff8570]">
-            <Lightbulb className="h-3.5 w-3.5 text-[#ff9d2e]" />
-            Actionable recommendations
-          </h3>
-          <ul className="space-y-1.5 text-xs leading-relaxed text-[#d4b8bc]">
-            {report.suggestions.map((tip, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff2a4a] shadow-[0_0_6px_#ff2a4a]" />
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {report.diffs?.length > 0 && (
-        <div className="mt-4 space-y-2.5">
-          <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#9a7c82]">
-            Before vs after diffs
-          </h3>
-          <div className="max-h-64 space-y-2.5 overflow-y-auto pr-1">
-            {report.diffs.map((diff, idx) => (
-              <div key={`${diff.section}-${idx}`} className="rounded-xl border border-[#ff2a4a]/20 bg-[#0a0305]/80 p-3 text-xs">
-                <div className="mb-2 font-mono text-[11px] font-bold uppercase text-[#ff8570]">{diff.section}</div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-lg border border-[#ff2a4a]/30 bg-[#ff1e3c]/[0.08] p-2.5 text-[#ffd0d6]">
-                    <span className="mb-1 block font-mono text-[9px] font-bold uppercase text-[#ff4d6d]">Before</span>
-                    <span className="leading-relaxed">{diff.before}</span>
+      {/* FULL-WIDTH BEFORE/AFTER DIFFS (when available) */}
+      {diffs.length > 0 && (
+        <TiltCard maxTilt={1.5} className="p-5 sm:p-6">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff622e]">
+              <GitCompareArrows className="h-3.5 w-3.5" />
+              Before vs After Rewrite Diffs ({diffs.length})
+            </h3>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {diffs.map((diff, idx) => (
+              <div key={`${diff.section}-${idx}`} className="flex flex-col justify-between rounded-xl border border-[#ff2a4a]/20 bg-[#0a0305]/85 p-3.5 text-xs">
+                <div>
+                  <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ff8570]">
+                    {diff.section}
                   </div>
-                  <div className="rounded-lg border border-[#10f5a0]/30 bg-[#10f5a0]/[0.07] p-2.5 text-[#d4ffef]">
-                    <span className="mb-1 block font-mono text-[9px] font-bold uppercase text-[#10f5a0]">After</span>
-                    <span className="leading-relaxed">{diff.after}</span>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="rounded-lg border border-[#ff2a4a]/30 bg-[#ff1e3c]/[0.08] p-2.5 text-[#ffd0d6]">
+                      <span className="mb-1 block font-mono text-[9px] font-bold uppercase text-[#ff4d6d]">Before</span>
+                      <span className="leading-relaxed">{diff.before}</span>
+                    </div>
+                    <div className="rounded-lg border border-[#10f5a0]/30 bg-[#10f5a0]/[0.07] p-2.5 text-[#d4ffef]">
+                      <span className="mb-1 block font-mono text-[9px] font-bold uppercase text-[#10f5a0]">After</span>
+                      <span className="leading-relaxed">{diff.after}</span>
+                    </div>
                   </div>
                 </div>
                 {diff.reason && <p className="mt-2 text-[11px] text-[#9a7c82]">Why: {diff.reason}</p>}
               </div>
             ))}
           </div>
-        </div>
+        </TiltCard>
       )}
-
-      {report.summaryChanges && (
-        <p className="mt-3 text-[11px] leading-relaxed text-[#9a7c82]">{report.summaryChanges}</p>
-      )}
-    </TiltCard>
+    </div>
   );
 }

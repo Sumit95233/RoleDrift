@@ -493,7 +493,7 @@ const computeBreakdown = ({ resumeText, keywords, matchedKeywords }) => {
 
   const metricsMatches =
     resumeText.match(
-      /\b\d+(?:\.\d+)?%|\$\d[\d,.]*|₹\d[\d,.]*|\b\d+x\b|\b\d{2,}\+?\s*(?:users|rows|records|queries|clients|hours|days|projects|models|reports|requests|customers|teams|tickets|k|m)\b/gi
+      /\b\d+(?:\.\d+)?%|\$\d[\d,.]*|₹\d[\d,.]*|\b\d+x\b|\b\d[\d,.]*\+?\s*(?:[a-z]{2,14}\s+)?(?:users|rows|records|orders|titles|datasets|queries|clients|hours|days|months|years|projects|models|reports|requests|customers|teams|tickets|dashboards|sales|k|m)\b/gi
     ) || [];
   const metricsCount = metricsMatches.length;
   const metricScore = Math.min(20, Math.round(metricsCount * 3.5));
@@ -651,7 +651,7 @@ const buildFallbackReport = ({ resumeText, targetRole, jobDescription, userProfi
     ...(missingStructure.length > 0
       ? [`Consider adding missing ATS elements: ${missingStructure.slice(0, 4).join(", ")}.`]
       : []),
-    "Configure a free GEMINI_API_KEY in server/.env (Google AI Studio) to unlock full LLM line-by-line bullet rewriting.",
+    "Run a fresh Boost & Export PDF when the neural rewrite engine is available to unlock line-by-line bullet upgrades.",
   ];
 
   return {
@@ -665,7 +665,7 @@ const buildFallbackReport = ({ resumeText, targetRole, jobDescription, userProfi
     recommendedKeywords,
     suggestions,
     summaryChanges:
-      "Honest heuristic audit (no GEMINI_API_KEY configured). Restructured into clean single-column ATS format and tightened summary/openers — zero skills or employers fabricated.",
+      "Smart audit fallback used. Restructured into clean single-column ATS format and tightened summary/openers — zero skills or employers fabricated.",
     diffs,
     rewrittenResume: {
       ...parsedResume,

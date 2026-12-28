@@ -94,7 +94,7 @@ export default function ResumeUpload({
     : "";
 
   return (
-    <TiltCard corners maxTilt={2.2} className="flex flex-col p-5 sm:p-6">
+    <TiltCard corners maxTilt={2.2} className="flex h-full flex-col p-5 sm:p-6">
       <div id="resume-upload-panel" className="scroll-mt-28 mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff5e3a]">

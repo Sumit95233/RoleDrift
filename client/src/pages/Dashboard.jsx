@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import ResumeUpload from "../components/ResumeUpload.jsx";
-import AtsScoreCard from "../components/AtsScoreCard.jsx";
+import AtsScoreCard, { AtsDetailsBento } from "../components/AtsScoreCard.jsx";
 import ResumePreviewModal from "../components/ResumePreviewModal.jsx";
 import JobFeed from "../components/JobFeed.jsx";
 import AppliedTracker from "../components/AppliedTracker.jsx";
@@ -342,7 +342,7 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         )}
       </AnimatePresence>
 
-      <div className="grid items-start gap-6 lg:grid-cols-12">
+      <div className="grid items-stretch gap-6 lg:grid-cols-12">
         <div className="scroll-mt-24 lg:col-span-5">
           <ResumeUpload
             currentResume={user?.originalResume}
@@ -358,6 +358,8 @@ export default function Dashboard({ health, onRefreshHealth, initialRoleQuery = 
         </div>
         <div className="lg:col-span-7"><AtsScoreCard report={atsReport} onPreview={() => setPreviewOpen(true)} /></div>
       </div>
+
+      <AtsDetailsBento report={atsReport} />
 
       <CareerCopilot hasResume={hasResume} defaultRole={user?.targetRole || ""} prefill={tailorPrefill} />
 
